@@ -1,9 +1,9 @@
 ---
-title: An explicit 15-point tight simplex in ℍℙ²
+title: An explicit 15-point tight simplex in $\mathbb{HP}^2$
 date: "2026/12/18"
 emoji: 🔺
 summary:
-    An explicit, exactly verified set of 15 equiangular quaternionic lines in ℍℙ², a quaternionic analogue of a SIC-POVM.
+    An explicit, exactly verified set of 15 equiangular quaternionic lines in $\mathbb{HP}^2$, a quaternionic analogue of a SIC-POVM.
 
 post_published: true
 ---
@@ -12,8 +12,8 @@ My friend Ayodeji Linblad ([low-dim.top](https://www.low-dim.top/))
 introduced me to this problem with the catch line "we know it exists, but we don't have a single example (representative)" and that it is related to quaternionic analogues of *SIC-POVM*s.
 So... thanks Ayo for patiently walking me through the necessary background and introducing me to the world of ~simplex hunting~!
 
-If you just want to see the explicit representative in ℍℙ², you can skip the methods sections and jump straight to the
-[result](#result). I found other explicit representatives (namely a 5-5-5 orbit) using this method as well, so this may be generalizable beyond this explicit ℍℙ² candidate.
+If you just want to see the explicit representative in $\mathbb{HP}^2$, you can skip the methods sections and jump straight to the
+[result](#result). I found other explicit representatives (namely a 5-5-5 orbit) using this method as well, so this may be generalizable beyond this explicit $\mathbb{HP}^2$ candidate.
 
 ## 1. Background: SIC-POVMs
 
@@ -54,12 +54,32 @@ argument as for SICs then gives:
 - and the projectors satisfy $\sum_v vv^\ast=5I_3$ (in bra–ket notation,
   $\sum_v \vert v\rangle\langle v\vert = 5I_3$).
 
-| | SIC-POVM in $\mathbb C^d$ | Tight simplex in $\mathbb{HP}^{d-1}$ |
-|---|---|---|
-| Number of lines | $d^2$ | $d(2d-1)$ ($=15$ for $d=3$) |
-| Equals the dimension of | Hermitian matrices over $\mathbb C$ | Hermitian matrices over $\mathbb H$ |
-| Common squared overlap | $1/(d+1)$ | $2/(2d+1)$ ($=2/7$ for $d=3$) |
-| Usual symmetry | Weyl–Heisenberg orbit of one fiducial | here: a cyclic group, orbits $7+7+1$ |
+<style>
+.hp2-table-wrap { overflow-x: auto; margin: 1.6em auto; }
+.hp2-table { border-collapse: separate; border-spacing: 0; margin: 0 auto; font-size: 0.95em;
+  border: 1px solid var(--c-elem-bg-pop, #ccc); border-radius: 14px; overflow: hidden; }
+.hp2-table th, .hp2-table td { padding: 0.65em 1.1em; text-align: left; vertical-align: middle; }
+.hp2-table thead th { background: var(--c-elem-bg-dull, #f6f6f6); font-weight: 600;
+  border-bottom: 2px solid var(--c-less-pop, #f77); }
+.hp2-table tbody td { border-top: 1px dashed var(--c-elem-bg-pop, #ccc); transition: background 0.15s; }
+.hp2-table tbody tr:first-child td { border-top: none; }
+.hp2-table tbody tr:hover td { background: var(--c-elem-bg-dull, #f6f6f6); }
+.hp2-table .label { color: var(--c-font-muted, #666); font-weight: 600; }
+.hp2-table .num { text-align: center; }
+</style>
+<div class="hp2-table-wrap">
+<table class="hp2-table">
+<thead>
+<tr><th></th><th>SIC-POVM in $\mathbb C^d$</th><th>Tight simplex in $\mathbb{HP}^{d-1}$</th></tr>
+</thead>
+<tbody>
+<tr><td class="label">Number of lines</td><td>$d^2$</td><td>$d(2d-1)$ ($=15$ for $d=3$)</td></tr>
+<tr><td class="label">Equals the dimension of</td><td>Hermitian matrices over $\mathbb C$</td><td>Hermitian matrices over $\mathbb H$</td></tr>
+<tr><td class="label">Common squared overlap</td><td>$1/(d+1)$</td><td>$2/(2d+1)$ ($=2/7$ for $d=3$)</td></tr>
+<tr><td class="label">Usual symmetry</td><td>Weyl–Heisenberg orbit of one fiducial</td><td>here: a cyclic group, orbits $7+7+1$</td></tr>
+</tbody>
+</table>
+</div>
 
 Cohn, Kumar, and Minton call tight 2-designs in $\mathbb{HP}^{d-1}$ quaternionic
 analogues of SIC-POVMs. They proved that a 15-point tight simplex in $\mathbb{HP}^2$
@@ -109,13 +129,19 @@ $\langle D^m v,D^{m^\prime}w\rangle=\langle v,D^{m^\prime-m}w\rangle$, so every 
 on the *difference* of the two powers. The $105$ conditions therefore collapse to four
 families, listed in the following table.
 
-| Pairs | Number | Condition |
-|---|---|---|
-| $\vert0\rangle$ with an orbit point | $14$ | $\vert\langle0\vert x\rangle\vert^2=\vert\langle0\vert y\rangle\vert^2=\frac27$ |
-| two points of the $x$-orbit | $21$ | $\vert\langle x,D^mx\rangle\vert^2=\frac27$ for $m=1,\dots,6$ |
-| two points of the $y$-orbit | $21$ | $\vert\langle y,D^my\rangle\vert^2=\frac27$ for $m=1,\dots,6$ |
-| one point from each orbit | $49$ | $\vert\langle x,D^my\rangle\vert^2=\frac27$ for $m=0,\dots,6$ |
-{: #conditions-table}
+<div class="hp2-table-wrap">
+<table class="hp2-table" id="conditions-table">
+<thead>
+<tr><th>Pairs</th><th class="num">Number</th><th>Condition</th></tr>
+</thead>
+<tbody>
+<tr><td>$\vert0\rangle$ with an orbit point</td><td class="num">$14$</td><td>$\vert\langle0\vert x\rangle\vert^2=\vert\langle0\vert y\rangle\vert^2=\frac27$</td></tr>
+<tr><td>two points of the $x$-orbit</td><td class="num">$21$</td><td>$\vert\langle x,D^mx\rangle\vert^2=\frac27$ for $m=1,\dots,6$</td></tr>
+<tr><td>two points of the $y$-orbit</td><td class="num">$21$</td><td>$\vert\langle y,D^my\rangle\vert^2=\frac27$ for $m=1,\dots,6$</td></tr>
+<tr><td>one point from each orbit</td><td class="num">$49$</td><td>$\vert\langle x,D^my\rangle\vert^2=\frac27$ for $m=0,\dots,6$</td></tr>
+</tbody>
+</table>
+</div>
 
 The first row needs only one condition per seed. Since $\vert0\rangle$ is an eigenvector
 of $D$, the overlap $\vert\langle 0,D^m x\rangle\vert^2=\vert\langle0\vert x\rangle\vert^2$
@@ -155,7 +181,7 @@ possibility. Hence
 
 $$D=\operatorname{diag}(\zeta,\zeta^2,\zeta^3).$$
 
-**The fixed state.** By [section 3](#3-the-vertices-of-the-simplex), the fixed state is an eigenvector of
+By [section 3](#3-the-vertices-of-the-simplex), the fixed state is an eigenvector of
 $D$. The three powers are distinct even up to sign, so the only lines that $D$ maps to
 themselves are the three basis lines.
 
@@ -196,7 +222,7 @@ One can solve for $f$ in two ways.
 
 - *By dephasing.* Write $f(m)$ as the real part of
   $\operatorname{Tr}\bigl(xx^\ast\cdot D^m xx^\ast D^{-m}\bigr)$. Averaging
-  $D^mxx^\astD^{-m}$ over $m=0,\dots,6$ removes every off-diagonal coherence, as dephasing
+  $D^mxx^\ast D^{-m}$ over $m=0,\dots,6$ removes every off-diagonal coherence, as dephasing
   does in a fixed basis. This works because, by [section 4](#4-choosing-a-diagonal-unitary-d), every off-diagonal frequency is
   nonzero modulo $7$. That includes the quaternionic parts, which rotate at sums of
   speeds. What remains is $\operatorname{diag}(p_0,p_1,p_2)$, and therefore
@@ -230,11 +256,18 @@ To see what it adds, look at the off-diagonal entries of the projector $xx^\ast$
 ordinary part $A_{kk^\prime}$ and a quaternionic part $B_{kk^\prime}$. By [section 4](#4-choosing-a-diagonal-unitary-d), each part
 rotates at a fixed frequency as the operator $D$ is applied:
 
-| Entry | Ordinary part rotates at | Quaternionic part rotates at |
-|---|---|---|
-| $(0,1)$ | $\pm1$ | $\pm3$ |
-| $(0,2)$ | $\pm2$ | $\pm3$ |
-| $(1,2)$ | $\pm1$ | $\pm2$ |
+<div class="hp2-table-wrap">
+<table class="hp2-table">
+<thead>
+<tr><th class="num">Entry</th><th class="num">Ordinary part rotates at</th><th class="num">Quaternionic part rotates at</th></tr>
+</thead>
+<tbody>
+<tr><td class="num">$(0,1)$</td><td class="num">$\pm1$</td><td class="num">$\pm3$</td></tr>
+<tr><td class="num">$(0,2)$</td><td class="num">$\pm2$</td><td class="num">$\pm3$</td></tr>
+<tr><td class="num">$(1,2)$</td><td class="num">$\pm1$</td><td class="num">$\pm2$</td></tr>
+</tbody>
+</table>
+</div>
 
 Let $W_n$ be the total squared size of the parts rotating at frequency $\pm n$. For
 example, $W_3=\vert B_{01}\vert^2+\vert B_{02}\vert^2$. The return probability then splits
@@ -390,6 +423,16 @@ $$\vert0\rangle=(1,0,0)^T,\qquad D^m x,\qquad D^m y\qquad(m=0,\dots,6)$$
 are unit vectors and satisfy $\vert\langle v,w\rangle\vert^2=\frac27$ for every pair.
 Moreover $\sum_v vv^\ast=5I_3$. Their lines therefore form a tight simplex in
 $\mathbb{HP}^2$: a quaternionic analogue of a SIC-POVM.
+
+![Comparison of the 15-point tight simplex in the quaternionic projective plane with two SIC-POVMs](sic_comparison.png)
+
+*How the result relates to SIC-POVMs.* (a) The qubit SIC: four states whose Bloch
+vectors form a regular tetrahedron, with every squared overlap $1/3$. (b) The squared
+overlaps of the qutrit (Hesse) SIC: nine states, one Weyl–Heisenberg orbit, every
+off-diagonal entry $1/4$. (c) The same plot for the fifteen vertices constructed here,
+ordered as $\vert0\rangle$, then $D^m x$, then $D^m y$. The blue lines mark the
+$1+7+7$ orbits under $D$, and every off-diagonal entry is $2/7$. In all three cases the
+off-diagonal is perfectly flat: that is what makes each one a regular simplex.
 
 ## 8. Verification
 
@@ -573,5 +616,3 @@ numerical: max |overlap - 2/7| = 1.0e-15  (105 pairs)
 numerical: max |sum P - 5I|    = 5.3e-15
 exact:     all 15 norms are 1 and all 105 overlaps are exactly 2/7
 ```
-
-The numerical errors may differ slightly on your machine.
