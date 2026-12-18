@@ -424,15 +424,16 @@ are unit vectors and satisfy $\vert\langle v,w\rangle\vert^2=\frac27$ for every 
 Moreover $\sum_v vv^\ast=5I_3$. Their lines therefore form a tight simplex in
 $\mathbb{HP}^2$: a quaternionic analogue of a SIC-POVM.
 
-![Comparison of the 15-point tight simplex in the quaternionic projective plane with two SIC-POVMs](sic_comparison.png)
-
-*How the result relates to SIC-POVMs.* (a) The qubit SIC: four states whose Bloch
-vectors form a regular tetrahedron, with every squared overlap $1/3$. (b) The squared
-overlaps of the qutrit (Hesse) SIC: nine states, one Weyl–Heisenberg orbit, every
-off-diagonal entry $1/4$. (c) The same plot for the fifteen vertices constructed here,
-ordered as $\vert0\rangle$, then $D^m x$, then $D^m y$. The blue lines mark the
-$1+7+7$ orbits under $D$, and every off-diagonal entry is $2/7$. In all three cases the
-off-diagonal is perfectly flat: that is what makes each one a regular simplex.
+<figure markdown="1">
+   <img src="sic_comparison.png" class='large' alt="Comparison of the 15-point tight simplex in the quaternionic projective plane with two SIC-POVMs">
+   <figcaption><b>How the result relates to SIC-POVMs.</b> (a) The qubit SIC: four states whose Bloch
+   vectors form a regular tetrahedron, with every squared overlap $1/3$. (b) The squared
+   overlaps of the qutrit (Hesse) SIC: nine states, one Weyl–Heisenberg orbit, every
+   off-diagonal entry $1/4$. (c) The same plot for the fifteen vertices constructed here,
+   ordered as $\vert0\rangle$, then $D^m x$, then $D^m y$. The blue lines mark the
+   $1+7+7$ orbits under $D$, and every off-diagonal entry is $2/7$. In all three cases the
+   off-diagonal is perfectly flat: that is what makes each one a regular simplex.</figcaption>
+</figure>
 
 ## 8. Verification
 
