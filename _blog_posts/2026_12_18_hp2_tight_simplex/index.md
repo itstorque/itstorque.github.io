@@ -8,7 +8,7 @@ summary:
 post_published: true
 ---
 
-My friend Ayodeji Linblad ([low-dim.top](https://www.low-dim.top/))
+My friend Ayodeji Lindblad ([low-dim.top](https://www.low-dim.top/))
 introduced me to this problem with the catch line "we know it exists, but we don't have a single example (representative)" and that it is related to quaternionic analogues of *SIC-POVM*s.
 So... thanks Ayo for patiently walking me through the necessary background and introducing me to the world of ~simplex hunting~!
 
