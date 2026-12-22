@@ -10,10 +10,10 @@ post_published: true
 
 In my [last post](/blog/2026_12_18_hp2_tight_simplex/) I wrote down an explicit set of 15
 equiangular lines in $\mathbb{HP}^2$, a quaternionic analogue of a *SIC-POVM*. This, to my knowledge,
-provided the first closed-form explicit representative for a problem that previously had only a
-numerical existence..
+provided the first closed-form explicit representative for a problem that was previously proven
+via a numerical existence proof with no explicit candidate.
 
-As conjectured in this post, it turns out one can generalize this to at least one dimension larger ($\mathbb{HP}^3$)...
+As conjectured in that post, it turns out one can generalize this to at least one dimension larger ($\mathbb{HP}^3$)...
 This post describes 28 equiangular lines in $\mathbb{HP}^3$, the largest number possible, written with
 small *integer* quaternions. Cohn, Kumar, and Minton conjectured that no such configuration
 exists [1], so this was a fun surprise!
@@ -138,11 +138,13 @@ the full symmetry into the equations shrinks the problem to a handful of unknown
 that small system turned up a branch which, in suitable coordinates, has the integer form above.
 That form was then checked exactly.
 
-## 4. New way of visualizing the construction?
+## 4. A potential visualization language for these solutions
 
 I've been brainstorming since the last post to find a more intuitive way of visualizing the construction.
 Below I have a figure showing the clock and base-vectors for the $\mathbb{HP}^2$ and $\mathbb{HP}^3$ constructions.
 (I use the word "base" here because it's the seed vectors for $\mathbb{HP}^2$ and $T^s x$ for $\mathbb{HP}^3$).
+The idea is borrowed from qubits: a quaternion $q=z+wj$ is a pair of complex amplitudes, just like
+a qubit $z\vert0\rangle+w\vert1\rangle$, so each entry can be drawn as two amplitude dials.
 
 <figure markdown="1">
    <img src="symmetry_matrices_compact.png" class='large' alt="The clock D and the seed vectors of the HP^2 and HP^3 constructions, drawn as dials">
