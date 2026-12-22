@@ -20,7 +20,7 @@ turned to the octonions instead (thanks [Ayo](https://www.low-dim.top/) for the 
 plane.
 
 Cohn, Kumar, and Minton proved that a maximal configuration of 27 equiangular points exists there, using a
-computer-assisted argument [1]. As far as I can tell, no explicit coordinates are known. This post gives one
+computer-assisted argument [1]. This post gives one
 explicit example, checked in exact arithmetic. It turns out to be a qutrit Pauli construction: a single
 seed, moved around by a clock operator and a shift operator, plus one extra phase that only the octonions
 provide.
