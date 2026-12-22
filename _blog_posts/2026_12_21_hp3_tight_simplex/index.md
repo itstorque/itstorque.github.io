@@ -187,6 +187,8 @@ The independent check is short enough to include in full; see the [appendix](#ap
 - This is **one** explicit configuration. I have not classified all tight simplices in
   $\mathbb{HP}^3$; I have found a few families (4D and 1D ones), not in this post, I'll
   leave this for the paper.
+- **Update:** there is now also an explicit 27-point tight simplex in the octonionic projective
+  plane $\mathbb{OP}^2$; see the [next post](/blog/2026_12_22_op2_tight_simplex/).
 
 ## References
 
