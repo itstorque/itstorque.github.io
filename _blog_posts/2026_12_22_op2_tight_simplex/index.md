@@ -1,11 +1,11 @@
 ---
-title: "Qutrit Paulis in the Cayley plane: an explicit 27-point tight simplex in $\\mathbb{OP}^2$"
+title: "One more! An explicit 27-point tight simplex in $\\mathbb{OP}^2$"
 date: "2026/12/22"
 emoji: "<p style='font-size: 1.5rem; padding:0;margin:0;'>$\\mathbb{OP}^2$</p>"
 summary:
     27 equiangular points in the octonionic projective plane $\mathbb{OP}^2$, built from one seed and the qutrit Pauli operators, checked in exact arithmetic.
 
-share_title: "Qutrit Paulis in the Cayley plane: an explicit 27-point tight simplex in 𝕆ℙ²"
+share_title: "One more! An explicit 27-point tight simplex in 𝕆ℙ²"
 share_description: "27 equiangular points in the octonionic projective plane 𝕆ℙ², built from one seed and the qutrit Pauli operators, checked in exact arithmetic."
 share_image: /blog/2026_12_22_op2_tight_simplex/op2_view3_cube.png
 share_image_width: 2037
@@ -15,8 +15,9 @@ post_published: true
 
 In the previous two posts I wrote down explicit maximal sets of equiangular lines in the quaternionic
 projective spaces $\mathbb{HP}^2$ ([post](/blog/2026_12_18_hp2_tight_simplex/)) and $\mathbb{HP}^3$
-([post](/blog/2026_12_21_hp3_tight_simplex/)). There is one more place where this question makes sense: the
-*octonionic* projective plane $\mathbb{OP}^2$, also called the Cayley plane.
+([post](/blog/2026_12_21_hp3_tight_simplex/)). I have been stuck on $\mathbb{HP}^4$ and larger, so I
+turned to the octonions instead: the *octonionic* projective plane $\mathbb{OP}^2$, also called the Cayley
+plane.
 
 Cohn, Kumar, and Minton proved that a maximal configuration of 27 equiangular points exists there, using a
 computer-assisted argument [1]. As far as I can tell, no explicit coordinates are known. This post gives one
@@ -25,6 +26,12 @@ seed, moved around by the qutrit clock and shift operators, plus one extra phase
 provide.
 
 If you just want to see the points, jump straight to the [result](#result).
+
+*A note on format.* I have been contemplating whether these really should all be separate posts. It's hard
+to say. On the one hand, I want to document the timeline of my thinking on this project, and to provide some
+protection against the era of fast proof-slop generation. On the other hand, it feels a bit excessive, and
+merging them into one post seems useful. For now, I'll keep them separate for the sake of having a clear
+timeline.
 
 <style>
 .hp2-table-wrap { overflow-x: auto; margin: 1.6em auto; }
