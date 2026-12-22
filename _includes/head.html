@@ -1,10 +1,20 @@
 <meta charset='utf-8'>
 
 
+{%- comment -%}
+Share metadata (link previews in Signal, WhatsApp, iMessage, etc.).
+Pages can override with front matter: share_title, share_description,
+share_image (path from the site root), share_image_width, share_image_height.
+{%- endcomment -%}
+{%- assign share_title = page.share_title | default: page.title -%}
+{%- if share_title == nil or share_title == "Home" -%}{%- assign share_title = "Torque Dandachi" -%}{%- endif -%}
+{%- assign share_description = page.share_description | default: page.summary | default: site.description | strip_html | strip_newlines | strip -%}
+{%- assign share_url = page.url | replace: "/index", "/" | prepend: site.url -%}
+
 {% if page.title == "Home" %}
 <title>Torque Dandachi</title>
 {% else %}
-<title>{{ page.title }} | Torque Dandachi</title>
+<title>{{ share_title }} | Torque Dandachi</title>
 {% endif %}
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,21 +36,34 @@
 <link rel="stylesheet" type="text/css" href="/resources/css/blog.css">
 {% endif %}
 
-<meta name="description" content="Tareq Dandachi's Portfolio & Work">
+<meta name="description" content="{{ share_description | escape }}">
 
-<meta property="og:title" content="Tareq Dandachi">
-<meta property="og:description" content="{{ site.description }}">
+<meta property="og:site_name" content="Torque Dandachi">
+<meta property="og:title" content="{{ share_title | escape }}">
+<meta property="og:description" content="{{ share_description | escape }}">
+<meta property="og:url" content="{{ share_url }}">
+{% if page.collection == "blog_posts" %}
+<meta property="og:type" content="article">
+<meta property="article:author" content="Torque Dandachi">
+{% else %}
+<meta property="og:type" content="website">
+{% endif %}
+{% if page.share_image %}
+<meta property="og:image" content="{{ page.share_image | prepend: site.url }}">
+{% if page.share_image_width %}<meta property="og:image:width" content="{{ page.share_image_width }}">{% endif %}
+{% if page.share_image_height %}<meta property="og:image:height" content="{{ page.share_image_height }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ page.share_image | prepend: site.url }}">
+{% else %}
 <meta property="og:image" content="{{ site.og_image }}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="726">
 <meta property="og:image:height" content="968">
-<meta property="og:url" content="{{ site.url }}">
-
-<meta property="twitter:title" content="Tareq Dandachi">
-<meta property="twitter:description" content="{{site.description}}">
-<meta property="twitter:image" content="{{ site.og_image }}">
-<meta property="twitter:url" content="{{ site.url }}">
-<meta name="twitter:site" content="@tareqdandachi">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="{{ site.og_image }}">
+{% endif %}
+<meta name="twitter:title" content="{{ share_title | escape }}">
+<meta name="twitter:description" content="{{ share_description | escape }}">
 
 
 <script src="/resources/theme.js" rel="preload"></script>
@@ -55,7 +78,7 @@
 <meta name="google-site-verification" content="f-y-ZFKp9GWsBxWzsAdEHEUtW0qn-7nb5An3KHLX638" />
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" integrity="sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-<link rel="canonical" href="https://itstorque.com"/>
+<link rel="canonical" href="{{ share_url }}"/>
 
 
 {% if page.include_math_jax %}

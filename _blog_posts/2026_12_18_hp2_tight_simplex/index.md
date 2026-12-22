@@ -5,6 +5,11 @@ emoji: 🔺
 summary:
     An explicit, exactly verified set of 15 equiangular quaternionic lines in $\mathbb{HP}^2$, a quaternionic analogue of a SIC-POVM.
 
+share_title: "An explicit 15-point tight simplex in ℍℙ²"
+share_description: "An explicit, exactly verified set of 15 equiangular quaternionic lines in ℍℙ², a quaternionic analogue of a SIC-POVM."
+share_image: /blog/2026_12_18_hp2_tight_simplex/sic_comparison.png
+share_image_width: 2225
+share_image_height: 824
 post_published: true
 ---
 

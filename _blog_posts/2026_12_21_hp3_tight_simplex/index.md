@@ -5,6 +5,11 @@ emoji: "<p style='font-size: 1.5rem; padding:0;margin:0;'>$\\mathbb{HP}^3$</p>"
 summary:
     28 equiangular quaternionic lines in $\mathbb{HP}^3$ with small integer coordinates, a tight simplex that was conjectured not to exist.
 
+share_title: "Wait... there's more? A 28-point tight simplex in ℍℙ³"
+share_description: "28 equiangular quaternionic lines in ℍℙ³ with small integer coordinates, a tight simplex that was conjectured not to exist."
+share_image: /blog/2026_12_21_hp3_tight_simplex/hp3_figure.png
+share_image_width: 2147
+share_image_height: 1098
 post_published: true
 ---
 
