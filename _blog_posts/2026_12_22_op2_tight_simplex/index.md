@@ -25,8 +25,6 @@ explicit example, checked in exact arithmetic. It turns out to be a qutrit Pauli
 seed, moved around by a clock operator and a shift operator, plus one extra phase that only the octonions
 provide.
 
-If you just want to see the points, jump straight to the [result](#result).
-
 *A note on format.* I have been contemplating whether these really should all be separate posts. It's hard
 to say. On the one hand, I want to document the timeline of my thinking on this project, and to provide some
 protection against the era of fast proof-slop generation. On the other hand, it feels a bit excessive, and
