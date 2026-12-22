@@ -5,6 +5,8 @@ emoji: 🎛️
 summary:
     Calculating expressions for the auto and crosscorrelation of the BPSK, QPSK, 8-PSK and QAM.
 
+share_title: "Correlations of Phase Shift Keying (N-PSK)"
+share_description: "Deriving the mean, autocorrelation and autocovariance of a binary phase-shift keying (BPSK) signal with random bits, a first step toward N-PSK correlations."
 post_published: true
 ---
 

@@ -7,6 +7,11 @@ summary:
 
 include_jquery: true
 include_plotlyjs: true
+share_title: "Analyzing Pin Code Breaches: Which 4-Digit Pins Do People Use?"
+share_description: "How often each 4-digit PIN from 0000 to 9999 appears in leaked passwords (Have I Been Pwned API): birth years, date codes, repeated digits and least-used PINs."
+share_image: /blog/2025_01_05_pin_analysis/four_pin_code_analysis_date_grid.png
+share_image_width: 1314
+share_image_height: 876
 post_published: true
 ---
 
@@ -85,7 +90,7 @@ Below is a static version of the image for no-js browsers.
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_heatmap.png"/>
+   <img src="four_pin_code_analysis_heatmap.png" alt="Heatmap of log counts of every 4-digit PIN in leaked passwords, with the first two digits on the x-axis and the last two on the y-axis"/>
   <figcaption>Figure plotting the log-counts of various 4-digit pins where the x-axis and y-axis are the first and last two digits of the pincode respectively. It's easy to see correlations in the data,
   such as the diagonal representing repated doublets (code of the form $c_1c_2c_1c_2$) or the vertical feature at 19/20 corresponding to passwords with the basis of years under them (for example, codes based on birthdays).
   </figcaption>
@@ -104,7 +109,7 @@ Let's zoom in on the vertical feature from the above plot
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_1900s.png" class="large"/>
+   <img src="four_pin_code_analysis_1900s.png" alt="Frequency of PIN codes starting with 19 compared with codes ending in 19, against the median of all codes" class="large"/>
   <figcaption>Figure plotting the frequency of codes that start (left subplot) and end (right subplot) with 19. We can see that the frequency of passwords that stay with 19 are much more common than
   other random passwords (median in red) and than passwords with 19 in the last two digits. This means that the 19 at the beginning has
   some entropy to it.
@@ -116,7 +121,7 @@ The next thing I wanted to look at was what was the distribution of the years pe
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_year_fit.png"/>
+   <img src="four_pin_code_analysis_year_fit.png" alt="Distribution of years used as PIN codes with a Gaussian fit centered around 1988"/>
   <figcaption>
   </figcaption>
 </figure>
@@ -132,7 +137,7 @@ distribution and the makeup of the population.
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_date_grid.png" class="large"/>
+   <img src="four_pin_code_analysis_date_grid.png" alt="Zoom into the date-like region of the PIN heatmap, comparing DD/MM and MM/DD codes with the number of days in each month" class="large"/>
   <figcaption>
 <div markdown="1" style="text-align: left">
 
@@ -155,7 +160,7 @@ as a pin code.
 For the curious, here is a heatmap of aggregated birthdays from the social security administration:
 <center>
 <figure>
-   <img src="four_pin_code_analysis_ssa_bdays.png">
+   <img src="four_pin_code_analysis_ssa_bdays.png" alt="Heatmap of U.S. births by month and day from Social Security Administration data, 2000 to 2014">
   <figcaption>
 <div markdown="1" style="text-align: left">
 A representative distribution of U.S. Birthdays over the span of 15 years. Dips can be seen
@@ -181,7 +186,7 @@ below, which plots the frequency vs. the repeated sequence of 2 digits.
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_diag.png"/>
+   <img src="four_pin_code_analysis_diag.png" alt="Frequency of PIN codes made of a repeated pair of digits, with peaks at 2020 and 6969"/>
   <figcaption>
   </figcaption>
 </figure>
@@ -202,7 +207,7 @@ repetitions in orange. As in, `0000` is counts `0` four times in blue and once i
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_common_digits.png"/>
+   <img src="four_pin_code_analysis_common_digits.png" alt="Bar chart of how often each digit appears in PIN codes, counted with and without repetitions"/>
   <figcaption>
   </figcaption>
 </figure>
@@ -318,7 +323,7 @@ distance between keys and the resting position of a thumb after the previous key
 
 <center>
 <figure>
-   <img src="four_pin_code_analysis_heatmap_highlighted.png"/>
+   <img src="four_pin_code_analysis_heatmap_highlighted.png" alt="PIN code heatmap with the most common codes such as 1234, 1111 and 0000 circled in red and the rare code 8068 circled in green"/>
   <figcaption>
   </figcaption>
 </figure>
@@ -349,7 +354,7 @@ TODO: correlated info from leaks, dint reuse apsswrods
 
 **As for any other place you can opt to choose a more secure code, do that**. For instance, you should be using your iPhone's 6-digit pin and 
 refrain from using the 4-digit pin option. This is incredibly important as this code can aid someone in gaining access to your iCloud account
-and/or open credit cards with this information, as reported on in [this WSJ article]([https://www.wsj.com/tech/personal-tech/apple-iphone-security-theft-passcode-data-privacya-basic-iphone-feature-helps-criminals-steal-your-digital-life-cbf14b1a]) for example. For
+and/or open credit cards with this information, as reported on in [this WSJ article](https://www.wsj.com/tech/personal-tech/apple-iphone-security-theft-passcode-data-privacya-basic-iphone-feature-helps-criminals-steal-your-digital-life-cbf14b1a) for example. For
 alphanumeric inputs for passwords, don't use 4 digit pins, use a strong alphanumeric password. For resources on good password practices, see
 [Apple Automatic Strong Passwords](https://support.apple.com/guide/security/automatic-strong-passwords-secc84c811c4/web) or
 [1Password's blog post on generating strong passwords](https://blog.1password.com/how-to-generate-random-password/).

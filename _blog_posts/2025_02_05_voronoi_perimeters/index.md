@@ -4,6 +4,11 @@ date: "2025/02/09"
 emoji: 💠
 summary:
     A derivation of the perimeter of cells in a Voronoi diagram
+share_title: "Perimeters of Polygonal Voronoi Cells"
+share_description: "Deriving the average perimeter (surface area) of random Voronoi cells in D dimensions with probability theory, giving 4/√p in 2D, checked by Julia simulations."
+share_image: /blog/2025_02_05_voronoi_perimeters/voronoi_diagram.png
+share_image_width: 1290
+share_image_height: 912
 post_published: true
 ---
 
@@ -18,7 +23,7 @@ that describes polygons based on the closeness of points over some subspace $S \
 
 <center>
 <figure>
-  <img src="voronoi_diagram.png"/>
+  <img src="voronoi_diagram.png" alt="Voronoi diagram of 25 random points in the unit square with one Voronoi cell and its boundary highlighted"/>
   <figcaption>
   An example of a voronoi diagram showcasing 25 random points, 25 voronoi cells (regions) and the various cell boundaries that make up a cell. A cell has a variable number of boundaries depending on how neighboring points are laid out.
   </figcaption>
@@ -92,7 +97,7 @@ $[x, x+dx)$) by seeing how many other nodes lie in the shell
 $[2x, 2x+2dx)$. The average number of boundaries is the integral over the shell with density $1/n$ ($n$ nodes uniformly distributed in volume $1^D$). For the 2D case, there are on average $8\pi n x dx$ planes near a distance $x$ away from a node. This is showcased in the plot below with 8 random points.
 
 <figure>
-  <img src="voronoi_circle_times_2.png"/>
+  <img src="voronoi_circle_times_2.png" alt="Voronoi diagram of 8 random points with a red circle of radius x around one point touching cell boundaries and a blue circle of radius 2x reaching neighboring points"/>
   <figcaption>
   An example of a 2D voronoi diagram showcasing 8 random points. The red ball contains 5 adjacent cell boundaries and the blue ball with twice the radius contains 5 nodes. There is always a correspondence between these two ball sizes. This can be generalized to higher dimensions by using $D$-spheres.
   </figcaption>
@@ -101,7 +106,7 @@ $[2x, 2x+2dx)$. The average number of boundaries is the integral over the shell 
 Since we are interested in the area of the planar boundaries, we need to extend the integral from only calculating the expectation of number of boundaries to include the area. The area of the intersection between a spherical shell (dimension $D$, radius $r$) and a $D-1$ plane (passing a distance $x$ away) follows the area of the $D-1$ sphere with radius set by $\sqrt{r^2-x^2}$. The animation below is for the 3D sphere but the same analogy holds for any dimension.
 
 <figure>
-  <img src="ball_circle.gif"/>
+  <img src="ball_circle.gif" alt="Animation of a plane slicing through a sphere, giving a circle whose radius changes with the slice position"/>
   <figcaption>
   A 3D sphere being slided by a 2D plane giving rise to a 2D circlular ring whose radius is a function of $\sim x^2-r^2$.
   </figcaption>
@@ -282,21 +287,21 @@ To intersect 2 convex $D$-d polytopes, we will use the algorithm discussed [here
 We find good agreement between the derived expressions and the Julia numerical simulations. Below we plot the numerical results and derived model for $D \in \{2,3,4\}$.
 
 <figure>
-  <img src="2D_plot.png"/>
+  <img src="2D_plot.png" alt="Mean Voronoi cell perimeter versus number of points in 2D, numerical simulations matching the derived expression"/>
   <figcaption>
   Comparison for $D=2$. Took approximately a minute to generate.
   </figcaption>
 </figure>
 
 <figure>
-  <img src="3D_plot.png"/>
+  <img src="3D_plot.png" alt="Mean Voronoi cell surface area versus number of points in 3D, numerical simulations compared with the derived expression"/>
   <figcaption>
   Comparison for $D=3$. Took approximately 3 minutes to generate.
   </figcaption>
 </figure>
 
 <figure>
-  <img src="4D_plot.png"/>
+  <img src="4D_plot.png" alt="Mean Voronoi cell surface area versus number of points in 4D, numerical simulations compared with the derived expression"/>
   <figcaption>
   Comparison for $D=4$. Took approximately 15 minutes to generate.
   </figcaption>

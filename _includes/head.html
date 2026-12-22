@@ -79,6 +79,76 @@ share_image (path from the site root), share_image_width, share_image_height.
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" integrity="sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <link rel="canonical" href="{{ share_url }}"/>
+<link rel="alternate" type="application/rss+xml" title="Torque Dandachi" href="{{ '/feed.xml' | prepend: site.url }}">
+
+{%- assign robots_noindex = false -%}
+{%- if page.noindex == true -%}{%- assign robots_noindex = true -%}{%- endif -%}
+{%- if page.collection == "blog_posts" and page.post_published != true -%}{%- assign robots_noindex = true -%}{%- endif -%}
+{% if robots_noindex %}
+<meta name="robots" content="noindex">
+{% endif %}
+
+{%- comment -%}
+Structured data (schema.org JSON-LD). Strings go through jsonify so quotes and
+unicode are escaped; "</" is escaped so a string can never close the script tag.
+{%- endcomment -%}
+{%- if page.share_image -%}
+{%- assign share_image_url = page.share_image | prepend: site.url -%}
+{%- else -%}
+{%- assign share_image_url = site.og_image -%}
+{%- endif %}
+{% if page.collection == "blog_posts" %}
+{%- assign ld_headline = share_title | strip_html | strip_newlines | strip -%}
+{%- assign ld_modified = page.last_modified_at | default: page.date -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ ld_headline | jsonify | replace: "</", "<\/" }},
+  "description": {{ share_description | jsonify | replace: "</", "<\/" }},
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  "dateModified": {{ ld_modified | date_to_xmlschema | jsonify }},
+  "author": {
+    "@type": "Person",
+    "name": "Torque Dandachi",
+    "url": {{ site.url | jsonify }}
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ share_url | jsonify }}
+  },
+  "url": {{ share_url | jsonify }},
+  "image": {{ share_image_url | jsonify }},
+  "inLanguage": "en"
+}
+</script>
+{% elsif page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": {{ site.url | append: "/#person" | jsonify }},
+      "name": "Torque Dandachi",
+      "url": {{ site.url | jsonify }},
+      "image": {{ site.og_image | jsonify }},
+      "sameAs": {{ site.author_same_as | jsonify }}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ site.url | append: "/#website" | jsonify }},
+      "name": "Torque Dandachi",
+      "url": {{ site.url | jsonify }},
+      "description": {{ share_description | jsonify | replace: "</", "<\/" }},
+      "inLanguage": "en",
+      "author": { "@id": {{ site.url | append: "/#person" | jsonify }} },
+      "publisher": { "@id": {{ site.url | append: "/#person" | jsonify }} }
+    }
+  ]
+}
+</script>
+{% endif %}
 
 
 {% if page.include_math_jax %}

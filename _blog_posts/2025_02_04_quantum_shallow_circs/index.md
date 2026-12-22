@@ -4,6 +4,11 @@ date: "2025/02/04"
 emoji: "<p style='font-size: 1.5rem; padding:0;margin:0;'>$\\mathsf{NC^0}$</p>"
 summary:
     A separation between classical and quantum circuits of constant depth ($\mathsf{NC^0}$ vs $\mathsf{QNC^0}$).
+share_title: "Quantum Advantage in Constant Depth Circuits"
+share_description: "A write-up of the Bravyi–Gosset–König proof that shallow quantum circuits solve the 2D Hidden Linear Function problem, which classical NC⁰ circuits cannot."
+share_image: /blog/2025_02_04_quantum_shallow_circs/construct.png
+share_image_width: 2106
+share_image_height: 906
 post_published: true
 ---
 
@@ -43,7 +48,7 @@ of inputs $k$ each gate function $f$ takes in.
 
 <center>
 <figure>
-   <img src="classcirc.png"/>
+   <img src="classcirc.png" alt="Example classical circuit of AND gates mapping inputs e to outputs o"/>
   <figcaption>Classical Circuit example with input $e$ and output $o$.
   </figcaption>
 </figure>
@@ -123,7 +128,7 @@ doesn't work as in the classical case.
 
 <center>
 <figure>
-   <img src="construct.png"/>
+   <img src="construct.png" alt="A graph with vertices V0 to VN next to the quantum circuit that prepares its graph state using Hadamard and controlled-Z gates"/>
   <figcaption>The Quantum Circuit on the right constructs a Graph State for the graph on the left by applying CZ gates wherever there are edges.
   </figcaption>
 </figure>
@@ -179,7 +184,7 @@ will require a depth that scales with the size of the graph.
 
 <center>
 <figure>
-   <img src="2dhlp.png"/>
+   <img src="2dhlp.png" alt="Example N by N grid graph used in the 2D Hidden Linear Function problem"/>
   <figcaption>An $N\times N$ example graph of the setup in a 2D Hidden Linear Problem.</figcaption>
 </figure>
 </center>
@@ -203,7 +208,7 @@ means we end up with $|E| = 2N(N-1)$ variables $x_i$.
 
 <center>
 <figure>
-   <img src="circ.png"/>
+   <img src="circ.png" alt="Constant-depth quantum circuit for the Hidden Linear Function problem: Hadamard layers around CZ(A) and S(b) gates followed by measurement"/>
   <figcaption>
   Quantum Circuit with constant-depth that solves the 2D Hidden Linear Function Problem. It solves any Hidden Linear Function Problem without the promise of being constant-depth.
   </figcaption>
@@ -269,7 +274,7 @@ by applying a maximum of $4$ $CCZ(A_{i,j,k,l})$ gates.
 <br/>
 <center>
 <figure>
-   <img src="ccz.png"/>
+   <img src="ccz.png" alt="Decomposition of the CCZ gate on three qubits into Clifford+T gates"/>
   <figcaption>
   Implementation of the CCZ gate on three qubits using gates only from the Clifford+T group. This diagram is from the reference <a href="#references">[2]</a>.
   </figcaption>

@@ -2,6 +2,11 @@
 title: Simulating Espresso Extraction
 date: "2025/01/12"
 emoji: ☕️
+share_title: "Simulating Espresso Extraction"
+share_description: "Modelling espresso extraction as a multi-scale (puck and grain) advection-diffusion problem with coupled DAEs, solved in Julia with EspressoSimulations.jl."
+share_image: /blog/2024_08_21_espresso_sims/espresso_sims_main_fig.png
+share_image_width: 2784
+share_image_height: 1770
 post_published: true
 summary: 
    A mathematical formulation and exploration of modelling espresso extraction using coupled differential algebraic equations.
@@ -90,7 +95,7 @@ When dealing with factors regarding espresso extraction, we are concerned with t
 transport of "coffee molecules" into the liquid drink. This extraction is a function
 of parameters across multiple different scales.
 
-<img src="espresso_sims_main_fig.png" width="100%"/>
+<img src="espresso_sims_main_fig.png" alt="Diagram of espresso brewing: pressurized water flows through the coffee puck into a cup, with the puck and a single coffee grain each reduced from a 3D to a 1D model, and a zoom-in on coarse and fine grains" width="100%"/>
 
 We will be thinking about two main order of magnitudes of scales: the puck scale and 
 the grain scale. 
@@ -119,7 +124,7 @@ concerns different scales ($\mathrm{cm}$ for the puck scale vs.  $\mathrm{\mu m}
 
 <center>
 <figure>
-   <img src="espresso_sims_grind_sa_fig.png"/>
+   <img src="espresso_sims_grind_sa_fig.png" alt="Coffee grind particle size distributions by number and by surface area for beans ground at temperatures from -196 °C to 20 °C"/>
   <figcaption>Figure from Uman et al. <a href="#references">[3]</a> showcasing the dependence of the grind distribution on temperature.
   The grind size typically features two peaks and the underlying surface area distribution directly effects
   the extraction quality <a href="#references">[4]</a>. This is typically the reason espresso connoisseurs chase high-end grinders for beans <a href="#references">[4]</a>.
@@ -388,7 +393,7 @@ a mass-matrix ODE to compute the flow of coffee sollubles similar to [**TODOTODO
 
 <center>
 <figure>
-  <img src="espresso_sims_logo_text.jpg" width="50%" style="min-width: 5em; max-width: 17em;"/>
+  <img src="espresso_sims_logo_text.jpg" alt="EspressoSimulations.jl logo" width="50%" style="min-width: 5em; max-width: 17em;"/>
   <figcaption>Logo of the EspressoSimulations.jl package <a href="#references">[0]</a>.
   </figcaption>
 </figure>

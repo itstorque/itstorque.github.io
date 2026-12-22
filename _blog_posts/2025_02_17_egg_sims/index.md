@@ -2,6 +2,11 @@
 title: Cooking an Egg Optimally?
 date: "2025/02/23"
 emoji: 🥚
+share_title: "Cooking an Egg Optimally? Simulating Pulsed Egg Cooking"
+share_description: "Reproducing Di Lorenzo et al.'s periodic egg cooking in a Julia heat and gelation simulation, then testing faster pulsed and cursed eggs with a robot arm."
+share_image: /blog/2025_02_17_egg_sims/egg_images/annotated_egg2.jpg
+share_image_width: 1497
+share_image_height: 1000
 post_published: true
 summary: 
     Reproducing the work of E. Di Lorenzo on the Periodic cooking of eggs in Julia 
@@ -17,7 +22,7 @@ We can now treat this as an optimal control problem to find the optimal cooking 
 
 
 <figure markdown="1">
-   <img src="egg_images/annotated_egg2.jpg" class='large'>
+   <img src="egg_images/annotated_egg2.jpg" alt="Halved eggs on a plate cooked with two pulsed methods, labelled 1 to 3" class='large'>
    <figcaption>Picture of eggs cooked using 2 pulsed methods, each coulumn of eggs is labelled by a number. 
    Egg (1) Proposed faster pulsed cooking of eggs, (2) re-calibrated version of the original cooking sequence from the Nature paper and (3) a different cross-section
    of an egg cooked using the Nature paper method. Eggs (1) and (2) are qualitatively similar despite the $\times 2.7$ faster cook time.</figcaption>
@@ -66,7 +71,7 @@ is a gauranteed assumption - the symmetry along the sphere and BC ensures that t
 symmetry), this is not a gaurantee, as various oval egg modes
 might begin to appear. 
 
-![alt text](egg_cell_loc_effect.png){:.small_figure}
+![Simulated temperature maps of an oval egg cross-section from 5 to 300 seconds of heating, for four configurations labelled A to D](egg_cell_loc_effect.png){:.small_figure}
 
 Given that we are already ignoring the presence of an air cell
 within the egg, which will greatly effect the thermal modes of 
@@ -142,17 +147,17 @@ TODO: add note on how the two phases meet at 15mm
 Comparing the DC solution of the solver and paper, we see good agreement. Below is a julia simulated plot
 
 <figure markdown="1">
-   <img src="hard_boiled_egg.png">
+   <img src="hard_boiled_egg.png" alt="Simulated temperature and degree of cooking over time at different depths of an egg hard-boiled at 100 °C">
    <figcaption>Simulation of hardboiling an egg at 100°C. The left plot is the temperature of different cross-sections of the egg. The right plot showcases the gelation/degree of cooking of the egg.</figcaption>
 </figure>
 
 <figure markdown="1">
-   <img src="soft_boiled_egg.png">
+   <img src="soft_boiled_egg.png" alt="Simulated temperature and degree of cooking over time at different depths of a soft-boiled egg">
    <figcaption>Simulation of hardboiling an egg at 100°C. Identical to hardboiling an egg, except for a shorter total cooking time.</figcaption>
 </figure>
 
 <figure markdown="1">
-   <img src="sous_vide_egg.png">
+   <img src="sous_vide_egg.png" alt="Simulated temperature and degree of cooking over time at different depths of an egg cooked sous vide at 65 °C">
    <figcaption>Simulation of sous-vided egg at 65°C.</figcaption>
 </figure>
 
@@ -161,7 +166,7 @@ Comparing the DC solution of the solver and paper, we see good agreement. Below 
 Reproducing the results from the Di Lorenzo paper:
 
 <figure markdown="1">
-   <img src="pulsing_egg.png">
+   <img src="pulsing_egg.png" alt="Simulated cross-section temperatures and gelation over 32 minutes of periodic egg cooking, reproducing the Di Lorenzo paper">
    <figcaption></figcaption>
 </figure>
 
@@ -172,14 +177,14 @@ modulate the rate of cooking. The result below is showcased for a cook time of 1
 swapping between $i$ and $i+1$ every 2 minutes.
 
 <figure markdown="1">
-   <img src="faster_pulsing_egg.png">
+   <img src="faster_pulsing_egg.png" alt="Simulated temperatures and gelation for the faster pulsed cooking sequence stepping between 100 °C, 50 °C and 30 °C baths">
    <figcaption></figcaption>
 </figure>
 
 This seems to result in the same done-ness in a matter that is thrice as fast.
 
 <figure markdown="1">
-   <img src="egg_images/fast_optimal_eggs.png">
+   <img src="egg_images/fast_optimal_eggs.png" alt="Halved eggs cooked with the faster pulsed method, showing jammy yolks">
    <figcaption></figcaption>
 </figure>
 
@@ -193,7 +198,7 @@ sinusoidal varying drive temperature as its easy to implement -- an analogue to 
 as a function of time. Here is the solution I found.
 
 <figure markdown="1">
-   <img src="cursed_sin_egg.png">
+   <img src="cursed_sin_egg.png" alt="Simulated temperatures and gelation for a sinusoidal bath temperature that fully cooks the yolk while leaving the whites mostly raw">
    <figcaption></figcaption>
 </figure>
 
@@ -203,7 +208,7 @@ Notice how this egg has a fully cooked yolk while the whites are left pretty raw
 
 ## Experimental Setup
 <figure markdown="1">
-   <img src="egg_images/eggjet2000.jpg">
+   <img src="egg_images/eggjet2000.jpg" alt="The Eggjet2000: a servo-driven arm on an aluminum post with a string egg harness, wired to an Arduino in a plastic box">
    <figcaption></figcaption>
 </figure>
 
@@ -211,7 +216,7 @@ Notice how this egg has a fully cooked yolk while the whites are left pretty raw
 The eggsperimental subjects were acquired by Sophia (thanks Sophia!). They were securely attached to our device via an egg harness, which consists of the carrier knot tied out of cotton string.
 
 <figure markdown="1">
-   <img src="egg_images/harness.jpeg">
+   <img src="egg_images/harness.jpeg" alt="Egg harness knotted from cotton string, with a pan of halved cooked eggs behind it">
    <figcaption></figcaption>
 </figure>
 
@@ -220,7 +225,7 @@ The eggsperimental subjects were acquired by Sophia (thanks Sophia!). They were 
 The Eggjet2000: changing eggsperimental design in a big way!
 
 <figure markdown="1">
-   <img src="egg_images/eggjet2000_front.jpg">
+   <img src="egg_images/eggjet2000_front.jpg" alt="Front view of the Eggjet2000 robot arm with its weighted base and Arduino Uno">
    <figcaption></figcaption>
 </figure>
 
@@ -231,7 +236,7 @@ The physical structure consists of a 20kg digital servo motor mounted on a verti
 A bent aluminum bar attaches to the motor on one side and has a screw that the egg in its harness can be tied to. The bend in this bar provides enough clearance for the egg to move in front of the Eggjet2000 unhindered. 
 
 <figure markdown="1">
-   <img src="egg_images/eggjet2000_side.jpg">
+   <img src="egg_images/eggjet2000_side.jpg" alt="Side view of the Eggjet2000 showing the bent aluminum arm on the servo motor with the egg harness hanging from it">
    <figcaption></figcaption>
 </figure>
 
@@ -243,31 +248,31 @@ Two pots placed on either side of the Eggjet2000 contained the water baths. The 
 This experiemnt called for 2 water baths - one kept at boiling and another variable. The baths were monitored with two digital instant read thermometers. An electric kettle of hot water and ice cubes were kept handy to adjust temperatures.
 
 <figure markdown="1">
-   <img src="egg_images/thermometers.jpg">
+   <img src="egg_images/thermometers.jpg" alt="Two digital instant-read thermometers used to monitor the water baths">
    <figcaption></figcaption>
 </figure>
 
 The bath set to constantly boil on the stove and was measured to be 98C. A raiser with 3 legs was placed in this bath to prevent pot conduction from unevenly heating the egg.
 
 <figure markdown="1">
-   <img src="egg_images/raiser_top.jpg">
+   <img src="egg_images/raiser_top.jpg" alt="Top view of the perforated metal raiser placed in the boiling bath">
    <figcaption></figcaption>
 </figure>
 
 <figure markdown="1">
-   <img src="egg_images/raiser_side.jpg">
+   <img src="egg_images/raiser_side.jpg" alt="Side view of the perforated metal raiser showing its three legs">
    <figcaption></figcaption>
 </figure>
 
 A custom lid was also developed to decrease water loss due to evaporation and to maintain thermal energy while still allowing egg passage. This was constructed out of a cardboard circle with an egg-shaped portion cut and bent away to act as a handle for researchers and means of egress for the egg. It was then wrapped in aluminum foil. 
 
 <figure markdown="1">
-   <img src="egg_images/eggjet_lid.jpg">
+   <img src="egg_images/eggjet_lid.jpg" alt="Top of the custom foil-wrapped cardboard lid with an egg-shaped flap bent up as a handle">
    <figcaption></figcaption>
 </figure>
 
 <figure markdown="1">
-   <img src="egg_images/eggjet_lid_bottom.jpg">
+   <img src="egg_images/eggjet_lid_bottom.jpg" alt="Underside of the foil-wrapped cardboard lid showing the egg opening">
    <figcaption></figcaption>
 </figure>
 

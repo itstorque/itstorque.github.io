@@ -4,6 +4,8 @@ date: "2025/01/04"
 emoji: 🎉
 summary: 
     The beginnings of a blog
+share_title: "Hello World — Beginnings of a Blog"
+share_description: "Why I started a blog of math-heavy personal project write-ups, what the posts will cover, why it took so long to start, and the Jekyll site behind it."
 post_published: true
 ---
 
