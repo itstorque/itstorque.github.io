@@ -21,8 +21,8 @@ plane.
 
 Cohn, Kumar, and Minton proved that a maximal configuration of 27 equiangular points exists there, using a
 computer-assisted argument [1]. As far as I can tell, no explicit coordinates are known. This post gives one
-explicit example, checked in exact arithmetic. It turns out to be a **qutrit Pauli construction**: a single
-seed, moved around by the qutrit clock and shift operators, plus one extra phase that only the octonions
+explicit example, checked in exact arithmetic. It turns out to be a qutrit Pauli construction: a single
+seed, moved around by a clock operator and a shift operator, plus one extra phase that only the octonions
 provide.
 
 If you just want to see the points, jump straight to the [result](#result).
@@ -86,7 +86,7 @@ This is the same "doubling" rule that builds the quaternions out of pairs of com
 $\overline{a+b\ell}=\bar a-b\ell$, and the norm $\vert o\vert^2=\vert a\vert^2+\vert b\vert^2$ is
 multiplicative: $\vert o_1o_2\vert=\vert o_1\vert\,\vert o_2\vert$.
 
-Writing $a=z_1+w_1j$ and $b=z_2+w_2j$, an octonion is just **four complex numbers**
+Writing $a=z_1+w_1j$ and $b=z_2+w_2j$, an octonion is just four complex numbers
 $(z_1,w_1,z_2,w_2)$, or eight real numbers $o_0,\dots,o_7$. I'll call the four complex numbers the
 *dials* of the octonion.
 
@@ -106,7 +106,7 @@ $$X=\begin{pmatrix}\xi_1 & x_3 & \bar x_2\\ \bar x_3 & \xi_2 & x_1\\ x_2 & \bar 
 \qquad \xi_k\in\mathbb R,\ x_k\in\mathbb O .$$
 
 This is a real vector space of dimension $3+3\cdot8=27$. Ordinary matrix multiplication is badly behaved
-here, so we use the symmetrised product
+here, so I'll use the symmetrised product
 
 $$X\circ Y=\tfrac12(XY+YX).$$
 
@@ -123,8 +123,7 @@ $$\frac{N-3}{3(N-1)}=\frac{24}{78}=\frac4{13},\qquad\text{and}\qquad \sum_aP_a=9
 
 ## 4. Octonions as qutrits
 
-Here is the change of viewpoint that makes everything work. Split each octonion into a **complex part** and
-a **complex 3-vector**:
+For this construction, we will split each octonion into a complex part and a complex 3-vector:
 
 $$c=z_1=o_0+io_1,\qquad u=(w_1,\ z_2,\ \bar w_2)=(o_2+io_3,\ o_4+io_5,\ o_6-io_7).$$
 
@@ -133,9 +132,9 @@ $c$ and all three entries of $u$ by $i$. So an octonion is "a complex number plu
 
 Applied to a whole matrix $X\in J$, this gives a pair $(\rho,\Psi)$:
 
-- $\rho$: the $3\times3$ **Hermitian** complex matrix made of the diagonal and the complex parts of the
+- $\rho$: the $3\times3$ Hermitian complex matrix made of the diagonal and the complex parts of the
   entries. This is a qutrit observable.
-- $\Psi$: the $3\times3$ **arbitrary** complex matrix whose $k$-th column is the $u$-part of $x_k$. You can
+- $\Psi$: the $3\times3$ arbitrary complex matrix whose $k$-th column is the $u$-part of $x_k$. You can
   think of it as an operator on a qutrit, or as a two-qutrit state.
 
 The dimensions match: $27=9+18$. The overlap is easy in these coordinates:
@@ -175,7 +174,7 @@ Let $\omega=e^{2\pi i/3}$. The qutrit **shift** $X$ and **clock** $Z$ are
 
 $$X\vert k\rangle=\vert k+1\rangle,\qquad Z=\operatorname{diag}(1,\omega,\omega^2),\qquad ZX=\omega XZ,$$
 
-and the nine qutrit Paulis are $D_{pq}=X^pZ^q$ for $p,q\in\{0,1,2\}$. The construction uses three moves:
+and the nine qutrit Paulis are $D_{pq}=X^pZ^q$ for $p,q\in\lbrace 0,1,2\rbrace$. The construction uses three moves:
 
 $$\tau=\psi(\omega I),\qquad a=\varphi(X)\,\psi(X),\qquad b=\varphi(Z)\,\psi(Z).$$
 
@@ -188,7 +187,7 @@ sees $\Psi$. Together they give $3\cdot3\cdot3=27$ moves.
 
 **Theorem.** Let $P$ be the seed in [section 7](#7-the-seed). Then the 27 points
 
-$$P_{rpq}=\tau^r a^p b^q(P),\qquad (r,p,q)\in\{0,1,2\}^3,$$
+$$P_{rpq}=\tau^r a^p b^q(P),\qquad (r,p,q)\in\lbrace 0,1,2\rbrace^3,$$
 
 are distinct, every pair has overlap $\operatorname{tr}(P\circ Q)=4/13$, and their sum is $9I$. They form a
 tight simplex in $\mathbb{OP}^2$.
@@ -216,19 +215,21 @@ shows what the moves do to the coordinates ($S=X$ and $C=Z$ in the panel titles)
 The 351 pairs collapse to a condition on the seed, much like the Fourier argument in the $\mathbb{HP}^2$
 post.
 
-The nine Paulis form an orthogonal basis of $3\times3$ complex matrices, with
-$\operatorname{tr}(E^\dagger F)=3\,\delta_{EF}$. Expand both halves of the seed in it:
+Throughout this section, $E$ and $F$ stand for any of the nine Paulis $D_{pq}$ from section 5. They form an
+orthogonal basis of $3\times3$ complex matrices: $\operatorname{tr}(E^\dagger F)=3$ if $E=F$, and $0$
+otherwise. Expand both halves of the seed in this basis:
 
 $$a_E=\operatorname{tr}(E^\dagger\rho),\qquad b_E=\operatorname{tr}(E^\dagger\Psi).$$
 
-Conjugating one Pauli by another only produces a phase: $DED^\dagger=\epsilon_E(D)\,E$ with $\epsilon_E(D)$ a cube
-root of unity. Explicitly, $D_{pq}D_{p'q'}D_{pq}^\dagger=\omega^{qp'-pq'}D_{p'q'}$. Using the overlap formula
-from section 4, the overlap of the seed with its image under $g\leftrightarrow(r,D)$ is
+Each move $g=\tau^ra^pb^q$ is labelled by the phase power $r$ and the Pauli $D=D_{pq}$ it applies
+(section 5). Conjugating one Pauli by another only produces a phase: $DED^\dagger=\epsilon_E(D)\,E$, with
+$\epsilon_E(D)$ a cube root of unity. Explicitly, $D_{pq}D_{p'q'}D_{pq}^\dagger=\omega^{qp'-pq'}D_{p'q'}$.
+Using the overlap formula from section 4, the overlap of the seed with its image $gP$ is
 
 $$\operatorname{tr}\bigl(P\circ gP\bigr)=\tfrac13\sum_E\vert a_E\vert^2\epsilon_E(D)
 +\tfrac23\operatorname{Re}\Bigl(\omega^r\sum_E\vert b_E\vert^2\epsilon_E(D)\Bigr).$$
 
-Now suppose both halves have a **flat Pauli spectrum**: $\vert a_E\vert^2=\alpha$ for the 8 non-identity
+Now suppose both halves have a flat Pauli spectrum: $\vert a_E\vert^2=\alpha$ for the 8 non-identity
 Paulis (with $a_I=\operatorname{tr}\rho=1$), and $\vert b_E\vert^2=\beta$ for all 9. Since
 $\sum_E\epsilon_E(D)=0$ for $D\neq I$, there are only three cases:
 
@@ -252,13 +253,14 @@ The sum of all 27 points is also immediate. Averaging $D\rho D^\dagger$ over the
 $\tfrac13(\operatorname{tr}\rho)\,I$, which turns the $\rho$-halves into $9I$ in total. The $\Psi$-halves
 cancel, because $1+\omega+\omega^2=0$.
 
-So the seed needs a **double SIC-like condition**: $\rho$ has a flat Pauli spectrum, $\Psi$ has a flat Pauli
+So the seed needs a double SIC-like condition: $\rho$ has a flat Pauli spectrum, $\Psi$ has a flat Pauli
 spectrum, both at level $1/13$, and $P\circ P=P$. Compare a qutrit SIC, where a pure state $\rho$ has
 $\vert a_E\vert^2=1/4$ and there is no $\Psi$.
 
 ## 7. The seed
 
-The whole seed is determined by **one complex number** $L$: the cube root
+Thanks to an extra symmetry (explained below), the whole seed is determined by one complex number $L$: the
+cube root
 
 $$L^3=\frac{4+3\omega}{169},\qquad L\approx-0.0701-0.2684i .$$
 
@@ -266,23 +268,11 @@ Since $\vert4+3\omega\vert^2=13$, this gives $\vert L\vert^2=\frac1{13}$, exactl
 from section 6. Of the three cube roots, I take the one above; the other two give equally good seeds (see
 below).
 
-$L$ can also be written with 13th roots of unity. Let $\zeta=e^{2\pi i/13}$ and group the twelve powers
-$\zeta,\dots,\zeta^{12}$ into three sums of four:
+The diagonal of the seed is
 
-$$\eta_0=\zeta+\zeta^5+\zeta^8+\zeta^{12},\qquad
-\eta_1=\zeta^2+\zeta^3+\zeta^{10}+\zeta^{11},\qquad
-\eta_2=\zeta^4+\zeta^6+\zeta^7+\zeta^9 .$$
+$$\xi_k=\tfrac13\bigl(1+\omega^{1-k}L+\omega^{k-1}\bar L\bigr),\qquad k=1,2,3,$$
 
-Each $\eta_k$ is real. Then
-
-$$L=-\frac{\eta_0+\omega\,\eta_1+\omega^2\eta_2}{13},$$
-
-and the diagonal of the seed is
-
-$$\xi_k=\tfrac13\bigl(1+\omega^{1-k}L+\omega^{k-1}\bar L\bigr)=\frac{4-\eta_{k-1}}{13},\qquad k=1,2,3.$$
-
-Numerically $\xi\approx(0.2866,\ 0.2018,\ 0.5116)$.
-The rest of the seed is linear in $L$ and $\bar L$:
+numerically $\xi\approx(0.2866,\ 0.2018,\ 0.5116)$. The rest of the seed is also linear in $L$ and $\bar L$:
 
 $$\rho=\begin{pmatrix}\xi_1 & \tfrac{i}{\sqrt3}\bar L & -\tfrac{i}{\sqrt3}L\\[2pt]
 -\tfrac{i}{\sqrt3}L & \xi_2 & \tfrac{i}{\sqrt3}\,\omega\bar L\\[2pt]
@@ -293,13 +283,13 @@ $$\rho=\begin{pmatrix}\xi_1 & \tfrac{i}{\sqrt3}\bar L & -\tfrac{i}{\sqrt3}L\\[2p
 The flat spectrum is partly visible by eye: $a_Z=\bar L$ and $a_{Z^2}=L$, so both have
 $\vert a\vert^2=\vert L\vert^2=1/13$.
 
-### Where it comes from
+### Why $(4+3\omega)/169$?
 
 I first found $P$ numerically, by imposing the symmetry under $\tau,a,b$ and solving for the seed, and then
-recognised its coordinates with an integer-relation search (PSLQ). Afterwards it turned out that the seed can
+searched for its coordinates with an integer-relation search (PSLQ). Afterwards it turned out that the seed can
 be derived exactly, with no numerics, from one more symmetry:
 
-1. The space $J$ splits into 27 directions $f_w$, one for each label $w\in\{0,1,2\}^3$, on which
+1. The space $J$ splits into 27 directions $f_w$, one for each label $w\in\lbrace 0,1,2\rbrace^3$, on which
    $\tau,a,b$ act by cube roots of unity. There is a further move $h$ of order 13 that does *not* commute with
    $\tau,a,b$. Instead it shuffles the labels: $h$ sends $f_w$ to a multiple of $f_{Mw}$, with
    $M=\left(\begin{smallmatrix}1&2&0\\0&1&1\\1&1&0\end{smallmatrix}\right)$ acting mod 3. After rescaling
@@ -339,14 +329,8 @@ The theorem is a finite computation, so it can be checked exactly:
 
 The script is short enough to include in full; see the [appendix](#appendix-checking-the-solution-in-python).
 
-## 9. Scope
-
-- This is **one** explicit configuration in a 56-dimensional family [1]. Numerically, the tight simplices
-  that are a single orbit of the 27 moves form a 4-dimensional slice of that family; I have not proved this.
-- Numerically, the configuration has exactly $351=27\cdot13$ symmetries: the 27 moves combined with powers of
-  $h$. This comes from an exhaustive numerical search, so it is evidence, not a proof.
-- My literature search found no earlier explicit construction, but it was not exhaustive. I would love to hear
-  about anything I missed!
+I both wish for this to be and not be the last post in this series! Simplex hunting is not a sustainable
+hobby...
 
 ## References
 
@@ -461,10 +445,8 @@ def seed_qutrit(L, Lb, w, wb, c):
 # 1. Numerical check (double precision)
 # ---------------------------------------------------------------------------
 w = np.exp(2j * np.pi / 3)
-z13 = np.exp(2j * np.pi / 13)
-eta = [sum(z13**e for e in S) for S in ((1, 5, 8, 12), (2, 3, 10, 11), (4, 6, 7, 9))]
-L = -(eta[0] + w * eta[1] + w**2 * eta[2]) / 13   # a cube root of (4 + 3w)/169
-assert abs(L**3 - (4 + 3 * w) / 169) < 1e-15
+roots = [((4 + 3 * w) / 169) ** (1 / 3) * w**k for k in range(3)]   # the three cube roots
+L = min(roots, key=lambda z: abs(z - (-0.0701 - 0.2684j)))           # the one used in the post
 
 re, im = np.real, np.imag
 rho, Psi = seed_qutrit(L, np.conj(L), w, np.conj(w), 1j / np.sqrt(3))
