@@ -16,7 +16,7 @@ post_published: true
 In the previous two posts I wrote down explicit maximal sets of equiangular lines in the quaternionic
 projective spaces $\mathbb{HP}^2$ ([post](/blog/2026_12_18_hp2_tight_simplex/)) and $\mathbb{HP}^3$
 ([post](/blog/2026_12_21_hp3_tight_simplex/)). I have been stuck on $\mathbb{HP}^4$ and larger, so I
-turned to the octonions instead: the *octonionic* projective plane $\mathbb{OP}^2$, also called the Cayley
+turned to the octonions instead (thanks [Ayo](https://www.low-dim.top/) for the suggestion): the *octonionic* projective plane $\mathbb{OP}^2$, also called the Cayley
 plane.
 
 Cohn, Kumar, and Minton proved that a maximal configuration of 27 equiangular points exists there, using a
