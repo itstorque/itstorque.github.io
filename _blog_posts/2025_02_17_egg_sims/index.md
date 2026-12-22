@@ -23,14 +23,14 @@ We can now treat this as an optimal control problem to find the optimal cooking 
 
 <figure markdown="1">
    <img src="egg_images/annotated_egg2.jpg" alt="Halved eggs on a plate cooked with two pulsed methods, labelled 1 to 3" class='large'>
-   <figcaption>Picture of eggs cooked using 2 pulsed methods, each coulumn of eggs is labelled by a number. 
+   <figcaption>Picture of eggs cooked using 2 pulsed methods, each column of eggs is labelled by a number. 
    Egg (1) Proposed faster pulsed cooking of eggs, (2) re-calibrated version of the original cooking sequence from the Nature paper and (3) a different cross-section
    of an egg cooked using the Nature paper method. Eggs (1) and (2) are qualitatively similar despite the $\times 2.7$ faster cook time.</figcaption>
 </figure>
 
-After chatting with my friend Rihn about the topic, they expressed their dissapointment
+After chatting with my friend Rihn about the topic, they expressed their disappointment
 in the definition of optimality in this paper, as they personally prefer
-a fully cooked yolk and slimey raw whites. While this seems challening at first, due to the
+a fully cooked yolk and slimey raw whites. While this seems challenging at first, due to the
 rise of different dominant egg-modes and the fact that the gelation activation energies of
 the yolk and albumen are different, we find a simulation where this is possible.
 
@@ -67,8 +67,8 @@ The assumptions in the Di Lorenzo paper are as follows:
 
 I will further introduce one more assumption, that the problem
 is reducible to 1D. If the egg were a perfect sphere, then this
-is a gauranteed assumption - the symmetry along the sphere and BC ensures that there should be minimal components along the theta and phi directions inside the sphere. However, since our egg is oval shaped (reflective but not rotational 
-symmetry), this is not a gaurantee, as various oval egg modes
+is a guaranteed assumption - the symmetry along the sphere and BC ensures that there should be minimal components along the theta and phi directions inside the sphere. However, since our egg is oval shaped (reflective but not rotational 
+symmetry), this is not a guarantee, as various oval egg modes
 might begin to appear. 
 
 ![Simulated temperature maps of an oval egg cross-section from 5 to 300 seconds of heating, for four configurations labelled A to D](egg_cell_loc_effect.png){:.small_figure}
@@ -98,7 +98,7 @@ harmonics in the egg and what effect it may have on the egg (for instance, heat 
 slice above the one we took in). 
 
 The thermal diffusivity coefficient, $\alpha$, is temperature and material dependent, and as such, 
-we will need two different variants, $\alpha_{\mathrm{albumen}}$ and $\alpha_{\mathrm{yolk}}$ corresponding to the two consistuent egg "materials".
+we will need two different variants, $\alpha_{\mathrm{albumen}}$ and $\alpha_{\mathrm{yolk}}$ corresponding to the two constituent egg "materials".
 We will also add temperature dependence to them 
 ($\alpha_{\mathrm{albumen}}(T)$ and $\alpha_{\mathrm{yolk}}(T)$) from the data presented in [2]. This temperature dependence takes
 the form of other measurables that were well-characterized:
@@ -132,10 +132,10 @@ using the Arrhenius equation as they did in the paper:
 $$ \frac{dX_i(t)}{dt} = A_i\cdot \exp\left(\frac{E_{a, i}}{R\cdot T_i(t)}\right) $$
 
 Where $E_{a, i}$ is the activation energy for gelation for the node at 
-$i$ (2 different values based on albumen or yolk) and similary $A_i$ for
+$i$ (2 different values based on albumen or yolk) and similarly $A_i$ for
 the pre-exponential factor. 
 $T_i(t)$ here is the temperature of node $i$ at a time $t$ from the thermal transport simulations
-and $R$ is the universal gas constant. As the eggs cook, we expect this to go from $0$ to $1$, correpsonding
+and $R$ is the universal gas constant. As the eggs cook, we expect this to go from $0$ to $1$, corresponding
 to how "done" the eggs are.
 
 TODO: add note on how the two phases meet at 15mm
@@ -170,7 +170,7 @@ Reproducing the results from the Di Lorenzo paper:
    <figcaption></figcaption>
 </figure>
 
-This however, takes a lot of work swapping between two dishes for 32 minutes. In search of a method to speed this up, I resorted to running a simulation where the bath temperature is stepped between multiple fixed values, this in principle should help guage the discrepancy between yolk and white temperatures. By cooling down from 100°C to 50°C (instead of 20°C), we can
+This however, takes a lot of work swapping between two dishes for 32 minutes. In search of a method to speed this up, I resorted to running a simulation where the bath temperature is stepped between multiple fixed values, this in principle should help gauge the discrepancy between yolk and white temperatures. By cooling down from 100°C to 50°C (instead of 20°C), we can
 make the 2 egg phases match temperature before raising it to 100°C again.
 To then further cook the yolk, we can use the swinging temperatures to
 modulate the rate of cooking. The result below is showcased for a cook time of 10 minutes (and cool down of 2 minutes where it continues to cook), the temperature takes the following values $T_i \in [100\rm{°C}, 50\rm{°C}, 100\rm{°C}, 30\rm{°C}, 100\rm{°C}]$,
@@ -280,7 +280,7 @@ A custom lid was also developed to decrease water loss due to evaporation and to
 ## Experimental Procedure
 
 Arm Positions:
-The Arduino Uno was programmed to move the robot arm in any position along an 180 degree arc. The hanging egg is submerged in one bath at the 0 degree position, waiting in the air above and between the water baths at the 90 degree position, and submerged in the other bath in the 180 degree position. The waiting in the air posistion for 5 seconds helps prevent cracking of the egg's shell due to quick thermal changes, and minimizes drips and temperature contamination between baths.
+The Arduino Uno was programmed to move the robot arm in any position along an 180 degree arc. The hanging egg is submerged in one bath at the 0 degree position, waiting in the air above and between the water baths at the 90 degree position, and submerged in the other bath in the 180 degree position. The waiting in the air position for 5 seconds helps prevent cracking of the egg's shell due to quick thermal changes, and minimizes drips and temperature contamination between baths.
 
 Timing and Temperatures:
 For the Nature paper method, the arm was set to submerge the egg in each bath for 150 seconds, alternating between 98C and 28C.
@@ -309,7 +309,7 @@ existence of an air-bubble, etc.) and taking into account thermal properties tha
 introduced by the deviation of the 3D geometry from the 1D approximation and the prevalance of convection currents within
 the egg).
 
-# Acknolwedgements
+# Acknowledgements
 
 - **Rihn**: designed and led all the experimental work. Built various contraptions for the experimental validation.
 - **Felipe & Rihn**: for building the robot arm ("The Egginator 2000") 
@@ -327,7 +327,7 @@ of boiling eggs.
 - The Di Lorenzo paper reduces the amount of Salmonela and E. Coli by more than 5 logs, this is considered safe for consumption.
 - The fast procedure here - if calibrated properly - reduces the amounts of Salmonela by 4-5 logs and E. Coli by 5-6 logs. This is considered safe for consumption. This is safer than consuming a soft boiled egg.
 
-# Referneces
+# References
 
 1. [E. Di Lorenzo et al., Periodic cooking of eggs - Nature](https://www.nature.com/articles/s44172-024-00334-w)
 2. [B. Abbasnezhad, Numerical modeling of heat transfer and pasteurizing value during thermal processing of intact egg](https://scholar.google.com/scholar_lookup?&title=Numerical%20modeling%20of%20heat%20transfer%20and%20pasteurizing%20value%20during%20thermal%20processing%20of%20intact%20egg&journal=Food%20Sci.%20Nutr.&doi=10.1002%2Ffsn3.257&volume=4&pages=42-49&publication_year=2016&author=Abbasnezhad%2CB&author=Hamdami%2CN&author=Monteau%2CJ-Y&author=Vatankhah%2CH)
