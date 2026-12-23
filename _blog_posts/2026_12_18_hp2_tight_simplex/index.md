@@ -129,9 +129,9 @@ with the following ingredients:
 
 Sections [4](#4-choosing-a-diagonal-unitary-d)–[6](#6-choosing-y) determine $D$, $x$, and $y$ explicitly.
 
-**What has to hold.** All $105$ pairs must overlap by $2/7$. Because $D$ is unitary,
+All $105$ pairs must overlap by $2/7$. Because $D$ is unitary,
 $\langle D^m v,D^{m^\prime}w\rangle=\langle v,D^{m^\prime-m}w\rangle$, so every overlap depends only
-on the *difference* of the two powers. The $105$ conditions therefore collapse to four
+on the difference of the two powers. The $105$ conditions therefore collapse to four
 families, listed in the following table.
 
 <div class="hp2-table-wrap">
@@ -173,7 +173,7 @@ components. Those six rotate at frequencies $\pm(s_k-s_{k^\prime})$ and $\pm(s_k
 On the other side, $D$ permutes the fifteen projectors in two 7-cycles and one fixed
 point. Each 7-cycle contains every nonzero frequency $\pm1,\pm2,\pm3$ exactly once.
 The fifteen projectors must span the whole matrix space, so the two frequency counts must
-agree: each of $\pm1,\pm2,\pm3$ must occur **exactly twice** among the off-diagonal
+agree: each of $\pm1,\pm2,\pm3$ must occur exactly twice among the off-diagonal
 components.
 
 The powers $(1,2,3)$ achieve this:
@@ -252,7 +252,7 @@ Wlog we choose the larger root to be $p_1$ (this matters in [section 6](#6-choos
 
 ### From the average to every step $m$
 
-The averaging trick only uses the *average* of $f$ over the seven steps. We actually need
+The averaging trick only uses the average of $f$ over the seven steps. We actually need
 $f(m)=\frac27$ at each of the six steps $m=1,\dots,6$, and this pins down more than the
 weights.
 
@@ -287,7 +287,7 @@ exactly when
 $$\sum_k p_k^2=\frac{19}{49}\qquad\text{and}\qquad W_1=W_2=W_3=\frac5{49}.$$
 
 The first condition is the one we already used. The second says that the coherences must
-be spread **evenly** over the three frequencies.
+be spread evenly over the three frequencies.
 
 Frequency $\pm3$ already tells us something new. Write the entries of $x$ as
 $x_k=z_k+w_kj$. Because $x_0=r$ is real, the two parts rotating at $\pm3$ have sizes
@@ -303,13 +303,13 @@ ordinary and quaternionic parts is still open.
 ### Fixing the rest of $x$: the constants $a$, $b$, $u$
 
 The weights are now fixed, but the requirements do not determine $x$ and $y$ completely.
-A numerical search finds a **one-parameter family** of solutions: a single continuous
+A numerical search finds a one-parameter family of solutions: a single continuous
 dial that can be turned while all $105$ overlaps stay at $2/7$. (This is numerical
 evidence, from the rank of the Jacobian, not a proof.) At a typical setting of the dial,
 each entry splits its weight unevenly. For example, the ordinary part might carry about a
 third of $x_1$'s weight but about $95\%$ of $x_2$'s.
 
-To get clean numbers, we set the dial so that each entry splits its weight **evenly**:
+To get clean numbers, we set the phases so that each entry splits its weight evenly:
 $\vert z_k\vert=\vert w_k\vert$ for $k=1,2$. This automatically meets the half-and-half
 total found above.
 
@@ -330,7 +330,7 @@ Only the phase of $w_2$ is left; call it $u$. So
 
 $$x=\bigl(r,\ a(1+j),\ b(1+uj)\bigr)^T,\qquad \vert u\vert=1 .$$
 
-**Determining $u$.** It remains to make $W_1$ and $W_2$ equal to $\frac5{49}$ ($W_3$ is
+**Solve for $u$.** We still need to make $W_1$ and $W_2$ equal to $\frac5{49}$ ($W_3$ is
 already correct). The coherences of $x$ are
 
 $$
@@ -346,7 +346,7 @@ W_2=r^2b^2+2a^2b^2(1-\operatorname{Re}u).
 $$
 
 Their sum is automatically $\frac{10}{49}$, so it is enough to make them equal. That is a
-linear equation for $\operatorname{Re}u$. Using $a^2-b^2=\frac{\sqrt5}{14}$ and
+linear equation for $\operatorname{Re}u$: using $a^2-b^2=\frac{\sqrt5}{14}$ and
 $a^2b^2=\frac5{196}$,
 
 $$\operatorname{Re}u=-\frac{r^2(a^2-b^2)}{4a^2b^2}=-\frac{1}{\sqrt5}.$$
