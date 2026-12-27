@@ -69,8 +69,25 @@
     return { position: (x - line.left) / (line.right - line.left), direction: Math.sign(current.y - previous.y) };
   }
 
+  function normalSpeed(previous, current) {
+    const distance = current.y - previous.y;
+    const elapsed = current.time - previous.time;
+    if (!Number.isFinite(distance) || !Number.isFinite(previous.time) || !Number.isFinite(current.time)) {
+      throw new RangeError('Pointer samples must have finite coordinates and timestamps.');
+    }
+    // Coalesced samples can share a timestamp; this is not an infinitely fast swipe.
+    return elapsed > 0 ? Math.abs(distance) * 1000 / elapsed : 0;
+  }
+
+  function strumAmplitude(speed) {
+    if (!Number.isFinite(speed) || speed < 0) {
+      throw new RangeError('The crossing speed must be finite and nonnegative.');
+    }
+    return .75 + 11.25 * -Math.expm1(-speed / 900);
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pluckModes, harmonicModes, displacement, createSampler, findCrossing };
+    module.exports = { pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed, strumAmplitude };
     return;
   }
 
@@ -149,9 +166,9 @@
     if (active.size) frame = requestAnimationFrame(animate);
   }
 
-  function strum(state, line, crossing) {
+  function strum(state, line, crossing, speed) {
     const width = line.right - line.left;
-    const amplitude = crossing.direction * 6;
+    const amplitude = crossing.direction * strumAmplitude(speed);
     const modes = model === 'harmonic'
       ? harmonicModes(crossing.position, amplitude)
       : pluckModes(crossing.position, amplitude, Math.max(1, Math.min(64, Math.floor(width / 8))));
@@ -179,6 +196,8 @@
     state.svg.dataset.strumModel = model;
     state.svg.dataset.strumPosition = crossing.position.toFixed(6);
     state.svg.dataset.strumModes = modes.map(mode => mode.number).join(',');
+    state.svg.dataset.strumSpeed = speed.toFixed(3);
+    state.svg.dataset.strumAmplitude = amplitude.toFixed(3);
     state.segments = Math.max(32, Math.min(512, Math.ceil(width / 4)));
     state.sample = createSampler(modes, state.segments);
     state.started = performance.now();
@@ -194,13 +213,13 @@
     }
     const events = event.getCoalescedEvents ? [...event.getCoalescedEvents(), event] : [event];
     events.forEach(sample => {
-      const current = { x: sample.clientX, y: sample.clientY };
+      const current = { x: sample.clientX, y: sample.clientY, time: sample.timeStamp };
       if (previous) {
         states.forEach(state => {
           const line = geometry(state);
           if (!line) return;
           const crossing = findCrossing(previous, current, line);
-          if (crossing) strum(state, line, crossing);
+          if (crossing) strum(state, line, crossing, normalSpeed(previous, current));
         });
       }
       previous = current;

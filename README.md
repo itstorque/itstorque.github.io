@@ -59,7 +59,7 @@ disable this effect entirely.
 The default `pluck` model releases a triangular displacement at the actual
 intersection point. Its Fourier coefficients are
 `A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional
-crossing position and `h` is the signed 6-pixel displacement. A midpoint pluck
+crossing position and `h` is the signed, speed-dependent displacement. A midpoint pluck
 excites only odd modes; a pluck at one third suppresses multiples of three.
 The endpoints cannot be displaced. A real pluck has infinitely many modes:
 the rendering retains up to 64, with a smaller cutoff on narrow separators
@@ -67,6 +67,17 @@ to avoid undersampling. Each retained mode follows the damped string equation
 with zero initial velocity, a 2.2 Hz undamped fundamental, and 4.2/s damping.
 Spatial sine values are cached, and only active lines request animation frames.
 Each new crossing replucks the line rather than accumulating unbounded motion.
+
+Crossing strength uses the cursor velocity **perpendicular** to the separator,
+calculated from consecutive pointer samples and their timestamps, including
+coalesced samples. Slow passes are gentle; faster swipes make a larger strum.
+The amplitude varies smoothly from 0.75 to 12 pixels:
+`|h| = 0.75 + 11.25 (1 - exp(-v/900))`, with `v` in pixels/second.
+About 100 px/s gives 1.93 pixels; 2,000 px/s gives 10.78 pixels.
+Horizontal motion does not increase the strength, and speed does not change
+the string's natural frequencies or the position-dependent mode selection.
+Samples with equal or backwards timestamps use the minimum strength instead
+of producing an unbounded velocity. This applies to both rendering models.
 
 The alternative single-harmonic model is also implemented for comparison:
 
