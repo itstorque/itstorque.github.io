@@ -27,8 +27,13 @@ share_image (path from the site root), share_image_width, share_image_height.
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;900&display=swap" rel=preconnect>
 <link href="https://fonts.googleapis.com/css?family=Bitter:400,700&amp;display=swap" rel="stylesheet">
 
+{% if page.classic or page.collection == "blog_posts" %}
+<link rel="stylesheet" type="text/css" href="/resources/css/classic.css">
+{% else %}
 <link rel="stylesheet" type="text/css" href="/resources/css/main.css">
+{% endif %}
 <link rel="stylesheet" type="text/css" href="/resources/css/colors.css">
+<link rel="stylesheet" href="{{ '/resources/css/subscribe.css' | relative_url }}">
 <!-- <link rel="shortcut icon" href="/resources/favicon.ico"/> -->
 <link rel="icon" href="/resources/favicon.png">
 
@@ -67,6 +72,7 @@ share_image (path from the site root), share_image_width, share_image_height.
 
 
 <script src="/resources/theme.js" rel="preload"></script>
+{% unless page.classic or page.collection == "blog_posts" %}
 <script>
     const theme = readThemeCookie();
     document.documentElement.dataset.theme = theme;
@@ -74,6 +80,7 @@ share_image (path from the site root), share_image_width, share_image_height.
 
 <!-- TODO: can we move this to body? -->
 <script src="/resources/main.js" rel="preload"></script>
+{% endunless %}
 
 <meta name="google-site-verification" content="f-y-ZFKp9GWsBxWzsAdEHEUtW0qn-7nb5An3KHLX638" />
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" integrity="sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

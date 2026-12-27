@@ -9,6 +9,7 @@ github_username: itstorque
 author_same_as:
   - "https://github.com/itstorque"
   - "https://www.linkedin.com/in/torqued/"
+  - "https://scholar.google.com/citations?user=-gKhAIoAAAAJ&hl=en"
 theme: jekyll-theme-slate
 description: Torque Dandachi — Electrical Engineer, Computer Scientist and Physicist.
 
@@ -34,6 +35,9 @@ exclude:
   - vendor
   - README.md
   - serve.sh
+  - scripts
+  - tests
+  - .new-post-reminder
 
 collections:
   projects:

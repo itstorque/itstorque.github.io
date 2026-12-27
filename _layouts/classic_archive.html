@@ -1,0 +1,20 @@
+---
+layout: classic
+---
+<main id="top" class="site-main archive">
+  <header class="archive-header"><h1>Torque's <span>Blog</span></h1></header>
+  <div class="archive-list">
+    {% assign archive_posts = site.blog_posts | sort: 'date' | reverse %}
+    {% for post in archive_posts %}
+    <article class="archive-post{% unless post.post_published %} is-draft{% endunless %}{% if post.share_image %} has-image{% endif %}">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+      <div><h2><a href="{{ post.url | replace: '/index', '' }}">{{ post.title | markdownify | remove: '<p>' | remove: '</p>' }}</a></h2>{% if post.summary %}<div class="archive-summary">{{ post.summary | markdownify }}</div>{% endif %}</div>
+      {% if post.share_image %}<a class="archive-image" href="{{ post.url | replace: '/index', '' }}" tabindex="-1" aria-hidden="true"><img src="{{ post.share_image }}" alt="" loading="lazy"></a>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <div class="classic-subscribe">{% include subscribe.html %}</div>
+</main>
+<script>
+  if (new URLSearchParams(window.location.search).has('dev')) document.querySelector('.archive').classList.add('show-drafts');
+</script>

@@ -1,6 +1,8 @@
 ---
 title: Home
-layout: default
+layout: classic_home
+classic: true
+include_math_jax: true
 
 color: default
 ---
@@ -16,7 +18,7 @@ color: default
   </div>
   <div>
     <h1 style="color: var(--c-font-muted)">
-      <b style="color: var(--c-font)"><span style="opacity: 0">"</span>Hello! I'm</b> Tareq<br/> <span class="pop bold quote-it">Torque</span> El Dandachi</h1>
+      <b style="color: var(--c-font)"><span style="opacity: 0">"</span>Hello! I'm</b><br/> <span class="pop bold">Torque</span> Dandachi</h1>
   </div>
 </div>
 

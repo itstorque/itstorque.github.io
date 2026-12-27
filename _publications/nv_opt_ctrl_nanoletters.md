@@ -4,7 +4,7 @@ layout: publication
 title: "Selective and Scalable Control of Spin Quantum Memories in a Photonic Circuit"
 date: "2023/8/29"
 
-authors: "D. Andrew Golter, Genevieve Clark, Tareq El Dandachi, Stefan Krastanov, Andrew J. Leenheer, Noel H. Wan, Hamza Raniwala, Matthew Zimmermann, Mark Dong, Kevin C. Chen, Linsen Li, Matt Eichenfield, Gerald Gilbert, and Dirk Englund"
+authors: "D. Andrew Golter, Genevieve Clark, Torque Dandachi, Stefan Krastanov, Andrew J. Leenheer, Noel H. Wan, Hamza Raniwala, Matthew Zimmermann, Mark Dong, Kevin C. Chen, Linsen Li, Matt Eichenfield, Gerald Gilbert, and Dirk Englund"
 
 type: "paper"
 

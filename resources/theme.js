@@ -9,38 +9,43 @@ function setThemeCookie(current_theme) {
 		+ ";expires="+expire.toGMTString()+";path=/;";
 }
 	
+function readCookie(name) {
+	const prefix = name + '=';
+	const entry = document.cookie.split(';').map(cookie => cookie.trim()).find(cookie => cookie.startsWith(prefix));
+	return entry ? entry.slice(prefix.length) : null;
+}
+
 function readThemeCookie() {
-	const cookieName = "site_theme";
-	
-	var theCookie=""+document.cookie;
-	
-	var ind=theCookie.indexOf(cookieName+"=");
-	
-	if (ind==-1) return swap_theme();
-	
-	var ind1=theCookie.indexOf(";", ind);
-	
-	if (ind1==-1) ind1=theCookie.length;
-	
-	return theCookie.substring(ind+cookieName.length+1,ind1);
-	
+	return readCookie('site_theme') || 'dark_pistachio';
 }
 	
 function loadTheme() {
-	return set_theme(readThemeCookie(), skip_anim=true)
+	const now = Date.now();
+	const previousVisit = readCookie('site_last_visit');
+	const lastVisit = Number(previousVisit);
+	const options = get_theme_options();
+	const savedTheme = readThemeCookie();
+	const savedOption = options.find(option => option.name === savedTheme && (option.mode === 'light' || option.mode === 'dark'));
+	const mode = savedOption ? savedOption.mode : 'dark';
+	let theme = savedOption ? savedOption.name : 'dark_pistachio';
+	if (!previousVisit || !Number.isFinite(lastVisit) || lastVisit > now || now - lastVisit > 24 * 60 * 60 * 1000) {
+		const choices = options.filter(option => option.mode === mode && option.name !== theme);
+		if (choices.length) theme = choices[Math.floor(Math.random() * choices.length)].name;
+	}
+	set_theme(theme, true);
+	document.cookie = 'site_last_visit=' + now + ';max-age=' + (350 * 24 * 60 * 60) + ';path=/;SameSite=Lax';
+	return theme;
 }
 
-function swap_theme() {
+function swap_theme(mode) {
+	const current_theme = document.documentElement.dataset.theme;
+	const filtered_mode = mode === 'dark' || mode === 'light' ? mode : null;
+	const themes = get_theme_options()
+		.filter(option => (!filtered_mode || option.mode === filtered_mode) && option.name !== current_theme)
+		.map(option => option.name);
+	if (themes.length === 0) return current_theme;
 
 	css_stylesheet_counter += 1
-	
-	var themes = get_themes(); // ["default", "purple", "dawn"];
-	var current_theme = document.documentElement.dataset.theme;
-	
-	const current_theme_index = themes.indexOf(current_theme);
-	
-	themes.splice(current_theme_index, 1)
-	
 	var theme = themes[Math.floor(Math.random()*themes.length)];
 	
 	set_theme(theme);
@@ -54,29 +59,23 @@ function swap_theme() {
 }
 	
 theme_swap_anim_process = false
-function set_theme(theme, skip_anim=false) {
-	
-	console.log("Changing theme to " + theme)
-	setThemeCookie(theme)
-	
-	// document.body.classList.add(theme);
+function apply_theme(theme) {
 	document.documentElement.dataset.theme = theme;
-	// document.querySelector('meta[name="theme-color"]')
-	// 		.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--c-color-status-bar')); //#F2F0ED
-	
-	var style = getComputedStyle(document.body)
-	code_theme = style.getPropertyValue('--code-theme')
-	
-	light_code_theme = document.getElementById("code_rouge_styling_light")
-	dark_code_theme = document.getElementById("code_rouge_styling_dark")
+	const code_theme = getComputedStyle(document.body).getPropertyValue('--code-theme').trim();
+	const light_code_theme = document.getElementById("code_rouge_styling_light");
+	const dark_code_theme = document.getElementById("code_rouge_styling_dark");
 	if (light_code_theme) {
 		light_code_theme.disabled = !(code_theme == "light")
 	}
 	if (dark_code_theme) {
 		dark_code_theme.disabled = !(code_theme == "dark")
 	}
-	
-	
+}
+
+function set_theme(theme, skip_anim=false) {
+	console.log("Changing theme to " + theme)
+	setThemeCookie(theme)
+	apply_theme(theme)
 	if (!skip_anim) {
 		theme_swap_button = document.getElementById("next_theme");
 		theme_swap_indicator = document.getElementById("theme_swap_indicator");
@@ -110,17 +109,11 @@ function manual_set_theme(theme) {
 	colors_dev_mode(theme);
 }
 	
-function get_themes() {
+function get_theme_options() {
 	if (css_color_stylesheet == false) {
-		// document.body.classList.forEach((existingClass) => {
-		//	 if (themes.includes(existingClass)) {
-		//	 document.body.classList.remove(existingClass);
-		//	 }
-		// });
-		Array.prototype.some.call(document.styleSheets, function(a) {
-			filename = a.href.split('/').pop()
-			if (filename == "colors.css") {
-				css_color_stylesheet = a
+		Array.prototype.some.call(document.styleSheets, function(sheet) {
+			if (sheet.href && sheet.href.split('?')[0].split('/').pop() == "colors.css") {
+				css_color_stylesheet = sheet
 				return true;
 			}
 		})
@@ -130,11 +123,23 @@ function get_themes() {
 		return []
 	}
 
-	themes = Array.prototype.map.call(css_color_stylesheet.cssRules, function(a) {
-		return a.selectorText.split("data-theme=\"")[1].split("\"")[0]
-	})
+	const options = new Map();
+	Array.prototype.forEach.call(css_color_stylesheet.cssRules, function(rule) {
+		if (!rule.selectorText || !rule.style) return;
+		const mode = rule.style.getPropertyValue('--code-theme').trim();
+		const pattern = /data-theme\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\]\s,]+))/g;
+		let match;
+		while ((match = pattern.exec(rule.selectorText)) !== null) {
+			const name = match[1] || match[2] || match[3];
+			if (!options.has(name)) options.set(name, { name, mode: '' });
+			if (mode === 'dark' || mode === 'light') options.get(name).mode = mode;
+		}
+	});
+	return Array.from(options.values());
+}
 
-	return themes.filter((value, index, array) => array.indexOf(value) === index);
+function get_themes() {
+	return get_theme_options().map(option => option.name);
 
 }
 	

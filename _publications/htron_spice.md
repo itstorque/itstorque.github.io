@@ -4,7 +4,7 @@ layout: publication
 title: "Parameter extraction for a superconducting thermal switch (hTron) SPICE model"
 date: "2024/1/22"
 
-authors: "Valentin Karam, Owen Medeiros, Tareq El Dandachi, Matteo Castellani, Reed Foster, Marco Colangelo, Karl Berggren"
+authors: "Valentin Karam, Owen Medeiros, Torque Dandachi, Matteo Castellani, Reed Foster, Marco Colangelo, Karl Berggren"
 
 type: "paper"
 
