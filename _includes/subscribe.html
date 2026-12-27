@@ -1,84 +1,31 @@
-<style>
-    .embeddable-buttondown-form {
-        margin: 1em;
-        padding: 1em 2em;
-        border: #ccc;
-        border-radius: 1em;
-        background-color: #ffffff;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        font-family: Arial, sans-serif;
-    }
-  
-    .embeddable-buttondown-form label {
-      display: block;
-      margin-bottom: 0.3em;
-      font-weight: bold;
-      font-size: 0.9em;
-      color: #333;
-    }
-  
-    .embeddable-buttondown-form input[type="email"] {
-      width: 100%;
-      padding: 0.7em;
-      margin-bottom: 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 1em;
-      box-sizing: border-box;
-    }
-  
-    .embeddable-buttondown-form input[type="submit"] {
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      padding: 10px 15px;
-      cursor: pointer;
-      font-size: 0.9em;
-      margin: 1em auto;
-      margin-right: 0;
-      display: block;
-      font-weight: bold;
-    }
-  
-    .embeddable-buttondown-form input[type="submit"]:hover {
-      background-color: #0056b3;
-    }
-  
-    .embeddable-buttondown-form p {
-      text-align: center;
-      font-size: 14px;
-      color: #666;
-      margin-top: 15px;
-    }
-  
-    .embeddable-buttondown-form a {
-      color: #007bff;
-      text-decoration: none;
-    }
-  
-    .embeddable-buttondown-form a:hover {
-      text-decoration: underline;
-    }
-
-    .embeddable-buttondown-form h2 {
-        color: black;
-    }
-  </style>
-  
-  
-  <form
+<form
   action="https://buttondown.com/api/emails/embed-subscribe/torque"
   method="post"
-  target="popupwindow"
-  onsubmit="window.open('https://buttondown.com/torque', 'popupwindow')"
-  class="embeddable-buttondown-form">
-    <h2>Subscribe to Stay Updated</h2>
-    <label for="bd-email">Enter your email</label>
-    <input type="email" name="email" id="bd-email" />
-
-    <input type="submit" value="Subscribe" />
-    <!-- <p>
-        <a href="https://buttondown.com/torque" target="_blank">https://buttondown.com/torque</a>
-    </p> -->
+  class="newsletter-card"
+  data-newsletter-form>
+  <div class="newsletter-stamp" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none">
+      <rect x="6" y="13" width="36" height="26" rx="4" stroke="currentColor" stroke-width="2"/>
+      <path d="m7 15 17 13 17-13M7 37l12-12m22 12L29 25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 6v4m-9-3 2 3m16-3-2 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <h2>Subscribe to the blog</h2>
+  <p class="newsletter-description">Get an email when I publish a new post.</p>
+  <label for="bd-email">Your email</label>
+  <div class="newsletter-fields">
+    <input type="email" name="email" id="bd-email" placeholder="you@example.com"
+      required autocomplete="email" autocapitalize="off" spellcheck="false"
+      aria-describedby="newsletter-next newsletter-status" />
+    <button type="submit">
+      <span data-newsletter-button>Subscribe</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <p id="newsletter-next" class="newsletter-next">You'll finish signing up on Buttondown. Check your inbox for a confirmation link.</p>
+  <p id="newsletter-status" class="newsletter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="newsletter-footer">
+    <span><a href="https://buttondown.com/torque">Sign up on Buttondown</a> <span aria-hidden="true">&middot;</span> <a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></span>
+  </div>
 </form>
+<script src="{{ '/resources/subscribe.js' | relative_url }}" defer></script>

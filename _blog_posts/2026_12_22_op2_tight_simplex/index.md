@@ -161,14 +161,14 @@ moves are easy to write down. Let $A$ and $M$ be $3\times3$ unitary matrices wit
   part. By the first fact in section 2, this is unambiguous.
 - $\psi(M)$: in every entry of $X$, keep the complex part $c$ and replace $u$ by $Mu$.
 
-Both are classical examples of symmetries of $J$ [2], and the script in the appendix also checks that they
-respect $\circ$. In the qutrit picture both are just matrix multiplication:
+Both are classical examples of symmetries of $J$ [2]. The appendix checks that the three moves I'll use
+respect $\circ$. In the qutrit picture both families are just matrix multiplication:
 
 $$\varphi(A)\,\psi(M):\qquad \rho\mapsto A\rho A^\dagger,\qquad \Psi\mapsto M\Psi A^\dagger.$$
 
 ## 5. The result {#result}
 
-Let $\omega=e^{2\pi i/3}$. The qutrit **shift** $X$ and **clock** $Z$ are
+Let $\omega=(-1+i\sqrt3)/2$. The qutrit **shift** $X$ and **clock** $Z$ are
 
 $$X\vert k\rangle=\vert k+1\rangle,\qquad Z=\operatorname{diag}(1,\omega,\omega^2),\qquad ZX=\omega XZ,$$
 
@@ -260,11 +260,11 @@ $\vert a_E\vert^2=1/4$ and there is no $\Psi$.
 Thanks to an extra symmetry (explained below), the whole seed is determined by one complex number $L$: the
 cube root
 
-$$L^3=\frac{4+3\omega}{169},\qquad L\approx-0.0701-0.2684i .$$
+$$L^3=\frac{4+3\omega}{169},\qquad \operatorname{Im}L<0.$$
 
 Since $\vert4+3\omega\vert^2=13$, this gives $\vert L\vert^2=\frac1{13}$, exactly the flat-spectrum level
-from section 6. Of the three cube roots, I take the one above; the other two give equally good seeds (see
-below).
+from section 6. Only one of the three cube roots is in the lower half-plane. It's about
+$-0.0701-0.2684i$; the other two give equally good seeds (see below).
 
 The diagonal of the seed is
 
@@ -304,11 +304,32 @@ be derived exactly, with no numerics, from one more symmetry:
 
 The three cube roots give three points fixed by $h$. They are mutually orthogonal, sum to $I$, and each one
 seeds a tight simplex. The seed above is $P=\tfrac13(I+LU+\bar L\bar U)$, written out in qutrit coordinates.
-The only choice is which cube root to call $L$; I took the one with $\xi_1\approx0.2866$.
+
+### How small a field do we need?
+
+Here's a way to write down all 27 points without ever taking a complex cube root. Put $t=\xi_1$.
+Then $3t-1=L+\bar L$, so cubing both sides and using $L\bar L=1/13$ gives
+
+$$169t^3-169t^2+52t-5=0,\qquad \frac14<t<\frac13.$$
+
+The polynomial changes sign at each step from $0$ to $1/4$ to $1/3$ to $1$, so the interval picks out
+just one root. The other two diagonal entries are the other two roots:
+
+$$\xi_2=2-10t+13t^2,\qquad \xi_3=-1+9t-13t^2.$$
+
+You can check this simply by substitution. Now recover $L=t+\omega\xi_2+\omega^2\xi_3$.
+This is the root I chose above: $\xi_2<\xi_3$, so its imaginary part is negative.
+
+That's it! Every complex dial is of the form $a+i\sqrt3\,b$, with $a$ and $b$ quadratic polynomials
+in $t$ with rational coefficients. Multiplying by $\omega$ keeps it in that form, and the shift just
+permutes entries. So **all the real coordinates of all 27 points lie in the same degree-six field**
+$\mathbb Q(t,\sqrt3)$.
 
 ## 8. Verification
 
-The theorem is a finite computation, so it can be checked exactly:
+I used numerics to find the example, but you don't need them to reproduce it. The
+[appendix](#appendix-checking-the-solution-in-python) starts with the cubic above and builds the
+whole configuration using only Python's standard library. Here's what it checks:
 
 <div class="hp2-table-wrap">
 <table class="hp2-table">
@@ -316,19 +337,22 @@ The theorem is a finite computation, so it can be checked exactly:
 <tr><th>Check</th><th>Method</th><th>Result</th></tr>
 </thead>
 <tbody>
-<tr><td class="label">Exact certificate</td><td>arithmetic in $\mathbb Q(\xi_1,\sqrt3)$, all 27 points written out</td><td>$P\circ P=P$, $\operatorname{tr}P=1$; $\tau,a,b$ respect $\circ$, have order 3 and commute; all $351$ overlaps equal $4/13$; $\sum P=9I$</td></tr>
-<tr><td class="label">Independent numerics</td><td>separate code rebuilding $\mathbb O$, $\varphi$, $\psi$, $\tau,a,b$ from sections 2–5</td><td>overlaps within $1.2\times10^{-15}$ of $4/13$; $\sum P$ within $3.6\times10^{-15}$ of $9I$</td></tr>
-<tr><td class="label">Exact derivation</td><td>computer algebra over $\mathbb Q(\omega)$, from $h$ (section 7)</td><td>reproduces the seed in all 27 coordinates</td></tr>
-<tr><td class="label">Appendix script</td><td>numerics, plus exact algebra with $L$, $\bar L$, $\omega$, $\sqrt3$ as symbols</td><td>all checks pass (output below)</td></tr>
-<tr><td class="label">Negative control</td><td>change one entry of $\Psi$</td><td>the checks fail, as they should</td></tr>
+<tr><td class="label">Seed</td><td>expand both halves in the Pauli basis</td><td>all 17 squared magnitudes from section 6 equal $1/13$</td></tr>
+<tr><td class="label">Moves</td><td>check a basis of $J$ and all 378 unordered basis pairs, including repeats</td><td>$\tau,a,b$ commute, have order 3 and respect $\circ$</td></tr>
+<tr><td class="label">Points</td><td>apply the 27 moves and square each matrix</td><td>27 distinct trace-one idempotents</td></tr>
+<tr><td class="label">Simplex</td><td>check every pair and add up the points</td><td>all 351 overlaps equal $4/13$ and $\sum P=9I$</td></tr>
 </tbody>
 </table>
 </div>
 
-The script is short enough to include in full; see the [appendix](#appendix-checking-the-solution-in-python).
+As a separate check, deriving the seed from the order-13 symmetry in section 7 gives the same
+27 coordinates, and applying the moves gives the same point at every label $(r,p,q)$.
 
 I both wish for this to be and not be the last post in this series! Simplex hunting is not a sustainable
 hobby...
+
+**Dec 24 Update:** I added an [explicit algebraic verifier](#appendix-checking-the-solution-in-python)
+that constructs all 27 points and checks all 351 overlaps without floating-point arithmetic.
 
 ## References
 
@@ -339,262 +363,176 @@ hobby...
 
 ## Appendix: checking the solution in Python
 
-The script below builds the octonions from pairs of quaternions, writes down the seed from the formulas in
-section 7, and checks everything in two independent ways:
+The trick is to keep the dials complex. Put $d=i\sqrt3$. Each dial is just six rational numbers,
+the coefficients of $1,t,t^2,d,dt,dt^2$. To multiply, replace $d^2$ by $-3$ and $t^3$ by
+$t^2-4t/13+5/169$. Complex conjugation just flips the last three signs. No need to evaluate $t$,
+even once. In fact, the same calculation checks all three conjugate seeds at once.
 
-- **numerically**, in double precision: the three moves (order 3, commuting, respecting $\circ$, and acting
-  as in section 5), and then all 27 points, all $351$ overlaps, and $\sum P=9I$;
-- **exactly**, with SymPy: $L$, $\bar L$, $\omega$ and $\sqrt3$ are treated as symbols subject only to
-  $\vert L\vert^2=\tfrac1{13}$, $L^3=\tfrac{4+3\omega}{169}$, $\omega^2+\omega+1=0$ and $(\sqrt3)^2=3$. Then
-  $P\circ P-P$, $\operatorname{tr}P-1$ and the 17 Pauli weights minus $\tfrac1{13}$ must all reduce to exactly
-  zero. By section 6, this is all the seed needs. (Since only the relations on $L$ are used, this covers all
-  three cube roots at once.)
-
-It needs only `numpy` and `sympy`, and takes a few seconds.
+Copy this into a file and run it with Python 3.9 or later, with assertions enabled. The dictionary
+`points` contains the 27 matrices indexed by $(r,p,q)$. Each entry is the tuple $(c,u_1,u_2,u_3)$
+from section 4.
 
 ```python
-"""Check the 27-point tight simplex in OP^2, numerically and exactly.
-
-Needs numpy and sympy:  pip install numpy sympy
-"""
-
-import itertools
-
-import numpy as np
-import sympy as sp
-
-# ---------------------------------------------------------------------------
-# Octonions are pairs of quaternions, quaternions are pairs of complex numbers,
-# complex numbers are pairs of reals ("Cayley-Dickson"):
-#     (a, b)(c, d) = (ac - conj(d) b,  d a + b conj(c)).
-# An octonion is a list of 8 real components (o0, ..., o7). The functions work
-# for floats and for sympy expressions alike.
-# ---------------------------------------------------------------------------
+from fractions import Fraction as F
+from functools import cache
+from itertools import combinations, combinations_with_replacement, product
 
 
-def conj(x):
-    return [x[0]] + [-c for c in x[1:]]
+class Dial(tuple):
+    def __new__(cls, *coeffs):
+        return super().__new__(cls, coeffs + (0,) * (6 - len(coeffs)))
+
+    @cache
+    def __add__(x, y):
+        return Dial(*(a + b for a, b in zip(x, y)))
+
+    def __neg__(x):
+        return Dial(*(-a for a in x))
+
+    def __sub__(x, y):
+        return x + (-y)
+
+    def bar(x):
+        return Dial(*x[:3], *(-a for a in x[3:]))
+
+    @cache
+    def __mul__(x, y):
+        parts = [[0] * 5 for _ in range(2)]
+        for i, a in enumerate(x):
+            for j, b in enumerate(y):
+                h = i // 3 + j // 3             # power of d
+                parts[h % 2][i % 3 + j % 3] += a*b * (-3 if h == 2 else 1)
+        for p in parts:
+            for k in (4, 3):
+                p[k-1] += p[k]
+                p[k-2] -= F(4, 13) * p[k]
+                p[k-3] += F(5, 169) * p[k]
+        return Dial(*parts[0][:3], *parts[1][:3])
+
+    def __truediv__(x, n):
+        return x * Dial(F(1, n))
 
 
+R = range(3)
+zero, one = Dial(0), Dial(1)
+t, d = Dial(0, 1), Dial(0, 0, 0, 1)
+w = (d - one) / 2
+phase = (one, w, w*w)
+
+# Section 7
+x1 = t
+x2 = Dial(2, -10, 13)
+x3 = one - x1 - x2
+L = x1 + w*x2 + w*w*x3
+Lb = L.bar()
+assert L*L*L == (Dial(4) + Dial(3)*w) / 169 and L*Lb == one / 13
+c = d / 3
+rho = [[x1, c*Lb, -c*L], [-c*L, x2, c*w*Lb], [c*Lb, -c*w*w*L, x3]]
+A = [[-w*w, -one, -w], [-w*w, -one, -one], [-one, -one, -w]]
+B = [[-w-w, one, w*w], [one, w*w, Dial(-2)], [one, -w-w, one]]
+Psi = [[(L*A[i][j] + Lb*B[i][j]) / 3 for j in R] for i in R]
+
+for M in (rho, Psi):
+    for p, q in product(R, repeat=2):
+        if M is rho and p == q == 0:
+            continue
+        a = sum((phase[-q*j % 3] * M[(j+p) % 3][j] for j in R), zero)
+        assert a * a.bar() == one / 13
+print("All 17 Pauli weights are 1/13")
+
+
+# Section 4: octonions in complex coordinates
+@cache
 def omul(x, y):
-    if len(x) == 1:
-        return [x[0] * y[0]]
-    h = len(x) // 2
-    a, b, c, d = x[:h], x[h:], y[:h], y[h:]
-    first = [p - q for p, q in zip(omul(a, c), omul(conj(d), b))]
-    second = [p + q for p, q in zip(omul(d, a), omul(b, conj(c)))]
-    return first + second
+    c, *u = x
+    e, *v = y
+    scalar = c*e - sum((a*b.bar() for a, b in zip(u, v)), zero)
+    cross = [u[i-2]*v[i-1] - u[i-1]*v[i-2] for i in R]
+    return (scalar, *(c*v[i] + e.bar()*u[i] + cross[i].bar() for i in R))
 
 
-# A point of OP^2 is a 3x3 Hermitian octonion matrix: a 3x3 grid of octonions.
-def matmul(A, B):
-    return [[[sum(t) for t in zip(*(omul(A[i][k], B[k][j]) for k in range(3)))]
-             for j in range(3)] for i in range(3)]
+def matrix(entry):
+    return tuple(tuple(entry(i, j) for j in R) for i in R)
 
 
-def jordan(A, B):                                   # A o B = (AB + BA)/2
-    AB, BA = matmul(A, B), matmul(B, A)
-    return [[[(p + q) / 2 for p, q in zip(AB[i][j], BA[i][j])] for j in range(3)] for i in range(3)]
+def herm(diag, off):
+    def entry(i, j):
+        if i == j:
+            return (diag[i], zero, zero, zero)
+        x = off[(-i-j) % 3]
+        if j == (i+1) % 3:
+            return x
+        return (x[0].bar(), *(-a for a in x[1:]))
+    return matrix(entry)
 
 
-def trace(A):
-    return A[0][0][0] + A[1][1][0] + A[2][2][0]
+def jordan(X, Y):
+    def entry(i, j):
+        terms = [omul(A[i][k], B[k][j]) for A, B in ((X, Y), (Y, X)) for k in R]
+        return tuple(sum(col, zero) / 2 for col in zip(*terms))
+    return matrix(entry)
 
 
-# ---------------------------------------------------------------------------
-# Qutrit coordinates. An octonion o has a complex part c = o0 + i o1 and three
-# more complex numbers u = (o2 + i o3, o4 + i o5, o6 - i o7). A point X becomes
-#   rho = 3x3 Hermitian complex matrix (diagonal + complex parts of the entries)
-#   Psi = 3x3 complex matrix whose column k is the u-part of x_k,
-# where x1 = X[1][2], x2 = X[2][0], x3 = X[0][1] (0-indexed).
-# ---------------------------------------------------------------------------
-UPPER = [(1, 2), (2, 0), (0, 1)]                    # where x1, x2, x3 live
+def trace(X):
+    return sum((X[i][i][0] for i in R), zero)
 
 
-def octonion(c, u, re, im):
-    return [re(c), im(c), re(u[0]), im(u[0]), re(u[1]), im(u[1]), re(u[2]), -im(u[2])]
+P = herm([x1, x2, x3], [(rho[i][j], *(Psi[m][k] for m in R))
+                        for k, (i, j) in enumerate(((1, 2), (2, 0), (0, 1)))])
 
 
-def from_qutrit(rho, Psi, re, im):
-    zero = 0 * re(rho[0][0])
-    X = [[None] * 3 for _ in range(3)]
-    for k in range(3):
-        X[k][k] = [re(rho[k][k])] + [zero] * 7
-    for k, (i, j) in enumerate(UPPER):
-        X[i][j] = octonion(rho[i][j], [Psi[r][k] for r in range(3)], re, im)
-        X[j][i] = conj(X[i][j])
-    return X
+# Section 5: apply the clock before the shift. The u-part in position
+# (i,j) comes from column k = -i-j (mod 3) of Psi, up to a sign.
+def move(X, r, p, q):
+    def entry(row, col):
+        i, j = (row-p) % 3, (col-p) % 3
+        c, *u = X[i][j]
+        k = (-i-j) % 3
+        v = [phase[(r + q*(m-k)) % 3] * u[m] for m in R]
+        return (phase[q*(i-j) % 3]*c, *(v[m-p] for m in R))
+    return matrix(entry)
 
 
-def seed_qutrit(L, Lb, w, wb, c):
-    """The seed of section 5: everything is linear in L and its conjugate Lb.
-    w = omega, wb = conj(omega), c = i/sqrt3."""
-    xi = [(1 + w ** ((1 - k) % 3) * L + w ** ((k - 1) % 3) * Lb) / 3 for k in (1, 2, 3)]
-    rho = [[xi[0], c * Lb, -c * L],
-           [-c * L, xi[1], c * w * Lb],
-           [c * Lb, -c * wb * L, xi[2]]]
-    A = [[-w**2, -1, -w], [-w**2, -1, -1], [-1, -1, -w]]
-    B = [[-2 * w, 1, w**2], [1, w**2, -2], [1, -2 * w, 1]]
-    Psi = [[(L * A[r][s] + Lb * B[r][s]) / 3 for s in range(3)] for r in range(3)]
-    return rho, Psi
+def basis():
+    for n in range(27):
+        diag = [zero]*3
+        off = [[zero]*4 for _ in R]
+        if n < 3:
+            diag[n] = one
+        else:
+            k, slot = divmod(n-3, 8)
+            off[k][slot//2] = (one, d)[slot % 2]
+        yield herm(diag, [tuple(x) for x in off])
 
 
-# ---------------------------------------------------------------------------
-# 1. Numerical check (double precision)
-# ---------------------------------------------------------------------------
-w = np.exp(2j * np.pi / 3)
-roots = [((4 + 3 * w) / 169) ** (1 / 3) * w**k for k in range(3)]   # the three cube roots
-L = min(roots, key=lambda z: abs(z - (-0.0701 - 0.2684j)))           # the one used in the post
+gens = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+J = list(basis())
+for g in gens:
+    assert move(P, *g) != P
+    for X in J:
+        assert move(move(move(X, *g), *g), *g) == X
+        for h in gens:
+            assert move(move(X, *g), *h) == move(move(X, *h), *g)
+    for X, Y in combinations_with_replacement(J, 2):
+        assert move(jordan(X, Y), *g) == jordan(move(X, *g), move(Y, *g))
+print("Three commuting Jordan automorphisms of order 3")
 
-re, im = np.real, np.imag
-rho, Psi = seed_qutrit(L, np.conj(L), w, np.conj(w), 1j / np.sqrt(3))
-P = from_qutrit(rho, Psi, re, im)
-
-
-def to_array(X):
-    return np.array(X, dtype=float)
-
-
-# the three moves, acting on (rho, Psi); X = shift, Z = clock
-SHIFT = np.roll(np.eye(3), 1, axis=0)
-CLOCK = np.diag([1, w, w * w])
-
-
-def split(X):
-    X = to_array(X)
-    rho = X[:, :, 0] + 1j * X[:, :, 1]
-    Psi = np.array([[X[i, j, 2] + 1j * X[i, j, 3], X[i, j, 4] + 1j * X[i, j, 5], X[i, j, 6] - 1j * X[i, j, 7]]
-                    for i, j in UPPER]).T
-    return rho, Psi
-
-
-def oct_from_complex(A):                           # complex 3x3 matrix -> octonion matrix
-    return [[[A[i, j].real, A[i, j].imag] + [0.0] * 6 for j in range(3)] for i in range(3)]
-
-
-def phi(A, X):                                     # X -> A X A^dagger, done in octonions
-    return matmul(matmul(oct_from_complex(A), X), oct_from_complex(A.conj().T))
-
-
-def psi(M, X):                                     # u -> M u in every entry
-    out = [[None] * 3 for _ in range(3)]
-    for i in range(3):
-        for j in range(3):
-            o = X[i][j]
-            u = M @ np.array([o[2] + 1j * o[3], o[4] + 1j * o[5], o[6] - 1j * o[7]])
-            out[i][j] = [o[0], o[1], u[0].real, u[0].imag, u[1].real, u[1].imag, u[2].real, -u[2].imag]
-    return out
-
-
-moves = {"tau": lambda X: psi(w * np.eye(3), X),
-         "a": lambda X: phi(SHIFT, psi(SHIFT, X)),
-         "b": lambda X: phi(CLOCK, psi(CLOCK, X))}
-
-rng = np.random.default_rng(1)
-
-
-def random_point():
-    rho = rng.standard_normal((3, 3)) + 1j * rng.standard_normal((3, 3))
-    return from_qutrit(rho + rho.conj().T, rng.standard_normal((3, 3)) + 1j * rng.standard_normal((3, 3)), re, im)
-
-
-Xr, Yr = random_point(), random_point()
-move_err = 0.0
-for name, g in moves.items():
-    move_err = max(move_err,
-                   np.abs(to_array(g(g(g(Xr)))) - to_array(Xr)).max(),                        # order 3
-                   np.abs(to_array(g(jordan(Xr, Yr))) - to_array(jordan(g(Xr), g(Yr)))).max())  # keeps o
-for g, h in itertools.combinations(moves.values(), 2):
-    move_err = max(move_err, np.abs(to_array(g(h(Xr))) - to_array(h(g(Xr)))).max())        # commute
-
-points = []
-for r, p, q in itertools.product(range(3), repeat=3):
-    X = P
-    for g, k in zip(moves.values(), (r, p, q)):
-        for _ in range(k):
-            X = g(X)
-    points.append(X)
-    D = np.linalg.matrix_power(SHIFT, p) @ np.linalg.matrix_power(CLOCK, q)
-    rX, PX = split(X)                              # check the qutrit rule of section 3
-    move_err = max(move_err, np.abs(rX - D @ rho @ D.conj().T).max(),
-                   np.abs(PX - w**r * D @ np.array(Psi) @ D.conj().T).max())
-
-idem_err = max(np.abs(to_array(jordan(X, X)) - to_array(X)).max() for X in points)
-trace_err = max(abs(trace(X) - 1) for X in points)
-overlap_err = max(abs(trace(jordan(X, Y)) - 4 / 13) for X, Y in itertools.combinations(points, 2))
-total = sum(to_array(X) for X in points)
-I9 = np.zeros((3, 3, 8))
-for k in range(3):
-    I9[k, k, 0] = 9
-frame_err = np.abs(total - I9).max()
-
-print(f"L = {L:.6f},  |L|^2 = {abs(L)**2:.6f} (1/13 = {1/13:.6f})")
-print(f"numerical: moves (order 3, commute, keep o, qutrit rule) max error = {move_err:.1e}")
-print(f"numerical: max |P o P - P| = {idem_err:.1e},  max |tr P - 1| = {trace_err:.1e}  (27 points)")
-print(f"numerical: max |tr(P o Q) - 4/13| = {overlap_err:.1e}  (351 pairs)")
-print(f"numerical: max |sum P - 9I| = {frame_err:.1e}")
-assert max(move_err, idem_err, trace_err, overlap_err, frame_err) < 1e-12
-
-# ---------------------------------------------------------------------------
-# 2. Exact check of the seed
-#    L, Lb (its conjugate), w = omega and s = sqrt3 become symbols, subject only
-#    to their defining relations. Then P o P - P, tr P - 1 and the 17 Pauli
-#    weights minus 1/13 must all reduce to exactly 0.
-# ---------------------------------------------------------------------------
-Ls, Lbs, ws, s = sp.symbols("L Lb w s")
-relations = sp.groebner(
-    [ws**2 + ws + 1,                                # omega^2 + omega + 1 = 0
-     s**2 - 3,                                      # s = sqrt(3)
-     Ls * Lbs - sp.Rational(1, 13),                 # |L|^2 = 1/13
-     Ls**3 - (4 + 3 * ws) / 169],                   # L^3 = (4 + 3 omega)/169
-    Ls, Lbs, ws, s, order="lex")
-
-
-def reduce(e):
-    return relations.reduce(sp.expand(e))[1]
-
-
-MINUS_I = -(2 * ws + 1) * s / 3                     # 1/i = -i = -(2 omega + 1)/sqrt3
-
-
-def cconj(e):                                       # complex conjugation
-    return sp.sympify(e).subs({Ls: Lbs, Lbs: Ls, ws: ws**2}, simultaneous=True)
-
-
-def re_s(e):
-    return reduce((e + cconj(e)) / 2)
-
-
-def im_s(e):
-    return reduce((e - cconj(e)) * MINUS_I / 2)
-
-
-rho_s, Psi_s = seed_qutrit(Ls, Lbs, ws, ws**2, (2 * ws + 1) / 3)    # i/sqrt3 = (2 omega + 1)/3
-P_s = from_qutrit(rho_s, Psi_s, re_s, im_s)
-PP = jordan(P_s, P_s)
-assert all(reduce(PP[i][j][k] - P_s[i][j][k]) == 0 for i in range(3) for j in range(3) for k in range(8))
-assert reduce(trace(P_s) - 1) == 0
-
-Xq = sp.Matrix(3, 3, lambda i, j: 1 if i == (j + 1) % 3 else 0)
-Zq = sp.diag(1, ws, ws**2)
-for p, q in itertools.product(range(3), repeat=2):
-    E = Xq**p * Zq**q
-    Edag = E.T.applyfunc(cconj)
-    a = (Edag * sp.Matrix(rho_s)).trace()
-    b = (Edag * sp.Matrix(Psi_s)).trace()
-    if (p, q) != (0, 0):
-        assert reduce(a * cconj(a) - sp.Rational(1, 13)) == 0
-    assert reduce(b * cconj(b) - sp.Rational(1, 13)) == 0
-print("exact:     P o P = P, tr P = 1, and all 17 Pauli weights are exactly 1/13")
+points = {s: move(P, *s) for s in product(R, repeat=3)}
+assert len(set(points.values())) == 27
+for X in points.values():
+    assert trace(X) == one and jordan(X, X) == X
+for X, Y in combinations(points.values(), 2):
+    assert trace(jordan(X, Y)) == Dial(4) / 13
+for i, j in product(R, repeat=2):
+    total = tuple(sum(col, zero) for col in zip(*(X[i][j] for X in points.values())))
+    assert total == (Dial(9) if i == j else zero, zero, zero, zero)
+print("27 trace-one idempotents, all 351 overlaps = 4/13, sum = 9I")
 ```
 
 Expected output:
 
 ```text
-L = -0.070064-0.268354j,  |L|^2 = 0.076923 (1/13 = 0.076923)
-numerical: moves (order 3, commute, keep o, qutrit rule) max error = 7.5e-15
-numerical: max |P o P - P| = 4.4e-16,  max |tr P - 1| = 3.3e-16  (27 points)
-numerical: max |tr(P o Q) - 4/13| = 3.3e-16  (351 pairs)
-numerical: max |sum P - 9I| = 1.8e-15
-exact:     P o P = P, tr P = 1, and all 17 Pauli weights are exactly 1/13
+All 17 Pauli weights are 1/13
+Three commuting Jordan automorphisms of order 3
+27 trace-one idempotents, all 351 overlaps = 4/13, sum = 9I
 ```

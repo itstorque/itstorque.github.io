@@ -1,0 +1,59 @@
+name: New post newsletter reminder
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+# A repository-wide group would replace queued pushes even with cancellation off.
+# Run IDs are unique per push and stable across reruns.
+concurrency:
+  group: new-post-reminder-${{ github.repository }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  reminder:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.7.2'
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test newsletter logic
+        run: |
+          bundle exec ruby tests/new_post_reminder_test.rb
+          node --test tests/new_post_reminder.test.mjs tests/subscribe.test.cjs
+      - name: Detect newly public posts across the push
+        id: detect
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p .new-post-reminder
+          bundle exec ruby scripts/new_post_reminder.rb "$BEFORE_SHA" "$AFTER_SHA" .new-post-reminder/posts.json
+      - name: Create or reuse one manual-send issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/new_post_reminder.mjs .new-post-reminder/posts.json
+      - name: Report workflow failure
+        if: ${{ failure() }}
+        run: |
+          {
+            echo '## New-post reminder workflow failed'
+            echo
+            echo 'See the failed step logs for details, including invalid metadata/revision paths. Rerun after fixing the failure; existing open or closed reminders are reused.'
+            echo
+            echo 'This workflow never sends subscriber emails.'
+          } >> "$GITHUB_STEP_SUMMARY"

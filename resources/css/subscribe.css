@@ -1,0 +1,125 @@
+.newsletter-card {
+  position: relative;
+  margin: 48px 0 0;
+  padding: 32px;
+  border: 1px solid var(--c-elem-bg-pop);
+  border-radius: 22px;
+  background: var(--c-elem-bg-dull);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c-pop) 9%, var(--c-bg)), var(--c-elem-bg-dull));
+  color: var(--c-font);
+  font-family: 'Roboto', sans-serif;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--c-pop) 15%, transparent);
+}
+.newsletter-card .newsletter-stamp {
+  position: absolute;
+  top: 26px;
+  right: 28px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 72px;
+  border: 2px dashed var(--c-pop);
+  border-radius: 10px;
+  color: var(--c-pop);
+  transform: rotate(8deg);
+}
+.newsletter-stamp svg { width: 44px; height: 44px; }
+.newsletter-card .newsletter-eyebrow {
+  margin: 0 85px 12px 0;
+  color: var(--c-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.newsletter-card h2 {
+  margin: 0 85px 12px 0;
+  color: var(--c-font);
+  font: 700 27px/1.25 'Bitter', serif;
+}
+.newsletter-card .newsletter-description {
+  max-width: 510px;
+  margin: 0 75px 24px 0;
+  color: var(--c-font);
+  color: color-mix(in srgb, var(--c-font) 76%, var(--c-bg));
+  font-size: 16px;
+  line-height: 1.6;
+}
+.newsletter-card label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.newsletter-fields { display: flex; gap: 10px; }
+.newsletter-card input[type="email"] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--c-elem-bg-pop);
+  border-radius: 10px;
+  background: var(--c-bg);
+  color: var(--c-font);
+  font: 16px/1.4 'Roboto', sans-serif;
+}
+.newsletter-card input::placeholder { color: var(--c-font); color: color-mix(in srgb, var(--c-font) 76%, var(--c-bg)); opacity: 1; }
+.newsletter-card button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-font);
+  color: var(--c-bg);
+  font: 700 14px/1.4 'Roboto', sans-serif;
+  cursor: pointer;
+}
+.newsletter-card button svg { width: 18px; height: 18px; flex: none; }
+.newsletter-card button:hover { box-shadow: 0 0 0 3px var(--c-pop); }
+.newsletter-card button:disabled { cursor: wait; opacity: .75; }
+.newsletter-card input:focus-visible,
+.newsletter-card button:focus-visible,
+.newsletter-card a:focus-visible { outline: 3px solid var(--c-pop); outline-offset: 4px; }
+.newsletter-card .newsletter-next,
+.newsletter-card .newsletter-status {
+  margin: 12px 0 0;
+  color: var(--c-font);
+  color: color-mix(in srgb, var(--c-font) 76%, var(--c-bg));
+  font-size: 13px;
+  line-height: 1.6;
+}
+.newsletter-card .newsletter-status:empty { display: none; }
+.newsletter-card .newsletter-status:not(:empty) {
+  padding: 12px 14px;
+  border-left: 3px solid var(--c-pop);
+  border-radius: 4px;
+  background: var(--c-bg);
+  color: var(--c-font);
+}
+.newsletter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--c-elem-bg-pop);
+  color: var(--c-font);
+  color: color-mix(in srgb, var(--c-font) 76%, var(--c-bg));
+  font-size: 12px;
+  line-height: 1.6;
+}
+.newsletter-footer a { color: var(--c-font); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .newsletter-card { padding: 24px 20px; }
+  .newsletter-card .newsletter-stamp { top: 20px; right: 20px; width: 46px; height: 54px; }
+  .newsletter-stamp svg { width: 34px; height: 34px; }
+  .newsletter-card h2 { margin-right: 58px; font-size: 23px; }
+  .newsletter-card .newsletter-eyebrow { margin-right: 58px; font-size: 11px; }
+  .newsletter-card .newsletter-description { margin-right: 0; }
+  .newsletter-fields { flex-direction: column; }
+  .newsletter-card button { min-height: 48px; }
+}
