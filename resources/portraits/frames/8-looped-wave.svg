@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 759" width="685" height="759" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="corner-loop" d="M32 29 C14 28 12 12 21 12 C33 12 37 36 26 36 C16 36 20 24 32 29"/>
+  </defs>
+  <path d="M32 29 C48 6 65 34 83 21 S116 10 133 23 S165 34 182 20 S215 10 233 24 S265 33 284 20 S317 10 336 24 S369 34 388 20 S420 10 439 23 S471 34 490 21 S523 10 542 24 S575 34 594 21 S625 10 653 29 C677 48 651 65 665 85 S676 120 663 140 S652 175 666 196 S677 231 663 251 S652 286 666 307 S677 342 663 362 S652 398 666 419 S677 454 663 474 S652 509 666 530 S677 565 663 585 S652 620 666 641 S676 678 653 730 C635 752 617 725 598 739 S564 750 545 736 S511 726 492 740 S458 752 439 738 S405 726 386 740 S352 751 333 738 S299 726 280 740 S246 752 227 738 S194 726 175 740 S142 751 123 738 S89 726 70 740 C52 751 42 744 32 730 C9 711 34 693 20 672 S9 637 22 617 S33 582 19 561 S8 526 22 505 S33 470 19 449 S8 414 22 393 S33 358 19 337 S8 302 22 281 S33 246 19 225 S8 190 22 169 S33 134 19 113 S8 78 22 57 C30 45 28 37 32 29 Z" stroke-width="6"/>
+  <rect x="46" y="46" width="593" height="667" stroke-width="4.8"/>
+  <g stroke-width="4.8">
+    <use href="#corner-loop"/>
+    <use href="#corner-loop" transform="translate(685 0) scale(-1 1)"/>
+    <use href="#corner-loop" transform="translate(0 759) scale(1 -1)"/>
+    <use href="#corner-loop" transform="translate(685 759) scale(-1 -1)"/>
+  </g>
+</svg>

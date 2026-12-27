@@ -2,6 +2,36 @@
 
 Personal site showcasing some of my work and interests hosted at hi.itstorque.com.
 
+## Photo-roll frames
+
+The homepage portrait starts without a frame. Clicking the photo or **Next photo**
+cycles through the roll. Frames activate for all photos after five net steps from
+the starting photo, in either direction. Going straight forward activates them at
+"oops, end of this roll!"; going backward also requires five clicks, rather than
+activating on the first wrap. Before activation, opposite-direction steps cancel
+progress. Each page visit randomly assigns six distinct frames to the six photos
+from a pool of eight styles: curls, scrolls, loops, arches, leaves, double-oval,
+soft-wave, and looped-wave. The last three are original hand-drawn-style designs.
+Each photo keeps its assigned frame for the whole page visit. Once activated, frames
+remain visible through every forward and backward cycle. Reloading starts frameless
+again with a new random assignment; activation is not saved between visits.
+
+The frame pool is shuffled once with Fisher-Yates, then indexed by photo, rather
+than re-randomized on each click or roll. The SVGs are used as alpha masks painted with
+the current theme's accent color, so changing themes recolors the frame immediately.
+The supplied SVG stroke weights are doubled while retaining the finer detail lines;
+the new styles use similarly bold strokes.
+Frames stay inside the existing portrait box; the image's edges are clipped,
+not scaled down, so the photo keeps its original scale and position. Captions
+and controls do not shift when the frame changes. Frames remain decorative and
+click-through. The double-oval style uses an elliptical crop matching its inner
+border; rectangular frames retain the proportional inset crop. Both crops resize
+with the photo, including at the mobile aspect-ratio breakpoint.
+
+```sh
+node --test tests/portrait-frames.test.cjs
+```
+
 ## Quirks
 
 On the `quirks` branch's blog archive page (`/blog`), hovering over the navigation's **Blog** button
