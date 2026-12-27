@@ -2,10 +2,6 @@
 <html lang="en" data-theme="dark_pistachio">
 <head>
   {% include head.html %}
-  {% if page.name == 'blog.md' %}
-  <link rel="stylesheet" href="{{ '/resources/css/quirks.css' | relative_url }}">
-  <script src="{{ '/resources/quirks.js' | relative_url }}" defer></script>
-  {% endif %}
   <script>document.documentElement.dataset.theme = readThemeCookie();</script>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&amp;family=Bitter:wght@400;700&amp;display=swap" rel="stylesheet">
   {% if page.collection == 'blog_posts' and page.include_math_jax != true %}{% include mathjax.html %}{% endif %}
@@ -16,15 +12,7 @@
   <div class="page-line" aria-hidden="true"></div>
   <nav class="site-nav" aria-label="Page sections">
     <a href="/#top">About</a>
-    {% if page.name == 'blog.md' %}
-    <span class="blog-quirk">
-      <button class="blog-quirk-trigger" type="button" aria-label="Blog: make the frog ribbit"><span class="blog-label" aria-hidden="true">Blog</span><span class="frog-label" aria-hidden="true">Frog</span></button>
-      {% include blog_frog.html %}
-      <span class="frog-status" role="status" aria-live="polite"></span>
-    </span>
-    {% else %}
     <a href="/blog">Blog</a>
-    {% endif %}
     <a href="/#publications">Publications</a>
   </nav>
   {{ content }}
