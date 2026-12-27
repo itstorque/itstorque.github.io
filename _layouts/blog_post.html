@@ -1,97 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-    {%- include head.html -%}
-
-    <link rel="stylesheet" type="text/css" href="/resources/css/blog.css">
-
-    {% include mathjax.html %}
-    {% include rouge_colors.html %}
-
-
-    <script src="/resources/toc.js"></script>
-
-</head>
-
-<body id="body">
-
-    <div class="pageMobileBar"></div>
-    <div class="pageLine"></div>
-    {% include blog_top_left_logo.html %}
-
-    <div id="themes_dev_div"></div>
-
-    <div id="flex_article">
-
-        <div id="toc">
-
-            <nav>
-
-                <div>
-                    <div>
-                        <b>
-                            <a href="#body">
-                                {{ page.title | markdownify }}
-                            </a>
-                        </b>
-                        <br/>
-                        <div class="nav_content_label">
-                            <h2>📕 Contents</h2>
-                            <a class="hide_button" id="hide_toc" onclick="toggle_toc()">hide</a>
-                        </div>
-                        
-                            <div id="autofill_toc">
-                                {% include toc.html html=content h_max=3 %}
-                            </div>
-                    </div>
-
-                </div>
-
-            </nav>
-
-        </div>
-
-        <div id="article_container">
-
-            <div>
-                
-                <span class="article_date" style="margin-left: 3rem;">
-                    {% assign d = page.date | date: "%-d" %}
-                    {% case d %}{% when "1" or "21" or "31" %}{{ d }}ST{% when "2" or "22" %}{{ d }}ND{% when "3" or "23" %}{{ d }}RD{% else %}{{ d }}TH{% endcase %}
-                    {{ page.date | date: "%B" | upcase }}
-                    {{ page.date | date: "%Y" | upcase }}
-                </span>
-                <h1 class="blog_title">
-                    <span style="display: inline-flex;">
-                        <span class="pop blog_title_emoji" style="margin-right: 1rem; width: 2rem; text-align: right;">{{page.emoji}} </span>
-                        <span style="display: inline-block;">{{ page.title | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span>
-                    </span>
-                </h1>
-                
-                <span class="title_separator"></span>
-                <br/><br/>
-
-                <div id="content">
-                    {{ content }}
-                </div>
-
-                <br/><br/><br/>
-                {% include subscribe.html %}
-
-
-            </div>
-
-        </div>
-
-        <div id="article_right_col">
-        </div>
-
-    </div>
-
-    {%- include theme_dice.html -%}
-
-</body>
-
-</html>
+---
+layout: classic
+---
+<main id="top" class="article-layout">
+  <aside class="article-toc" aria-label="Table of contents">
+    <details open>
+      <summary>Contents</summary>
+      <nav aria-label="Article contents">
+        <a href="#top">Beginning</a>
+        {% include toc.html html=content h_min=2 h_max=3 sanitize=true skip_no_ids=true %}
+      </nav>
+    </details>
+  </aside>
+  <article class="article">
+    <header class="article-header">
+      <a class="back-link" href="/blog">← All blogs</a>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      <h1>{{ page.title | markdownify | remove: '<p>' | remove: '</p>' | strip }}</h1>
+      {% if page.summary %}<div class="article-summary">{{ page.summary | markdownify }}</div>{% endif %}
+    </header>
+    <div id="content" class="article-content">{{ content }}</div>
+    <a class="back-link article-end" href="/blog">← All blogs</a>
+    <div class="classic-subscribe">{% include subscribe.html %}</div>
+  </article>
+</main>
+<script>
+  if (window.matchMedia('(max-width: 900px)').matches) document.querySelector('.article-toc details').open = false;
+  const contentsLinks = Array.from(document.querySelectorAll('.article-toc nav a[href^="#"]'));
+  const contentsSections = contentsLinks.map(link => {
+    let id = link.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (error) {}
+    return { link, section: document.getElementById(id) };
+  }).filter(item => item.section);
+  function updateContents() {
+    let current = contentsSections[0];
+    contentsSections.forEach(item => {
+      if (item.section.getBoundingClientRect().top <= 120) current = item;
+      item.link.removeAttribute('aria-current');
+    });
+    if (current) current.link.setAttribute('aria-current', 'location');
+  }
+  let contentsUpdatePending = false;
+  window.addEventListener('scroll', () => {
+    if (!contentsUpdatePending) {
+      contentsUpdatePending = true;
+      requestAnimationFrame(() => { updateContents(); contentsUpdatePending = false; });
+    }
+  }, { passive: true });
+  updateContents();
+</script>

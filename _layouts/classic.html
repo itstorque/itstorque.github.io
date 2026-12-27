@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="dark_pistachio">
+<head>
+  {% include head.html %}
+  <script>document.documentElement.dataset.theme = readThemeCookie();</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&amp;family=Bitter:wght@400;700&amp;display=swap" rel="stylesheet">
+  {% if page.collection == 'blog_posts' and page.include_math_jax != true %}{% include mathjax.html %}{% endif %}
+  {% if page.collection == 'blog_posts' %}{% include rouge_colors.html %}{% endif %}
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol></svg>
+  <div class="page-line" aria-hidden="true"></div>
+  <nav class="site-nav" aria-label="Page sections">
+    <a href="/#top">About</a><a href="/blog">Blog</a><a href="/#publications">Publications</a>
+  </nav>
+  {{ content }}
+  <footer class="site-footer"><a href="mailto:hi@itstorque.com">Email <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a><a href="https://github.com/itstorque">GitHub <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a><a href="https://www.linkedin.com/in/torqued/">LinkedIn <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a></footer>
+  <div class="theme-control"><button id="next_theme" type="button" title="Randomize color theme" aria-label="Randomize color theme">🎲</button><span id="theme_swap_indicator" aria-hidden="true">↻</span></div>
+  <script>
+    var css_color_stylesheet = false;
+    var css_stylesheet_counter = 0;
+    var CSS_STYLESHEET_COUNTER_SWITCH = Infinity;
+    loadTheme();
+    document.getElementById('next_theme').addEventListener('click', swap_theme);
+  </script>
+</body>
+</html>

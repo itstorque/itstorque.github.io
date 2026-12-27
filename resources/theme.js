@@ -16,7 +16,7 @@ function readThemeCookie() {
 	
 	var ind=theCookie.indexOf(cookieName+"=");
 	
-	if (ind==-1) return swap_theme();
+	if (ind==-1) return "dark_pistachio";
 	
 	var ind1=theCookie.indexOf(";", ind);
 	
