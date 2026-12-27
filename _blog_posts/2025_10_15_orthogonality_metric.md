@@ -7,7 +7,8 @@ summary:
 
 share_title: "Characterizing Resonances Universally: The Orthogonality Metric"
 share_description: "Extracting resonance frequency, linewidth (κ) and hybridization of any resonance from a ratio of S-matrix derivatives, using random-matrix scattering theory."
-post_published: true
+post_published: false
+published: false
 ---
 
 At the APS Global Summit 2025, I presented some of the work we are doing at Microsoft and specifically
