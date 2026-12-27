@@ -48,6 +48,40 @@ Automated feedback and markup tests, without creating subscribers:
 
 ```sh
 node --test tests/subscribe.test.cjs
+### Silent separator strums
+
+Across the site, crossing a horizontal section separator with a mouse or hovering
+pen gives it a small, silent strum. Its ends stay fixed, and it settles back to
+the original border without changing layout or blocking clicks. Scrolling,
+resizing, and touch input do not strum the lines. Reduced-motion preferences
+disable this effect entirely.
+
+The default `pluck` model releases a triangular displacement at the actual
+intersection point. Its Fourier coefficients are
+`A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional
+crossing position and `h` is the signed 6-pixel displacement. A midpoint pluck
+excites only odd modes; a pluck at one third suppresses multiples of three.
+The endpoints cannot be displaced. A real pluck has infinitely many modes:
+the rendering retains up to 64, with a smaller cutoff on narrow separators
+to avoid undersampling. Each retained mode follows the damped string equation
+with zero initial velocity, a 2.2 Hz undamped fundamental, and 4.2/s damping.
+Spatial sine values are cached, and only active lines request animation frames.
+Each new crossing replucks the line rather than accumulating unbounded motion.
+
+The alternative single-harmonic model is also implemented for comparison:
+
+- Default: `/blog` or `/?strum=pluck`.
+- Alternative: `/blog?strum=harmonic` or `/?strum=harmonic`.
+
+In `harmonic` mode, eight equal left-to-right bands select modes 1 through 8.
+Mode `n` has `n` lobes and `n-1` interior nodes. This deliberately selects a
+single eigenmode; it is not the spectrum of a localized physical pluck.
+Both models are silent and leave the existing frog interaction unchanged.
+
+```sh
+node --test tests/separator-strum.test.cjs tests/quirks.test.cjs
+```
+
 ```
 
 For a real end-to-end delivery check, use an email address **you control**:
