@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-const { pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed, strumAmplitude } = require('../resources/separator-strum.js');
+const { pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed, releaseVelocity, releaseThreshold } = require('../resources/separator-strum.js');
 
 const source = fs.readFileSync(path.join(__dirname, '../resources/separator-strum.js'), 'utf8');
 const close = (actual, expected, tolerance = 1e-10) =>
@@ -93,7 +93,7 @@ test('crossings use the actual line intersection, including fast diagonal passes
   assert.deepEqual(findCrossing({ x: 50, y: 0 }, { x: 50, y: 10 }, line), { position: .5, direction: 1 });
 });
 
-test('crossing strength uses perpendicular velocity in pixels per second, not horizontal motion or event count', () => {
+test('release speed uses perpendicular velocity in pixels per second, not horizontal motion or event count', () => {
   close(normalSpeed({ x: 0, y: 90, time: 0 }, { x: 1000, y: 110, time: 20 }), 1000);
   close(normalSpeed({ y: 110, time: 0 }, { y: 90, time: 20 }), 1000);
   close(normalSpeed({ y: 90, time: 0 }, { y: 90, time: 20 }), 0);
@@ -104,22 +104,34 @@ test('crossing strength uses perpendicular velocity in pixels per second, not ho
   assert.throws(() => normalSpeed({ y: 90, time: NaN }, { y: 110, time: 20 }), RangeError);
 });
 
-test('slow passes are visibly gentler and fast swipes saturate at 12px without altering the modes or their frequencies', () => {
+test('release velocity scales with speed and is bounded without changing the displacement or modes', () => {
   const speeds = [0, 20, 100, 500, 1000, 2000, 10000, 1e9];
-  const amplitudes = speeds.map(strumAmplitude);
-  assert.equal(amplitudes[0], .75);
-  assert.ok(amplitudes.every((amplitude, index) => amplitude <= 12 &&
-    (index === 0 || amplitude > amplitudes[index - 1])));
-  assert.ok(strumAmplitude(100) < 2);
-  assert.ok(strumAmplitude(2000) > 10);
-  for (const seconds of [0, .2, .6]) {
-    const slow = pluckModes(.5, strumAmplitude(100));
-    const fast = pluckModes(.5, strumAmplitude(2000));
-    assert.deepEqual(slow.map(mode => mode.number), fast.map(mode => mode.number));
-    close(displacement(slow, .5, seconds) / strumAmplitude(100),
-      displacement(fast, .5, seconds) / strumAmplitude(2000));
-  }
-  for (const speed of [-1, NaN, Infinity]) assert.throws(() => strumAmplitude(speed), RangeError);
+  const velocities = speeds.map(releaseVelocity);
+  assert.equal(velocities[0], 0);
+  assert.ok(velocities.every((velocity, index) => velocity <= 240 &&
+    (index === 0 || velocity > velocities[index - 1])));
+  const slow = pluckModes(.5, 12, 64, releaseVelocity(100));
+  const fast = pluckModes(.5, 12, 64, releaseVelocity(2000));
+  assert.deepEqual(slow.map(mode => mode.number), fast.map(mode => mode.number));
+  close(displacement(slow, .5, 0), displacement(fast, .5, 0));
+  assert.ok(displacement(fast, .5, .02) > displacement(slow, .5, .02) + 2);
+  for (const speed of [-1, NaN, Infinity]) assert.throws(() => releaseVelocity(speed), RangeError);
+});
+
+test('the damped modal solution reproduces both initial displacement and initial velocity', () => {
+  const modes = harmonicModes(0, 12, 8, 120);
+  close(displacement(modes, .5, 0), 12);
+  close((displacement(modes, .5, 1e-7) - displacement(modes, .5, 0)) / 1e-7, 120, .001);
+  const omega = Math.sqrt((2 * Math.PI * 2.2) ** 2 - 4.2 ** 2);
+  const seconds = .2;
+  close(displacement(modes, .5, seconds), Math.exp(-4.2 * seconds) *
+    (12 * Math.cos(omega * seconds) + (120 + 4.2 * 12) / omega * Math.sin(omega * seconds)));
+  const pluck = pluckModes(1 / 3, 12, 64, 120);
+  assert.ok(pluck.every(mode => mode.number % 3 !== 0));
+  pluck.forEach(mode => close(mode.velocity, mode.coefficient * 10));
+  const values = createSampler(pluck, 100)(.2);
+  values.forEach((value, index) => close(value, displacement(pluck, index / 100, .2)));
+  assert.throws(() => pluckModes(.5, 12, 64, NaN), RangeError);
 });
 
 function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', boxed = false } = {}) {
@@ -191,42 +203,98 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
   return { target, overlays, frames, move, step, motion, hover, windowListeners, documentListeners, warnings };
 }
 
-test('identical slow and fast crossings produce measurably different SVG displacement in both models', () => {
+test('a caught string follows the cursor exactly and never vibrates below the release threshold', () => {
+  const state = setup();
+  state.move(210, 90);
+  state.move(210, 106.5);
+  const svg = state.overlays[0];
+  assert.equal(releaseThreshold, 12);
+  assert.equal(svg.dataset.strumPhase, 'held');
+  assert.equal(svg.dataset.strumThreshold, '12');
+  assert.equal(svg.dataset.strumAmplitude, '6.000');
+  assert.equal(svg.children[0].attributes.d, 'M0,40 L200.000,46.000 L400,40');
+  assert.equal(state.frames.size, 0);
+  state.step(1000);
+  assert.equal(svg.children[0].attributes.d, 'M0,40 L200.000,46.000 L400,40');
+  state.move(310, 112.499);
+  assert.equal(svg.dataset.strumPhase, 'held');
+  assert.equal(svg.dataset.strumPosition, '0.750000');
+  assert.equal(svg.children[0].attributes.d, 'M0,40 L300.000,51.999 L400,40');
+  assert.equal(state.frames.size, 0);
+  state.move(310, 112.5);
+  assert.equal(svg.dataset.strumPhase, 'ringing');
+  assert.equal(svg.dataset.strumAmplitude, '12.000');
+  assert.equal(svg.dataset.strumPosition, '0.750000');
+  assert.equal(state.frames.size, 1);
+});
+
+test('a cursor starting on the separator can pull in either direction without a preceding crossing', () => {
+  for (const direction of [-1, 1]) {
+    const state = setup();
+    state.move(210, 100.5 - direction * .25);
+    assert.equal(state.overlays[0].dataset.strumPhase, 'held');
+    state.move(210, 100.5 + direction * 6);
+    assert.equal(state.overlays[0].dataset.strumAmplitude, `${direction * 6}.000`);
+    assert.equal(state.frames.size, 0);
+    state.move(210, 100.5 + direction * 12);
+    assert.equal(state.overlays[0].dataset.strumPhase, 'ringing');
+    assert.equal(state.overlays[0].dataset.strumAmplitude, `${direction * 12}.000`);
+  }
+});
+
+test('fast jumps release at the exact critical intersection rather than overshooting or using the final cursor position', () => {
+  const state = setup();
+  state.move(110, 90, 'mouse', 0, 0);
+  state.move(310, 130, 'mouse', 0, 40);
+  const svg = state.overlays[0];
+  assert.equal(svg.dataset.strumPhase, 'ringing');
+  assert.equal(svg.dataset.strumAmplitude, '12.000');
+  assert.equal(svg.dataset.strumPosition, '0.531250');
+  assert.equal(svg.dataset.strumSpeed, '1000.000');
+  assert.equal(state.frames.size, 1);
+  const exit = setup();
+  exit.move(110, 90, 'mouse', 0, 0);
+  exit.move(510, 130, 'mouse', 0, 40);
+  assert.equal(exit.overlays[0].dataset.strumPhase, 'ringing');
+  assert.equal(exit.overlays[0].dataset.strumAmplitude, '12.000');
+  assert.equal(exit.overlays[0].dataset.strumPosition, '0.812500');
+});
+
+test('slow and fast pulls release from the same threshold but have different post-release motion in both models', () => {
   const peak = svg => Math.max(...[...svg.children[0].attributes.d.matchAll(/[ML][^,]+,([^ ]+)/g)]
-    .map(match => Math.abs(Number(match[1]) - 20)));
+    .map(match => Math.abs(Number(match[1]) - 40)));
   for (const search of ['', '?strum=harmonic']) {
-    const state = setup({ search });
-    state.move(210, 90, 'mouse', 0, 0);
-    state.move(210, 110, 'mouse', 0, 200);
-    const slow = state.overlays[0];
+    const slowState = setup({ search });
+    slowState.move(210, 88.5, 'mouse', 0, 0);
+    slowState.move(210, 112.5, 'mouse', 0, 240);
+    const slow = slowState.overlays[0];
+    slowState.step(10);
     const slowPeak = peak(slow);
-    const slowModes = slow.dataset.strumModes;
-    const slowPosition = slow.dataset.strumPosition;
     assert.equal(slow.dataset.strumSpeed, '100.000');
-    assert.ok(slowPeak < 2);
-    state.documentListeners.scroll();
-    state.move(210, 90, 'mouse', 0, 1000);
-    state.move(210, 110, 'mouse', 0, 1010);
-    const fast = state.overlays[0];
+    assert.equal(slow.dataset.strumPhase, 'ringing');
+    const fastState = setup({ search });
+    fastState.move(210, 88.5, 'mouse', 0, 0);
+    fastState.move(210, 112.5, 'mouse', 0, 12);
+    const fast = fastState.overlays[0];
+    fastState.step(10);
     assert.equal(fast.dataset.strumSpeed, '2000.000');
-    assert.equal(fast.dataset.strumModes, slowModes);
-    assert.equal(fast.dataset.strumPosition, slowPosition);
-    assert.ok(peak(fast) > 10);
-    assert.ok(peak(fast) > slowPeak * 5);
-    close(peak(fast) / slowPeak, strumAmplitude(2000) / strumAmplitude(100), .005);
-    state.move(210, 90, 'mouse', 0, 1020);
-    assert.ok(Number(state.overlays[0].dataset.strumAmplitude) < -10);
+    assert.equal(fast.dataset.strumModes, slow.dataset.strumModes);
+    assert.equal(fast.dataset.strumPosition, slow.dataset.strumPosition);
+    assert.equal(fast.dataset.strumAmplitude, '12.000');
+    assert.equal(slow.dataset.strumAmplitude, '12.000');
+    assert.ok(peak(fast) > slowPeak + 1);
+    assert.ok(Number(fast.dataset.strumReleaseVelocity) > Number(slow.dataset.strumReleaseVelocity) * 5);
   }
 });
 
 test('coalesced samples retain their own timestamps and match the same swipe delivered separately', () => {
   const separate = setup();
-  for (const [y, time] of [[80, 0], [90, 10], [100, 20], [110, 30]]) separate.move(210, y, 'mouse', 0, time);
+  for (const [y, time] of [[80, 0], [90, 10], [100, 20], [110, 30], [120, 40]]) separate.move(210, y, 'mouse', 0, time);
   const coalesced = setup();
   coalesced.move(210, 80, 'mouse', 0, 0);
   coalesced.windowListeners.pointermove({
-    clientX: 210, clientY: 110, pointerType: 'mouse', buttons: 0, timeStamp: 30,
-    getCoalescedEvents: () => [[90, 10], [100, 20], [110, 30]].map(([y, timeStamp]) =>
+    clientX: 210, clientY: 120, pointerType: 'mouse', buttons: 0, timeStamp: 40,
+    getCoalescedEvents: () => [[90, 10], [100, 20], [110, 30], [120, 40]].map(([y, timeStamp]) =>
       ({ clientX: 210, clientY: y, timeStamp }))
   });
   assert.equal(coalesced.overlays.length, 1);
@@ -234,12 +302,13 @@ test('coalesced samples retain their own timestamps and match the same swipe del
   assert.equal(coalesced.overlays[0].children[0].attributes.d, separate.overlays[0].children[0].attributes.d);
 });
 
-test('unresolvable timestamps cause only a gentle strum, never an amplitude spike', () => {
+test('unresolvable timestamps release with zero velocity rather than an artificial kick', () => {
   const state = setup();
   state.move(210, 90, 'mouse', 0, 20);
-  state.move(210, 110, 'mouse', 0, 20);
+  state.move(210, 114, 'mouse', 0, 20);
   assert.equal(state.overlays[0].dataset.strumSpeed, '0.000');
-  assert.equal(state.overlays[0].dataset.strumAmplitude, '0.750');
+  assert.equal(state.overlays[0].dataset.strumAmplitude, '12.000');
+  assert.equal(state.overlays[0].dataset.strumReleaseVelocity, '0.000');
 });
 
 test('a crossing replaces only the active border with a silent, fixed-end SVG and restores it after settling', () => {
@@ -247,14 +316,14 @@ test('a crossing replaces only the active border with a silent, fixed-end SVG an
   state.target.style.setProperty('border-top-color', '#123', 'important');
   assert.equal(state.frames.size, 0);
   state.move(210, 90);
-  state.move(210, 110);
+  state.move(210, 114);
   assert.equal(state.overlays.length, 1);
   const svg = state.overlays[0];
   assert.equal(svg.attributes['aria-hidden'], 'true');
   assert.equal(svg.dataset.strumModel, 'pluck');
   assert.equal(svg.dataset.strumPosition, '0.500000');
   assert.ok(svg.dataset.strumModes.split(',').every(number => Number(number) % 2 === 1));
-  assert.match(svg.children[0].attributes.d, /^M0\.000,20\.000 .*L400\.000,20\.000$/);
+  assert.match(svg.children[0].attributes.d, /^M0\.000,40\.000 .*L400\.000,40\.000$/);
   assert.equal(state.target.style.getPropertyValue('border-top-color'), 'transparent');
   assert.equal(state.frames.size, 1);
   state.step(1500);
@@ -265,17 +334,45 @@ test('a crossing replaces only the active border with a silent, fixed-end SVG an
   assert.doesNotMatch(source, /AudioContext|new Audio|createBuffer/);
 });
 
-test('the alternate model is selectable and repeated crossings reuse one overlay and frame loop', () => {
+test('a released string can be caught and pulled again using the same overlay', () => {
   const state = setup({ search: '?strum=harmonic' });
   state.move(210, 90);
-  state.move(210, 110);
+  state.move(210, 114);
   assert.equal(state.overlays[0].dataset.strumModes, '5');
   assert.equal(state.overlays[0].dataset.strumModel, 'harmonic');
   const svg = state.overlays[0];
-  state.move(310, 90);
+  state.move(210, 90);
   assert.equal(state.overlays.length, 1);
   assert.equal(state.overlays[0], svg);
+  assert.equal(state.frames.size, 0);
+  assert.equal(svg.dataset.strumPhase, 'held');
+  state.move(210, 86);
+  assert.equal(svg.dataset.strumPhase, 'ringing');
+  assert.equal(svg.dataset.strumAmplitude, '-12.000');
   assert.equal(state.frames.size, 1);
+});
+
+test('leaving the string or window releases the last held shape, while returning through rest cancels the pull', () => {
+  for (const action of ['edge', 'window', 'cancel', 'button']) {
+    const state = setup();
+    state.move(210, 90);
+    state.move(210, 106.5);
+    if (action === 'edge') state.move(420, 108.5);
+    if (action === 'window') state.documentListeners.pointerleave();
+    if (action === 'cancel') state.windowListeners.pointercancel();
+    if (action === 'button') state.move(210, 108.5, 'mouse', 1);
+    assert.equal(state.overlays[0].dataset.strumPhase, 'ringing');
+    assert.equal(state.overlays[0].dataset.strumAmplitude, '6.000');
+    assert.equal(state.overlays[0].dataset.strumReleaseVelocity, '0.000');
+    assert.equal(state.frames.size, 1);
+  }
+  const state = setup();
+  state.move(210, 90);
+  state.move(210, 106.5);
+  state.move(210, 95);
+  assert.equal(state.overlays.length, 0);
+  assert.equal(state.frames.size, 0);
+  assert.equal(state.target.style.getPropertyValue('border-top-color'), '');
 });
 
 test('reduced motion, touch, dragging, coarse pointers, and boxed borders do not strum', () => {
@@ -306,6 +403,21 @@ test('scrolling and preference changes cancel strums and clear stale crossing co
   assert.equal(state.overlays.length, 0);
   assert.equal(state.frames.size, 0);
   assert.equal(state.target.style.getPropertyValue('border-top-color'), '');
+});
+
+test('both held and ringing strings are cleaned up on scrolling, resizing, and page exit', () => {
+  for (const height of [106.5, 114]) {
+    for (const action of ['scroll', 'resize', 'pagehide']) {
+      const state = setup();
+      state.move(210, 90);
+      state.move(210, height);
+      if (action === 'scroll') state.documentListeners.scroll();
+      else state.windowListeners[action]();
+      assert.equal(state.overlays.length, 0);
+      assert.equal(state.frames.size, 0);
+      assert.equal(state.target.style.getPropertyValue('border-top-color'), '');
+    }
+  }
 });
 
 test('hidden separators are skipped and a horizontal rule is treated as one string', () => {

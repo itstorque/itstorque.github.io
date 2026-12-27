@@ -51,33 +51,40 @@ node --test tests/subscribe.test.cjs
 ### Silent separator strums
 
 Across the site, crossing a horizontal section separator with a mouse or hovering
-pen gives it a small, silent strum. Its ends stay fixed, and it settles back to
-the original border without changing layout or blocking clicks. Scrolling,
-resizing, and touch input do not strum the lines. Reduced-motion preferences
-disable this effect entirely.
+pen catches the string automatically, without clicking. It bends into a triangle
+with its peak at the cursor and its ends fixed. While the cursor holds it below
+**12 pixels** of displacement, it stays pulled without oscillating or requesting
+animation frames. At 12 pixels it slips free and vibrates, then settles back to
+the original border without changing layout or blocking clicks.
+
+Fast pointer jumps release at the interpolated threshold intersection, not at
+the overshooting cursor position. Leaving the line's ends or the window releases
+the last held displacement. Returning through the resting line cancels the pull.
+Scrolling, resizing, and touch input do not pluck the lines, and reduced-motion
+preferences disable the effect entirely.
 
 The default `pluck` model releases a triangular displacement at the actual
 intersection point. Its Fourier coefficients are
 `A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional
-crossing position and `h` is the signed, speed-dependent displacement. A midpoint pluck
+release position and `h` is the signed displacement at release. A midpoint pluck
 excites only odd modes; a pluck at one third suppresses multiples of three.
 The endpoints cannot be displaced. A real pluck has infinitely many modes:
 the rendering retains up to 64, with a smaller cutoff on narrow separators
-to avoid undersampling. Each retained mode follows the damped string equation
-with zero initial velocity, a 2.2 Hz undamped fundamental, and 4.2/s damping.
-Spatial sine values are cached, and only active lines request animation frames.
-Each new crossing replucks the line rather than accumulating unbounded motion.
+to avoid undersampling. Each retained mode follows the damped string equation,
+with a 2.2 Hz undamped fundamental and 4.2/s damping. Both the initial displacement
+and initial velocity use the same spatial Fourier projection. Spatial sine values
+are cached, and only released, ringing lines request animation frames. A ringing
+line can be caught and pulled again rather than accumulating unbounded motion.
 
-Crossing strength uses the cursor velocity **perpendicular** to the separator,
+The release kick uses the cursor velocity **perpendicular** to the separator,
 calculated from consecutive pointer samples and their timestamps, including
-coalesced samples. Slow passes are gentle; faster swipes make a larger strum.
-The amplitude varies smoothly from 0.75 to 12 pixels:
-`|h| = 0.75 + 11.25 (1 - exp(-v/900))`, with `v` in pixels/second.
-About 100 px/s gives 1.93 pixels; 2,000 px/s gives 10.78 pixels.
-Horizontal motion does not increase the strength, and speed does not change
-the string's natural frequencies or the position-dependent mode selection.
-Samples with equal or backwards timestamps use the minimum strength instead
-of producing an unbounded velocity. This applies to both rendering models.
+coalesced samples. Both slow and fast pulls release at 12 pixels, but faster pulls
+give the vibration more initial velocity. For a small, bounded visual response,
+`|v_release| = 240 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
+Horizontal motion does not increase the kick, and speed does not change the
+natural frequencies or the position-dependent mode selection. Equal or backwards
+timestamps give zero initial velocity rather than an artificial kick; slipping
+off an edge or leaving the window also releases with zero initial velocity.
 
 The alternative single-harmonic model is also implemented for comparison:
 
@@ -86,7 +93,8 @@ The alternative single-harmonic model is also implemented for comparison:
 
 In `harmonic` mode, eight equal left-to-right bands select modes 1 through 8.
 Mode `n` has `n` lobes and `n-1` interior nodes. This deliberately selects a
-single eigenmode; it is not the spectrum of a localized physical pluck.
+single eigenmode after the same triangular pull; unlike the default model,
+its release shape is not the spectrum of a localized physical pluck.
 Both models are silent and leave the existing frog interaction unchanged.
 
 ```sh
