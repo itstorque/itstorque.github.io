@@ -57,6 +57,17 @@ Check the markup, styles, and audio behavior with:
 node --test tests/quirks.test.cjs
 ```
 
+## Theme-aware text selection
+
+Text selection on all layouts uses the active theme's `--c-font-sel-bg` highlight
+and `--c-font-sel` text color. The rules live in the shared color stylesheet,
+so selections update when the theme changes, including on the homepage, blog
+archive, and individual posts. Firefox uses the same colors.
+
+```sh
+node --test tests/theme.test.cjs
+```
+
 ## Newsletter signup
 
 The shared [subscribe card](_includes/subscribe.html) appears on the blog archive

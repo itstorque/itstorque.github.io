@@ -1,3 +1,13 @@
+::-moz-selection {
+    color: var(--c-font-sel);
+    background-color: var(--c-font-sel-bg);
+}
+
+::selection {
+    color: var(--c-font-sel);
+    background-color: var(--c-font-sel-bg);
+}
+
 /* .purple {
     --c-bg: #4a113c;
     --c-elem-bg-dull: rgba(178, 127, 170, 0.1);

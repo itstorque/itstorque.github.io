@@ -93,3 +93,21 @@ test('cookie lookup matches whole names rather than suffixes', () => {
   const state = setup({ other_site_theme: 'rosewood' });
   assert.equal(state.context.readThemeCookie(), 'dark_pistachio');
 });
+
+test('the shared color stylesheet applies theme selection colors to every layout', () => {
+  const colors = fs.readFileSync(path.join(__dirname, '../resources/css/colors.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const head = fs.readFileSync(path.join(__dirname, '../_includes/head.html'), 'utf8');
+  assert.match(head, /{% endif %}\s*<link[^>]+href="\/resources\/css\/colors\.css"/);
+  for (const selector of ['::selection', '::-moz-selection']) {
+    assert.ok(colors.includes(`${selector} {\n    color: var(--c-font-sel);\n    background-color: var(--c-font-sel-bg);\n}`));
+  }
+  const themes = [...colors.matchAll(/:root\[data-theme="([^"]+)"\]\s*\{([^}]+)\}/g)];
+  assert.ok(themes.length > 0);
+  for (const [, theme, declarations] of themes) {
+    assert.match(declarations, /--c-font-sel:\s*[^;\s][^;]*;/, `${theme} needs selected text color`);
+    assert.match(declarations, /--c-font-sel-bg:\s*[^;\s][^;]*;/, `${theme} needs selection background`);
+  }
+  const legacy = fs.readFileSync(path.join(__dirname, '../resources/css/main.css'), 'utf8');
+  assert.doesNotMatch(legacy, /::(?:-moz-)?selection\s*\{/);
+});
