@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const layout = fs.readFileSync(path.join(root, '_layouts/classic.html'), 'utf8');
 const frog = fs.readFileSync(path.join(root, '_includes/blog_frog.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'resources/css/quirks.css'), 'utf8');
+const bubbleCss = fs.readFileSync(path.join(root, 'resources/css/page-line.css'), 'utf8');
 const source = fs.readFileSync(path.join(root, 'resources/quirks.js'), 'utf8');
 
 test('the archive uses a native ribbit button instead of a refreshing Blog link', () => {
@@ -43,7 +44,36 @@ test('the decorative frog slides from the lower-left edge without blocking click
   assert.match(frog, /aria-hidden="true" focusable="false"/);
   assert.match(css, /position:fixed;left:0;bottom:24px/);
   assert.match(css, /pointer-events:none;visibility:hidden;transform:translateX\(-100%\)/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.blog-frog\{transition:none\}\.is-ribbiting \.frog-throat\{animation:none\}\}/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.blog-frog\{transition:none\}\.is-ribbiting \.frog-mouth\{animation:none\}\}/);
+});
+
+test('the sideways frog uses crisp pixel artwork with only an existing lip animated, never a throat pouch', () => {
+  assert.match(frog, /viewBox="0 0 140 120" width="140" height="120" shape-rendering="crispEdges"/);
+  assert.match(frog, /<g transform="scale\(4\)">/);
+  assert.match(frog, /<path class="frog-mouth"/);
+  assert.doesNotMatch(frog + css, /frog-throat/);
+  assert.match(css, /\.is-ribbiting \.frog-mouth\{animation:frog-lip \.7s steps\(1,end\)\}/);
+  assert.match(css, /@keyframes frog-lip\{[^}]+translateX\(0\)[^}]*\}[^}]+translateX\(-1px\)/);
+  assert.doesNotMatch(css, /transform:scale\(/);
+  assert.doesNotMatch(frog, /<text\b/);
+  assert.match(css, /\.blog-frog\{[^}]+image-rendering:pixelated/);
+  assert.doesNotMatch(frog, /<(?:circle|ellipse|image|use)\b/);
+  for (const [, geometry] of frog.matchAll(/\bd="([^"]+)"/g)) {
+    assert.doesNotMatch(geometry, /\d\.\d/, 'sprite coordinates stay on the pixel grid');
+    assert.ok([...geometry.matchAll(/[a-z]/gi)].every(([command]) => /^[mhvz]$/i.test(command)),
+      'sprite paths contain only horizontal and vertical steps');
+  }
+});
+
+test('frog and duck share a retro bubble, with a downward-pointing frog tail and a separate live announcement', () => {
+  assert.match(layout, /class="duck-bubble pixel-bubble" role="status"/);
+  assert.match(layout, /class="frog-bubble pixel-bubble" aria-hidden="true" hidden/);
+  assert.match(layout, /class="frog-status" role="status" aria-live="polite"/);
+  assert.match(bubbleCss, /\.pixel-bubble\[hidden\]\{display:none\}/);
+  assert.match(bubbleCss, /\.pixel-bubble\{[^}]+font:13px\/1\.5 monospace[^}]+pointer-events:none/);
+  assert.match(bubbleCss, /\.pixel-bubble::before\{[^}]+border-top:2px solid var\(--duck-ink\)/);
+  assert.match(css, /\.frog-bubble\{position:fixed;left:8px;bottom:156px/);
+  assert.match(css, /\.frog-bubble::before\{top:auto;bottom:-8px;transform:rotate\(225deg\)\}/);
 });
 
 function setup({ unsupported = false, initError = false, resumeError = false, pendingResume = false } = {}) {
@@ -64,6 +94,7 @@ function setup({ unsupported = false, initError = false, resumeError = false, pe
     getBoundingClientRect: () => ({})
   };
   const status = { textContent: '' };
+  const bubble = { textContent: '', hidden: true };
   class AudioContext {
     constructor() {
       if (initError) throw new Error('Cannot initialize audio');
@@ -95,7 +126,8 @@ function setup({ unsupported = false, initError = false, resumeError = false, pe
   }
   const context = vm.createContext({
     document: { querySelector: selector => ({
-      '.blog-quirk-trigger': trigger, '.blog-frog': frog, '.frog-status': status
+      '.blog-quirk-trigger': trigger, '.blog-frog': frog, '.frog-status': status,
+      '.frog-bubble': bubble
     })[selector] },
     window: unsupported ? {} : { AudioContext },
     console: { error: (...args) => errors.push(args) },
@@ -107,16 +139,19 @@ function setup({ unsupported = false, initError = false, resumeError = false, pe
     clearTimeout: id => timers.delete(id)
   });
   vm.runInContext(source, context);
-  return { classes, listeners, timers, contexts, sources, resumers, errors, status, context };
+  return { classes, listeners, timers, contexts, sources, resumers, errors, status, bubble, context };
 }
 
 test('audio is created only on activation; clicking animates and plays a two-part croak', async () => {
   const state = setup();
   assert.equal(state.contexts.length, 0);
   assert.equal(state.sources.length, 0);
+  assert.equal(state.bubble.hidden, true);
   await state.listeners.click();
   assert.equal(state.classes.has('is-ribbiting'), true);
   assert.equal(state.status.textContent, 'Ribbit!');
+  assert.equal(state.bubble.textContent, 'Ribbit!');
+  assert.equal(state.bubble.hidden, false);
   assert.equal(state.sources[0].started, 1);
   const samples = state.sources[0].buffer.getChannelData(0);
   assert.equal(samples.length, 5600);
@@ -127,6 +162,7 @@ test('audio is created only on activation; clicking animates and plays a two-par
   assert.ok(samples.slice(4641).every(sample => sample === 0));
   state.timers.values().next().value();
   assert.equal(state.classes.has('is-ribbiting'), false);
+  assert.equal(state.bubble.hidden, true);
 });
 
 test('repeat clicks restart the sound without overlapping sources or leaking timers', async () => {
@@ -140,6 +176,8 @@ test('repeat clicks restart the sound without overlapping sources or leaking tim
   assert.equal(first.onended, null);
   assert.equal(state.sources[1].buffer, first.buffer);
   assert.equal(state.timers.size, 1);
+  assert.equal(state.bubble.hidden, false);
+  assert.equal(state.bubble.textContent, 'Ribbit!');
   state.sources[1].onended();
   assert.equal(state.sources[1].disconnected, 1);
   await state.listeners.click();
@@ -163,6 +201,8 @@ test('unsupported audio still shows the ribbit and explains the missing sound', 
   state.listeners.click();
   assert.equal(state.classes.has('is-ribbiting'), true);
   assert.match(state.status.textContent, /Audio is not supported/);
+  assert.equal(state.bubble.textContent, state.status.textContent);
+  assert.equal(state.bubble.hidden, false);
   assert.equal(state.sources.length, 0);
 });
 
@@ -171,6 +211,8 @@ test('audio initialization and resume failures are announced and logged', async 
     const state = setup({ [option]: true });
     await state.listeners.click();
     assert.match(state.status.textContent, /Audio could not/);
+    assert.equal(state.bubble.textContent, state.status.textContent);
+    assert.equal(state.bubble.hidden, false);
     assert.equal(state.errors.length, 1);
     assert.equal(state.sources.length, 0);
   }

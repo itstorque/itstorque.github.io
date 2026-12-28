@@ -34,6 +34,7 @@ exclude:
   - node_modules
   - vendor
   - README.md
+  - eastereggs.md
   - serve.sh
   - scripts
   - tests

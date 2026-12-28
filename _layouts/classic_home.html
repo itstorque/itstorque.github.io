@@ -47,6 +47,7 @@ layout: classic
 <script>
   (() => {
     const portrait = document.querySelector('.portrait');
+    const frame = portrait.querySelector('.portrait-frame');
     const image = portrait.querySelector('img');
     const caption = portrait.querySelector('.portrait-caption-text');
     const photos = [
@@ -57,9 +58,22 @@ layout: classic
       { file: 'portrait-6.jpg', caption: 'Safety third!' },
       { file: 'portrait-3.jpg', caption: 'oops, end of this roll!' }
     ];
+    const frames = ['curls', 'scrolls', 'loops', 'arches', 'leaves', 'double-oval', 'soft-wave', 'looped-wave'];
+    for (let index = frames.length - 1; index > 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [frames[index], frames[swap]] = [frames[swap], frames[index]];
+    }
     let current = 0;
+    let progress = 0;
+    let framesActivated = false;
     function showPhoto(step) {
       current = (current + step + photos.length) % photos.length;
+      if (!framesActivated) {
+        // Activation uses unwrapped travel, not the wrapped photo index.
+        progress += step;
+        framesActivated = Math.abs(progress) >= photos.length - 1;
+      }
+      if (framesActivated) frame.dataset.frame = frames[current];
       const photo = photos[current];
       image.src = `/resources/portraits/${photo.file}`;
       image.alt = photo.alt || (current === 0 ? 'Torque Dandachi' : `Photo of Torque Dandachi: ${photo.file}`);

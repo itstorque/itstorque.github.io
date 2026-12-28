@@ -2,19 +2,18 @@
 .site-nav .blog-quirk-trigger{display:inline-grid;padding:0;border:0;background:transparent;font:inherit;cursor:pointer}
 .blog-quirk-trigger .blog-label,.blog-quirk-trigger .frog-label{grid-area:1 / 1;transition:none}
 .blog-quirk-trigger .frog-label{visibility:hidden}
-.blog-frog{position:fixed;left:0;bottom:24px;width:140px;height:120px;z-index:9;pointer-events:none;visibility:hidden;transform:translateX(-100%) rotate(-12deg);transform-origin:left bottom;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s}
+.blog-frog{position:fixed;left:0;bottom:24px;width:140px;height:120px;z-index:9;pointer-events:none;visibility:hidden;transform:translateX(-100%);transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s;image-rendering:pixelated}
 .blog-quirk-trigger:focus-visible .blog-label{visibility:hidden}
 .blog-quirk-trigger:focus-visible .frog-label{visibility:visible}
-.blog-quirk-trigger:focus-visible + .blog-frog,.blog-frog.is-ribbiting{visibility:visible;transform:translateX(-28px) rotate(8deg);transition-delay:0s}
+.blog-quirk-trigger:focus-visible + .blog-frog,.blog-frog.is-ribbiting{visibility:visible;transform:translateX(-28px);transition-delay:0s}
 @media(hover:hover) and (pointer:fine){
   .blog-quirk-trigger:hover .blog-label{visibility:hidden}
   .blog-quirk-trigger:hover .frog-label{visibility:visible}
-  .blog-quirk-trigger:hover + .blog-frog{visibility:visible;transform:translateX(-28px) rotate(8deg);transition-delay:0s}
+  .blog-quirk-trigger:hover + .blog-frog{visibility:visible;transform:translateX(-28px);transition-delay:0s}
 }
 .frog-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.frog-throat{opacity:0;transform-box:fill-box;transform-origin:center}
-.frog-ribbit{visibility:hidden;font:700 16px 'Roboto',sans-serif;fill:#26482e}
-.is-ribbiting .frog-ribbit{visibility:visible}
-.is-ribbiting .frog-throat{opacity:1;animation:frog-ribbit .7s ease}
-@keyframes frog-ribbit{0%,40%,80%,100%{transform:scale(.7)}20%,60%{transform:scale(1.3)}}
-@media(prefers-reduced-motion:reduce){.blog-frog{transition:none}.is-ribbiting .frog-throat{animation:none}}
+.frog-bubble{position:fixed;left:8px;bottom:156px;z-index:9;width:max-content;--pixel-bubble-tail:36px}
+.frog-bubble::before{top:auto;bottom:-8px;transform:rotate(225deg)}
+.is-ribbiting .frog-mouth{animation:frog-lip .7s steps(1,end)}
+@keyframes frog-lip{0%,40%,80%,100%{transform:translateX(0)}20%,60%{transform:translateX(-1px)}}
+@media(prefers-reduced-motion:reduce){.blog-frog{transition:none}.is-ribbiting .frog-mouth{animation:none}}

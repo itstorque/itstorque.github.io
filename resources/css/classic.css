@@ -16,6 +16,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--c-pop);outline-offs
 .portrait{margin:0}.portrait-frame{position:relative}
 .portrait-photo{display:block;width:100%;padding:0;border:0;background:var(--c-elem-bg-dull);cursor:pointer}
 .portrait img{display:block;width:100%;aspect-ratio:4/4.5;object-fit:cover;object-position:center 40%}
+.portrait-frame[data-frame] .portrait-photo{background:var(--c-bg)}
+.portrait-frame[data-frame] img{clip-path:inset(6.1% 6.7%)}
+.portrait-frame[data-frame]::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--c-pop);-webkit-mask:var(--portrait-mask) center/100% 100% no-repeat;mask:var(--portrait-mask) center/100% 100% no-repeat;mask-mode:alpha}
+.portrait-frame[data-frame="curls"]{--portrait-mask:url("../portraits/frames/1-curls.svg")}
+.portrait-frame[data-frame="scrolls"]{--portrait-mask:url("../portraits/frames/2-scrolls.svg")}
+.portrait-frame[data-frame="loops"]{--portrait-mask:url("../portraits/frames/3-loops.svg")}
+.portrait-frame[data-frame="arches"]{--portrait-mask:url("../portraits/frames/4-arches.svg")}
+.portrait-frame[data-frame="leaves"]{--portrait-mask:url("../portraits/frames/5-leaves.svg")}
+.portrait-frame[data-frame="double-oval"]{--portrait-mask:url("../portraits/frames/6-double-oval.svg")}
+.portrait-frame[data-frame="double-oval"] img{clip-path:ellipse(43.3% 43.9% at 50% 50%)}
+.portrait-frame[data-frame="soft-wave"]{--portrait-mask:url("../portraits/frames/7-soft-wave.svg")}
+.portrait-frame[data-frame="looped-wave"]{--portrait-mask:url("../portraits/frames/8-looped-wave.svg")}
 .portrait figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;font-size:14px;color:var(--c-font-muted);margin-top:9px}
 .portrait-caption-text{min-width:0}
 .portrait-controls{display:flex;flex:none;gap:6px;opacity:.3;transition:opacity .2s ease}

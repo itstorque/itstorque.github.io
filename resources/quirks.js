@@ -3,12 +3,18 @@
   if (!trigger || trigger.dataset.quirkReady) return;
   trigger.dataset.quirkReady = 'true';
   const frog = document.querySelector('.blog-frog');
+  const bubble = document.querySelector('.frog-bubble');
   const status = document.querySelector('.frog-status');
   let audio;
   let buffer;
   let voice;
   let resetTimer;
   let playId = 0;
+
+  function say(message) {
+    bubble.textContent = message;
+    status.textContent = message;
+  }
 
   function createRibbitBuffer() {
     const result = audio.createBuffer(1, Math.ceil(audio.sampleRate * .7), audio.sampleRate);
@@ -32,18 +38,22 @@
     frog.classList.remove('is-ribbiting');
     frog.getBoundingClientRect();
     frog.classList.add('is-ribbiting');
-    status.textContent = 'Ribbit!';
-    resetTimer = setTimeout(() => frog.classList.remove('is-ribbiting'), 900);
+    bubble.hidden = false;
+    say('Ribbit!');
+    resetTimer = setTimeout(() => {
+      frog.classList.remove('is-ribbiting');
+      bubble.hidden = true;
+    }, 900);
 
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) {
-      status.textContent = 'Ribbit! Audio is not supported in this browser.';
+      say('Ribbit! Audio is not supported in this browser.');
       return;
     }
     try {
       if (!audio) audio = new AudioContext();
     } catch (error) {
-      status.textContent = 'Ribbit! Audio could not start. Try clicking again.';
+      say('Ribbit! Audio could not start. Try clicking again.');
       console.error('Could not initialize the frog audio context.', error);
       return;
     }
@@ -66,7 +76,7 @@
       voice = source;
       source.start();
     }, error => {
-      if (id === playId) status.textContent = 'Ribbit! Audio could not play. Try clicking again.';
+      if (id === playId) say('Ribbit! Audio could not play. Try clicking again.');
       console.error('Could not resume the frog audio context.', error);
     });
   }

@@ -4,22 +4,101 @@ Personal site showcasing some of my work and interests hosted at hi.itstorque.co
 
 ## Quirks
 
+See [the easter egg hints](./eastereggs.md) for a few nudges rather than a walkthrough.
+The notes below cover the `quirks` workspace, including unpublished experiments.
+
+For a duck-only release, apply only its changes to the latest `main`; leave
+Blog/Frog and the string playground on `quirks`. Shared layout files contain both
+duck and frog integration and must not be copied wholesale.
+
+### A walk along the top bar
+
+The fixed accent bar on the homepage, blog archive, and blog posts starts at
+**8px**. Hovering it with a mouse (or focusing it with the keyboard) pulls it
+down to **12px**. Click, tap, or press Enter/Space to expand it to **48px**,
+six times its resting height, and reveal a tiny yellow pixel duck with an orange
+beak and webbed feet. Each opening gives it a new random position and facing
+direction. It waddles back and forth along the bar, turning at its edges, at
+about 55px/s; reduced-motion mode keeps the random spawn but skips the walk.
+The page makes room for the expanded bar so navigation remains usable.
+Click the empty bar again or press Escape to close it. Clicking the duck instead
+shows a random line from [the editable hot-take bank](./resources/duck-hot-takes.js).
+It pauses until the bubble disappears, then resumes even while hovered or focused.
+Ordinary hover pauses it; after a click, move off and hover again to rearm that pause.
+The duck also drops little treasures that fall down the page and offscreen,
+naps after 30 seconds of inactivity, and
+celebrates finishing a blog. Type `quack` or the Konami code outside form fields
+for a 20-duck parade. A dropped paintbrush unlocks orange-and-yellow Duck Mode;
+hover or keyboard-focus the falling brush to pause it before clicking.
+Duck Mode never appears in the Themes dropdown, even after it has been unlocked.
+The bar's open/closed state follows navigation in the same tab, including
+Back/Forward, but resets on any refresh (normal or hard). Only that state is
+saved in `sessionStorage`; each new page starts with a fresh duck spawn and no
+carried-over speech, drops, or parade. Restoring it skips the opening and page
+padding animations; clicking to open or close it still animates normally.
+
+The character is an original inline pixel-art SVG with a two-pose walk cycle.
+Animations pause while the bar is closed or the tab is hidden. Reduced-motion
+preferences remove the transitions and walking, but still reveal the character.
+Without JavaScript the bar stays a decorative 8px strip. Hidden/closed scenes
+cancel their timers, and reduced motion turns the parade into a static lineup.
+
+```sh
+node --test tests/page-line.test.cjs
+```
+
+### Photo-roll frames
+
+The homepage portrait starts without a frame. Clicking the photo or **Next photo**
+cycles through the roll. Frames activate for all photos after five net steps from
+the starting photo, in either direction. Going straight forward activates them at
+"oops, end of this roll!"; going backward also requires five clicks, rather than
+activating on the first wrap. Before activation, opposite-direction steps cancel
+progress. Each page visit randomly assigns six distinct frames to the six photos
+from a pool of eight styles: curls, scrolls, loops, arches, leaves, double-oval,
+soft-wave, and looped-wave. The last three are original hand-drawn-style designs.
+Each photo keeps its assigned frame for the whole page visit. Once activated, frames
+remain visible through every forward and backward cycle. Reloading starts frameless
+again with a new random assignment; activation is not saved between visits.
+
+The frame pool is shuffled once with Fisher-Yates, then indexed by photo, rather
+than re-randomized on each click or roll. The SVGs are used as alpha masks painted with
+the current theme's accent color, so changing themes recolors the frame immediately.
+The supplied SVG stroke weights are doubled while retaining the finer detail lines;
+the new styles use similarly bold strokes.
+Frames stay inside the existing portrait box; the image's edges are clipped,
+not scaled down, so the photo keeps its original scale and position. Captions
+and controls do not shift when the frame changes. Frames remain decorative and
+click-through. The double-oval style uses an elliptical crop matching its inner
+border; rectangular frames retain the proportional inset crop. Both crops resize
+with the photo, including at the mobile aspect-ratio breakpoint.
+
+```sh
+node --test tests/portrait-frames.test.cjs
+```
+
+### Blog frog
+
 On the `quirks` branch's blog archive page (`/blog`), hovering over the navigation's **Blog** button
-changes its visible label to **Frog** and reveals a small frog peeking in from
-the left edge near the bottom of the window. It retreats after hover/focus ends
+changes its visible label to **Frog** and reveals a sideways pixel-art frog
+peeking around the left edge near the bottom of the window, with its body
+continuing offscreen. It retreats after hover/focus ends
 and any active ribbit finishes.
 Keyboard focus triggers the same effect. Clicking it (or pressing Enter/Space)
-plays a short, synthesized two-part croak, inflates the frog's throat, and shows
-“Ribbit!” instead of refreshing the page. Touch taps also trigger the ribbit.
+plays a short, synthesized two-part croak, moves its existing lip slightly, and shows
+“Ribbit!” in a retro speech bubble above it instead of refreshing the page.
+The bubble shares the duck's border, shadow, monospace font, and theme colors.
+Touch taps also trigger the ribbit.
 Sound starts only after activation; repeated clicks restart it without overlap.
 An accessible status announces the ribbit or an audio error.
 The labels reserve the same space to avoid shifting the navigation, and
-reduced-motion preferences disable the slide and throat animations.
+reduced-motion preferences disable the slide and lip animations.
 The homepage and individual blog posts retain the normal Blog link and do not
 load the effect.
 
-The hover effect uses CSS and a decorative inline SVG. A small script synthesizes
-the croak with Web Audio, with no external sound or image dependency.
+The hover effect uses CSS and an original pixel-art SVG on a crisp 4px grid.
+A small script synthesizes the croak with Web Audio, with no external sound or
+image dependency.
 The hover effect works without JavaScript; clicking requires JavaScript.
 Check the markup, styles, and audio behavior with:
 
@@ -110,13 +189,24 @@ phase, contact position, displacement, speed, velocity, and released mode count.
 node --test tests/separator-strum.test.cjs tests/quirks.test.cjs tests/string-lab.test.cjs
 ```
 
+## Theme-aware text selection
+
+Text selection on all layouts uses the active theme's `--c-font-sel-bg` highlight
+and `--c-font-sel` text color. The rules live in the shared color stylesheet,
+so selections update when the theme changes, including on the homepage, blog
+archive, and individual posts. Firefox uses the same colors.
+
+```sh
+node --test tests/theme.test.cjs
+```
+
 ## Newsletter signup
 
 The shared [subscribe card](_includes/subscribe.html) appears on the blog archive
 and individual posts. It submits a normal HTML POST to Buttondown's public signup
-endpoint for `torque`, in the same tab (no popup or API key). JavaScript adds a
-pending message and restores the button if navigation stalls or the reader comes
-back. The form still works without JavaScript.
+endpoint for `torque`, in the same tab (no popup or JavaScript redirect). JavaScript
+adds a pending message and restores the button if navigation stalls or the reader
+navigates away. The form can also work without JavaScript in a server-capable browser.
 
 **Submitting is not the same as subscribing.** Buttondown shows the actual result
 and any CAPTCHA or validation steps. A reader may then need to click a confirmation
@@ -131,7 +221,6 @@ Automated feedback and markup tests, without creating subscribers:
 
 ```sh
 node --test tests/subscribe.test.cjs
-
 ```
 
 For a real end-to-end delivery check, use an email address **you control**:
