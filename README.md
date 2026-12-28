@@ -34,22 +34,66 @@ node --test tests/portrait-frames.test.cjs
 
 ## Quirks
 
-On the `quirks` branch's blog archive page (`/blog`), hovering over the navigation's **Blog** button
-changes its visible label to **Frog** and reveals a small frog peeking in from
-the left edge near the bottom of the window. It retreats after hover/focus ends
+See [the easter egg hints](./eastereggs.md) for a few nudges rather than a walkthrough.
+
+### A walk along the top bar
+
+The fixed accent bar on the homepage, blog archive, and blog posts starts at
+**8px**. Hovering it with a mouse (or focusing it with the keyboard) pulls it
+down to **12px**. Click, tap, or press Enter/Space to expand it to **48px**,
+six times its resting height, and reveal a tiny yellow pixel duck with an orange
+beak and webbed feet. Each opening gives it a new random position and facing
+direction. It waddles back and forth along the bar, turning at its edges, at
+about 55px/s; reduced-motion mode keeps the random spawn but skips the walk.
+The page makes room for the expanded bar so navigation remains usable.
+Click the empty bar again or press Escape to close it. Clicking the duck instead
+shows a random line from [the editable hot-take bank](./resources/duck-hot-takes.js).
+It pauses until the bubble disappears, then resumes even while hovered or focused.
+Ordinary hover pauses it; after a click, move off and hover again to rearm that pause.
+The duck also drops little treasures that fall down the page and offscreen,
+naps after 30 seconds of inactivity, and
+celebrates finishing a blog. Type `quack` or the Konami code outside form fields
+for a 20-duck parade. A dropped paintbrush unlocks orange-and-yellow Duck Mode;
+hover or keyboard-focus the falling brush to pause it before clicking.
+Duck Mode never appears in the Themes dropdown, even after it has been unlocked.
+The bar's open/closed state follows navigation in the same tab, including
+Back/Forward, but resets on any refresh (normal or hard). Only that state is
+saved in `sessionStorage`; each new page starts with a fresh duck spawn and no
+carried-over speech, drops, or parade. Restoring it skips the opening and page
+padding animations; clicking to open or close it still animates normally.
+
+The character is an original inline pixel-art SVG with a two-pose walk cycle.
+Animations pause while the bar is closed or the tab is hidden. Reduced-motion
+preferences remove the transitions and walking, but still reveal the character.
+Without JavaScript the bar stays a decorative 8px strip. Hidden/closed scenes
+cancel their timers, and reduced motion turns the parade into a static lineup.
+
+```sh
+node --test tests/page-line.test.cjs
+```
+
+### Blog frog
+
+On the blog archive page (`/blog`), hovering over the navigation's **Blog** button
+changes its visible label to **Frog** and reveals a sideways pixel-art frog
+peeking around the left edge near the bottom of the window, with its body
+continuing offscreen. It retreats after hover/focus ends
 and any active ribbit finishes.
 Keyboard focus triggers the same effect. Clicking it (or pressing Enter/Space)
-plays a short, synthesized two-part croak, inflates the frog's throat, and shows
-“Ribbit!” instead of refreshing the page. Touch taps also trigger the ribbit.
+plays a short, synthesized two-part croak, moves its existing lip slightly, and shows
+“Ribbit!” in a retro speech bubble above it instead of refreshing the page.
+The bubble shares the duck's border, shadow, monospace font, and theme colors.
+Touch taps also trigger the ribbit.
 Sound starts only after activation; repeated clicks restart it without overlap.
 An accessible status announces the ribbit or an audio error.
 The labels reserve the same space to avoid shifting the navigation, and
-reduced-motion preferences disable the slide and throat animations.
+reduced-motion preferences disable the slide and lip animations.
 The homepage and individual blog posts retain the normal Blog link and do not
 load the effect.
 
-The hover effect uses CSS and a decorative inline SVG. A small script synthesizes
-the croak with Web Audio, with no external sound or image dependency.
+The hover effect uses CSS and an original pixel-art SVG on a crisp 4px grid.
+A small script synthesizes the croak with Web Audio, with no external sound or
+image dependency.
 The hover effect works without JavaScript; clicking requires JavaScript.
 Check the markup, styles, and audio behavior with:
 
@@ -57,55 +101,87 @@ Check the markup, styles, and audio behavior with:
 node --test tests/quirks.test.cjs
 ```
 
-## Silent separator strums
+### Silent separator strums
 
-Across the site, a mouse or hovering pen catches horizontal section separators
-without clicking. The string bends into a triangle with fixed endpoints and its
-peak beneath the cursor. It remains held without oscillating below **28 pixels**
-of displacement, then slips free and vibrates at the release threshold.
-The defaults are a **4.2 Hz** undamped fundamental, **1.8/s** damping, a maximum
-release kick of **300 px/s**, and a **4.4-second** animation lifetime.
+Across the site, crossing a horizontal section separator with a mouse or hovering
+pen catches the string automatically, without clicking. It bends into a triangle
+with its peak at the cursor and its ends fixed. While the cursor holds it below
+**28 pixels** of displacement, it stays pulled without oscillating or requesting
+animation frames. At 28 pixels it slips free and vibrates, then settles back to
+the original border without changing layout or blocking clicks.
 
-Fast pointer jumps release at the interpolated threshold intersection rather
-than the overshooting cursor position. Leaving the line or window releases the
-last held shape; returning through rest cancels the pull. Scroll, resize, and
-page exit clean up the effect. Touch and dragging do not pluck the strings, and
-reduced-motion preferences disable it. The effect is silent, decorative, and
-does not change layout or intercept clicks.
+Fast pointer jumps release at the interpolated threshold intersection, not at
+the overshooting cursor position. Leaving the line's ends or the window releases
+the last held displacement. Returning through the resting line cancels the pull.
+Scrolling, resizing, and page exit clean up the effect. Touch and dragging do
+not pluck the lines, and reduced-motion preferences disable the effect entirely.
 
-The default `pluck` model projects the triangular displacement and initial
-velocity onto fixed-end standing waves. Its coefficients are
-`A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional release
-position and `h` is the signed displacement. Midpoint plucks suppress even modes;
-one-third plucks suppress multiples of three. A real pluck has infinitely many
-modes; rendering retains up to 64, with a smaller spatial cutoff on narrow lines.
-Released strings can be caught again without accumulating unbounded motion.
+The default `pluck` model releases a triangular displacement at the actual
+intersection point. Its Fourier coefficients are
+`A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional
+release position and `h` is the signed displacement at release. A midpoint pluck
+excites only odd modes; a pluck at one third suppresses multiples of three.
+The endpoints cannot be displaced. A real pluck has infinitely many modes:
+the rendering retains up to 64, with a smaller cutoff on narrow separators
+to avoid undersampling. Each retained mode follows the damped string equation,
+with a 4.2 Hz undamped fundamental and 1.8/s damping, and rings for up to 4.4 seconds.
+Both the initial displacement and initial velocity use the same spatial Fourier
+projection. Spatial sine values
+are cached, and only released, ringing lines request animation frames. A ringing
+line can be caught and pulled again rather than accumulating unbounded motion.
 
-The kick uses timestamped cursor velocity perpendicular to the string, including
-coalesced pointer samples:
+The release kick uses the cursor velocity **perpendicular** to the separator,
+calculated from consecutive pointer samples and their timestamps, including
+coalesced samples. Both slow and fast pulls release at 28 pixels, but faster pulls
+give the vibration more initial velocity. For a small, bounded visual response,
 `|v_release| = 300 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
-Speed changes the release velocity, not the natural frequencies or mode selection.
-Unresolvable timestamps and releases off an edge/window produce zero initial
-velocity. Frequency is specified independently of visual width; tension and mass
-density are not simulated.
+Horizontal motion does not increase the kick, and speed does not change the
+natural frequencies or the position-dependent mode selection. Equal or backwards
+timestamps give zero initial velocity rather than an artificial kick; slipping
+off an edge or leaving the window also releases with zero initial velocity.
 
-The optional `?strum=harmonic` comparison divides the line into eight equal bands
-and selects one standing wave instead of a physical pluck spectrum. Mode `n` has
-`n` lobes and `n-1` interior nodes. `?strum=pluck` selects the default model.
+The alternative single-harmonic model is also implemented for comparison:
 
-Individual strings can override defaults with `data-strum-frequency`,
-`data-strum-damping`, `data-strum-threshold`, `data-strum-lifetime`,
-`data-strum-max-velocity`, `data-strum-sensitivity`, `data-strum-max-modes`, and
-`data-strum-model`. `data-strum-string` marks a custom horizontally bordered
-element. After changing attributes, dispatch a bubbling `strum:configure` event
-from that element to cancel its previous pull/vibration and apply the settings.
-Invalid settings disable that string, log an error, and emit `strum:error`.
-`strum:state` reports phase, position, displacement, speed, velocity, and mode count.
-Undamped, critical, and overdamped motion are supported; large waves expand the
-SVG viewport instead of clipping. Lifetime is a rendering cutoff, not damping.
+- Default: `/blog` or `/?strum=pluck`.
+- Alternative: `/blog?strum=harmonic` or `/?strum=harmonic`.
+
+In `harmonic` mode, eight equal left-to-right bands select modes 1 through 8.
+Mode `n` has `n` lobes and `n-1` interior nodes. This deliberately selects a
+single eigenmode after the same triangular pull; unlike the default model,
+its release shape is not the spectrum of a localized physical pluck.
+Both models are silent and leave the existing frog interaction unchanged.
+
+#### String playground
+
+Open `/string-lab/` to tune one string using the
+[interactive playground](./string-lab.html). Sliders control frequency, damping,
+release distance, animation duration, maximum release kick, swipe sensitivity,
+mode cutoff, and visual string width. A selector switches between the physical
+pluck and single-harmonic comparison models. Defaults can be restored, and the
+current settings can be bookmarked through the page's query parameters.
+The controls affect only the preview string, not the rest of the site.
+Its initial and reset values match the site-wide defaults; explicit bookmarked
+settings still restore their saved values.
+
+Frequency is independently specified: changing visual width does not simulate
+a change in tension or mass density. Zero damping and critically/overdamped
+combinations are supported. The duration control is a rendering cutoff, so a
+short duration can stop a lightly damped wave before it physically decays.
+Large waves expand their SVG viewport rather than being clipped.
+
+Individual separator elements can also override the defaults with
+`data-strum-frequency`, `data-strum-damping`, `data-strum-threshold`,
+`data-strum-lifetime`, `data-strum-max-velocity`, `data-strum-sensitivity`,
+`data-strum-max-modes`, and `data-strum-model`. Explicit `data-strum-string`
+marks a custom element with a horizontal border as an interactive string.
+After changing attributes, dispatch a bubbling `strum:configure` event from that
+element to cancel its previous pull/vibration and apply the new settings.
+Invalid settings disable that string and emit a `strum:error` message, shown in
+the playground, rather than silently falling back. `strum:state` events provide
+phase, contact position, displacement, speed, velocity, and released mode count.
 
 ```sh
-node --test tests/separator-strum.test.cjs
+node --test tests/separator-strum.test.cjs tests/quirks.test.cjs tests/string-lab.test.cjs
 ```
 
 ## Theme-aware text selection
@@ -123,9 +199,9 @@ node --test tests/theme.test.cjs
 
 The shared [subscribe card](_includes/subscribe.html) appears on the blog archive
 and individual posts. It submits a normal HTML POST to Buttondown's public signup
-endpoint for `torque`, in the same tab (no popup or API key). JavaScript adds a
-pending message and restores the button if navigation stalls or the reader comes
-back. The form still works without JavaScript.
+endpoint for `torque`, in the same tab (no popup or JavaScript redirect). JavaScript
+adds a pending message and restores the button if navigation stalls or the reader
+navigates away. The form can also work without JavaScript in a server-capable browser.
 
 **Submitting is not the same as subscribing.** Buttondown shows the actual result
 and any CAPTCHA or validation steps. A reader may then need to click a confirmation

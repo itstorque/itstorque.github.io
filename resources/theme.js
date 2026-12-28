@@ -7,6 +7,9 @@ function setThemeCookie(current_theme) {
 	expire.setTime(today.getTime() + default_expiration);
 	document.cookie = cookieName+"="+current_theme
 		+ ";expires="+expire.toGMTString()+";path=/;";
+	if (is_duck_mode_unlocked()) {
+		document.cookie = 'site_duck_unlocked=1;expires=' + expire.toGMTString() + ';path=/;SameSite=Lax';
+	}
 }
 	
 function readCookie(name) {
@@ -16,7 +19,22 @@ function readCookie(name) {
 }
 
 function readThemeCookie() {
-	return readCookie('site_theme') || 'dark_pistachio';
+	const theme = readCookie('site_theme') || 'dark_pistachio';
+	return theme === 'duck_mode' && !is_duck_mode_unlocked() ? 'dark_pistachio' : theme;
+}
+
+var duck_mode_unlocked = false;
+function is_duck_mode_unlocked() {
+	return duck_mode_unlocked || readCookie('site_duck_unlocked') === '1';
+}
+
+// Both cookies last 350 days, refreshed on each committed theme/load, even after exit.
+// A saved Duck Mode never rotates on load.
+// The classic script declaration exposes window.activateDuckMode() to the paintbrush.
+function activateDuckMode() {
+	duck_mode_unlocked = true;
+	set_theme('duck_mode', true);
+	return 'duck_mode';
 }
 	
 function loadTheme() {
@@ -28,8 +46,8 @@ function loadTheme() {
 	const savedOption = options.find(option => option.name === savedTheme && (option.mode === 'light' || option.mode === 'dark'));
 	const mode = savedOption ? savedOption.mode : 'dark';
 	let theme = savedOption ? savedOption.name : 'dark_pistachio';
-	if (!previousVisit || !Number.isFinite(lastVisit) || lastVisit > now || now - lastVisit > 24 * 60 * 60 * 1000) {
-		const choices = options.filter(option => option.mode === mode && option.name !== theme);
+	if (theme !== 'duck_mode' && (!previousVisit || !Number.isFinite(lastVisit) || lastVisit > now || now - lastVisit > 24 * 60 * 60 * 1000)) {
+		const choices = options.filter(option => option.name !== 'duck_mode' && option.mode === mode && option.name !== theme);
 		if (choices.length) theme = choices[Math.floor(Math.random() * choices.length)].name;
 	}
 	set_theme(theme, true);
@@ -41,7 +59,7 @@ function swap_theme(mode) {
 	const current_theme = document.documentElement.dataset.theme;
 	const filtered_mode = mode === 'dark' || mode === 'light' ? mode : null;
 	const themes = get_theme_options()
-		.filter(option => (!filtered_mode || option.mode === filtered_mode) && option.name !== current_theme)
+		.filter(option => option.name !== 'duck_mode' && (!filtered_mode || option.mode === filtered_mode) && option.name !== current_theme)
 		.map(option => option.name);
 	if (themes.length === 0) return current_theme;
 
@@ -76,6 +94,7 @@ function set_theme(theme, skip_anim=false) {
 	console.log("Changing theme to " + theme)
 	setThemeCookie(theme)
 	apply_theme(theme)
+	document.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme } }));
 	if (!skip_anim) {
 		theme_swap_button = document.getElementById("next_theme");
 		theme_swap_indicator = document.getElementById("theme_swap_indicator");
@@ -135,7 +154,7 @@ function get_theme_options() {
 			if (mode === 'dark' || mode === 'light') options.get(name).mode = mode;
 		}
 	});
-	return Array.from(options.values());
+	return Array.from(options.values()).filter(option => option.name !== 'duck_mode' || is_duck_mode_unlocked());
 }
 
 function get_themes() {
@@ -169,4 +188,3 @@ function colors_dev_mode(current_theme) {
 	themes_dev_div.innerHTML = innerHTML
 
 }
-

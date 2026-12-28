@@ -124,6 +124,33 @@
     --code-theme: dark;
 }
 
+:root[data-theme="duck_mode"] {
+    --c-bg: #fff2a8;
+    --c-elem-bg-dull: #ffe27a;
+    --c-elem-bg-pop: #ffd06a;
+    --c-pop: #a13a00;
+    --c-less-pop: #a13a00;
+    --c-hover-pop: #772800;
+    --c-font: #522505;
+    --c-font-muted: #70401c;
+    --c-font-sel: #fff2a8;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #8b3500;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: light;
+    --duck-ink: #522505;
+    --duck-paper: #fff2a8;
+    --duck-parade-color: #ef8b22;
+}
+
+/* Change prose and controls, not code's monospace or rendered math's own fonts. */
+:root[data-theme="duck_mode"] :is(body, h1, h2, h3, h4, h5, h6, button, input, select, textarea, .serif):not(:where(pre, code, kbd, samp, .code, math, mjx-container, .MathJax, .MathJax_Display, .katex) *) {
+    font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+}
+
 :root[data-theme="rosewood"] {
     --c-bg: #fcf8f9;
     --c-elem-bg-dull: #f3e9ec;

@@ -1,0 +1,81 @@
+:root{--page-line-rest-height:8px;--duck-ink:#163f43;--duck-paper:#fff9de;--duck-parade-color:#146d73}
+body:has(> .page-line){padding-top:0;transition:background-color .2s,color .2s,padding-top .38s cubic-bezier(.22,1,.36,1)}
+body:has(> .page-line[data-expanded="true"]){padding-top:calc(var(--page-line-rest-height)*5)}
+html:has(.page-line[data-expanded="true"]){scroll-padding-top:56px}
+.page-line{display:block;width:100%;height:var(--page-line-rest-height);color:var(--c-font);overflow:visible;transition:height .38s cubic-bezier(.22,1,.36,1)}
+body:has(> .page-line[data-pixel-duck-ready="initializing"]),.page-line[data-pixel-duck-ready="initializing"]{transition:none}
+.page-line-toggle{position:absolute;inset:0;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;appearance:none}
+.page-line-toggle:not(:disabled){cursor:pointer;touch-action:manipulation}
+.page-line-toggle:not(:disabled)::after{content:"";position:absolute;inset:0 0 auto;min-height:24px;height:100%}
+.page-line[data-expanded="false"]:has(.page-line-toggle:focus-visible){height:12px}
+.page-line-toggle:focus-visible{outline:2px solid var(--c-font);outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){.page-line[data-expanded="false"]:has(.page-line-toggle:not(:disabled):hover){height:12px}}
+.page-line[data-expanded="true"]{height:calc(var(--page-line-rest-height)*6)}
+.page-line-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.page-line-scene[hidden],.duck-drops[hidden],.pixel-bubble[hidden]{display:none}
+.page-line-scene::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--c-font);opacity:.2}
+.page-line-route{position:absolute;left:12px;right:52px;bottom:2px;height:44px;pointer-events:none}
+.page-line-walker{position:absolute;left:0;bottom:0;width:40px;height:44px;animation:pixel-duck-walk var(--page-line-walk-duration,40s) linear infinite;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.page-line-walker::after{content:"";position:absolute;inset:0 -2px}
+.page-line-walker:focus-visible{outline:2px dashed var(--c-font);outline-offset:-2px}
+.pixel-duck{display:block;width:40px;height:44px;image-rendering:pixelated;overflow:visible;animation:pixel-duck-turn var(--page-line-walk-duration,40s) steps(1,end) infinite}
+.page-line-walker,.page-line-walker>.pixel-duck{animation-delay:calc(var(--page-line-walk-duration,40s)*var(--page-line-walk-phase,0)*-1)}
+.pixel-duck-body{animation:pixel-duck-bob .6s steps(1,end) infinite}
+.pixel-duck-stride-a{animation:pixel-duck-stride .6s steps(1,end) infinite}
+.pixel-duck-stride-b{animation:pixel-duck-stride .6s steps(1,end) infinite reverse}
+.pixel-duck-eye-sleep{display:none}
+.page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,.duck-drop,:where(.duck-snores span)){animation-play-state:paused}
+.page-line[data-expanded="true"]:not([data-paused]) :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,.duck-drop,:where(.duck-snores span)){animation-play-state:running}
+.page-line[data-expanded="true"]:is([data-speaking],[data-sleeping],[data-hovered]:not([data-ignore-hover])) .page-line-walker,
+.page-line[data-expanded="true"]:is([data-speaking],[data-sleeping],[data-hovered]:not([data-ignore-hover])) .page-line-walker :is(.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b){animation-play-state:paused}
+.pixel-duck-head{transform-origin:14px 9px;transition:transform .12s}
+.page-line[data-hovered] .page-line-walker .pixel-duck-head{transform:rotate(var(--duck-head-angle,-10deg))}
+.page-line[data-hovered] .page-line-walker .pixel-duck-eye-open{transform:translate(var(--duck-gaze-x,.5px),var(--duck-gaze-y,0px))}
+.page-line[data-sleeping] .page-line-walker .pixel-duck-head{transform:none}
+.page-line[data-sleeping] .page-line-walker .pixel-duck-body{animation:none;transform:translateY(6px) scaleY(.68);transform-origin:center bottom}
+.page-line[data-sleeping] .page-line-walker :is(.pixel-duck-stride-a,.pixel-duck-stride-b,.pixel-duck-eye-open){visibility:hidden}
+.page-line[data-sleeping] .page-line-walker .pixel-duck-eye-sleep{display:block}
+.duck-snores{position:absolute;right:-7px;top:10px;display:none;font:700 12px/1 monospace;color:var(--duck-paper);text-shadow:1px 1px var(--duck-ink),-1px -1px var(--duck-ink)}
+.page-line[data-sleeping] .duck-snores{display:block}
+.duck-snores span{position:absolute;animation:duck-snore 2.4s steps(4,end) infinite}
+.duck-snores span:nth-child(2){animation-delay:-.8s}
+.duck-snores span:nth-child(3){animation-delay:-1.6s}
+.pixel-bubble{position:absolute;z-index:2;width:288px;max-width:min(288px,calc(100vw - 16px));padding:12px 14px;border:2px solid var(--duck-ink);background:var(--duck-paper);color:var(--duck-ink);box-shadow:4px 4px 0 var(--duck-ink);font:13px/1.5 monospace;overflow-wrap:anywhere;pointer-events:none}
+.pixel-bubble::before{content:"";position:absolute;left:var(--pixel-bubble-tail,16px);top:-8px;width:10px;height:10px;border-top:2px solid var(--duck-ink);border-left:2px solid var(--duck-ink);background:var(--duck-paper);transform:rotate(45deg)}
+.duck-bubble{top:calc(100% + 8px);left:var(--duck-bubble-left,8px)}
+.duck-treasures{position:absolute;width:0;height:0;overflow:hidden}
+.duck-parade{position:absolute;inset:0;pointer-events:none}
+.duck-drops{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.duck-drop{position:absolute;top:calc(var(--page-line-rest-height)*6);display:grid;place-items:start center;width:44px;height:44px;margin:0;padding:0;border:0;background:none;pointer-events:none;animation:duck-drop-fall 6s cubic-bezier(.33,0,.67,.33) both}
+.duck-drop svg{display:block;width:22px;height:22px;image-rendering:pixelated}
+button.duck-drop{cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button.duck-drop svg{filter:drop-shadow(0 0 2px var(--duck-paper))}
+.page-line[data-expanded="true"] button.duck-drop:focus{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){.page-line[data-expanded="true"] button.duck-drop:hover{animation-play-state:paused}}
+.page-line[data-parade]{background:var(--duck-parade-color)}
+.duck-parade-duck{position:absolute;left:-44px;bottom:2px;transform:scale(var(--duck-parade-scale));transform-origin:bottom center;animation:duck-parade-cross var(--duck-parade-duration) linear var(--duck-parade-delay) 1 both}
+.duck-parade-duck[data-direction="left"]{animation-direction:reverse}
+.duck-parade-duck .pixel-duck{animation:none}
+.duck-parade-duck[data-direction="left"] .pixel-duck{transform:scaleX(-1)}
+body:has(> .page-line[data-expanded="true"]) .article-toc{top:64px;max-height:calc(100vh - 88px)}
+@keyframes pixel-duck-walk{0%,100%{left:0}50%{left:100%}}
+@keyframes pixel-duck-turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes pixel-duck-bob{0%,50%{transform:translateY(0)}25%,75%{transform:translateY(-1px)}}
+@keyframes pixel-duck-stride{0%{opacity:1}50%{opacity:0}}
+@keyframes duck-snore{0%{transform:translate(0,10px);opacity:0}25%,75%{opacity:1}100%{transform:translate(8px,-16px);opacity:0}}
+@keyframes duck-drop-fall{from{transform:translateY(0)}to{transform:translateY(100dvh)}}
+@keyframes duck-parade-cross{from{left:-44px}to{left:calc(100% + 44px)}}
+@media(prefers-reduced-motion:reduce){
+  body:has(> .page-line),.page-line,.pixel-duck-head{transition:none}
+  .page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-snores span,.duck-drop,.duck-parade-duck){animation:none}
+  .page-line-walker{left:var(--page-line-spawn-position,0%)}
+  .page-line-walker>.pixel-duck{transform:scaleX(var(--page-line-spawn-facing,1))}
+  .duck-drops{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 12px 84px}
+  .duck-drop{position:static;flex:0 0 44px;transform:none}
+  .pixel-duck-stride-b{opacity:0}
+  .duck-snores span:nth-child(2){left:8px;top:-4px}
+  .duck-snores span:nth-child(3){left:16px;top:-8px}
+  .duck-parade{display:flex;align-items:end;justify-content:space-around}
+  .duck-parade-duck{position:static;width:5%;transform:none}
+  .duck-parade-duck .pixel-duck{width:100%;max-width:32px}
+}

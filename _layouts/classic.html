@@ -2,6 +2,13 @@
 <html lang="en" data-theme="dark_pistachio">
 <head>
   {% include head.html %}
+  <link rel="stylesheet" href="{{ '/resources/css/page-line.css' | relative_url }}">
+  <script src="{{ '/resources/duck-hot-takes.js' | relative_url }}" defer></script>
+  <script src="{{ '/resources/page-line.js' | relative_url }}" defer></script>
+  {% if page.name == 'blog.md' %}
+  <link rel="stylesheet" href="{{ '/resources/css/quirks.css' | relative_url }}">
+  <script src="{{ '/resources/quirks.js' | relative_url }}" defer></script>
+  {% endif %}
   <script>document.documentElement.dataset.theme = readThemeCookie();</script>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&amp;family=Bitter:wght@400;700&amp;display=swap" rel="stylesheet">
   {% if page.collection == 'blog_posts' and page.include_math_jax != true %}{% include mathjax.html %}{% endif %}
@@ -9,10 +16,33 @@
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol></svg>
-  <div class="page-line" aria-hidden="true"></div>
+  <div class="page-line" data-expanded="false">
+    <button class="page-line-toggle" type="button" aria-label="Show a little pixel duck" aria-expanded="false" aria-controls="page-line-scene duck-drops" disabled></button>
+    <div class="page-line-scene" id="page-line-scene" hidden inert>
+      {% include duck_treasures.html %}
+      <div class="duck-parade" aria-hidden="true"></div>
+      <div class="page-line-route">
+        <button class="page-line-walker" type="button" aria-label="Ask the duck for a hot take">
+          {% include pixel_duck.html %}
+          <span class="duck-snores" aria-hidden="true"><span>z</span><span>Z</span><span>z</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="duck-drops" id="duck-drops" hidden inert></div>
+    <div class="duck-bubble pixel-bubble" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  </div>
   <nav class="site-nav" aria-label="Page sections">
     <a href="/#top">About</a>
+    {% if page.name == 'blog.md' %}
+    <span class="blog-quirk">
+      <button class="blog-quirk-trigger" type="button" aria-label="Blog: make the frog ribbit"><span class="blog-label" aria-hidden="true">Blog</span><span class="frog-label" aria-hidden="true">Frog</span></button>
+      {% include blog_frog.html %}
+      <span class="frog-bubble pixel-bubble" aria-hidden="true" hidden></span>
+      <span class="frog-status" role="status" aria-live="polite"></span>
+    </span>
+    {% else %}
     <a href="/blog">Blog</a>
+    {% endif %}
     <a href="/#publications">Publications</a>
   </nav>
   {{ content }}
