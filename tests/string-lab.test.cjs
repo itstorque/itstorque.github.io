@@ -4,6 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const { controls, defaults, validateValue, readSettings, settingsURL } = require('../resources/string-lab.js');
+const { settingsDefaults } = require('../resources/separator-strum.js');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'string-lab.html'), 'utf8');
@@ -29,11 +30,11 @@ test('the classic noindex page loads the dedicated assets and provides exactly o
 });
 
 const expected = {
-  frequency: [2.2, .5, 8, .1, 'strumFrequency'],
-  damping: [4.2, 0, 12, .1, 'strumDamping'],
-  threshold: [12, 4, 28, 1, 'strumThreshold'],
-  lifetime: [1.4, .2, 8, .1, 'strumLifetime'],
-  maxVelocity: [240, 0, 400, 10, 'strumMaxVelocity'],
+  frequency: [4.2, .5, 8, .1, 'strumFrequency'],
+  damping: [1.8, 0, 12, .1, 'strumDamping'],
+  threshold: [28, 4, 28, 1, 'strumThreshold'],
+  lifetime: [4.4, .2, 8, .1, 'strumLifetime'],
+  maxVelocity: [300, 0, 400, 10, 'strumMaxVelocity'],
   sensitivity: [1000, 50, 3000, 50, 'strumSensitivity'],
   maxModes: [64, 1, 128, 1, 'strumMaxModes'],
   width: [720, 200, 1000, 20, undefined]
@@ -90,6 +91,16 @@ test('URL restoration validates every setting and leaves absent settings at thei
   }
 });
 
+test('playground defaults match the site-wide engine and explicit bookmarks retain their saved values', () => {
+  assert.deepEqual(defaults(), { ...settingsDefaults, width: 720 });
+  const preset = {
+    frequency: 3, damping: 2, threshold: 28, lifetime: 8, maxVelocity: 240,
+    sensitivity: 900, maxModes: 32, model: 'pluck', width: 720
+  };
+  const url = new URL(settingsURL('https://itstorque.com/string-lab/', preset));
+  assert.deepEqual(readSettings(url.search), { settings: preset, errors: [] });
+});
+
 test('damping stays independent of frequency, including undamped, near-critical, and overdamped settings', () => {
   for (const damping of [0, 6.9, 12]) {
     const restored = readSettings(`?frequency=1.1&damping=${damping}`);
@@ -115,7 +126,7 @@ test('invalid URL values, off-step values, duplicates, and malformed numbers are
   const result = readSettings('?frequency=2.2&frequency=3&damping=5&model=bad&width=721');
   assert.equal(result.errors.length, 3);
   assert.match(result.errors[0], /only once/);
-  assert.equal(result.settings.frequency, 2.2);
+  assert.equal(result.settings.frequency, 4.2);
   assert.equal(result.settings.damping, 5);
   assert.equal(result.settings.model, 'pluck');
   assert.equal(result.settings.width, 720);
@@ -226,7 +237,7 @@ test('initialization and every native input apply only element settings, then bu
 test('URL restoration is visible, invalid bookmarks stay reported, and reset restores the entire contract', () => {
   const state = setup({ search: '?frequency=3.5&damping=99&width=600&model=harmonic' });
   assert.equal(state.element.dataset.strumFrequency, '3.5');
-  assert.equal(state.element.dataset.strumDamping, '4.2');
+  assert.equal(state.element.dataset.strumDamping, '1.8');
   assert.equal(state.elements.get('string-lab-width').value, '600');
   const error = state.elements.get('string-lab-error');
   assert.equal(error.hidden, false);

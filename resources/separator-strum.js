@@ -1,7 +1,7 @@
 (() => {
   const settingsDefaults = Object.freeze({
-    frequency: 2.2, damping: 4.2, lifetime: 1.4, threshold: 12,
-    maxVelocity: 240, sensitivity: 1000, maxModes: 64, model: 'pluck'
+    frequency: 4.2, damping: 1.8, lifetime: 4.4, threshold: 28,
+    maxVelocity: 300, sensitivity: 1000, maxModes: 64, model: 'pluck'
   });
   const settingsLimits = {
     frequency: [.25, 10], damping: [0, 20], lifetime: [.2, 10], threshold: [2, 40],

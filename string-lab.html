@@ -27,9 +27,9 @@ noindex: true
         <span class="string-lab-end string-lab-end-left">Fixed end</span>
         <span class="string-lab-end string-lab-end-right">Fixed end</span>
         <div id="string-lab-string" class="string-lab-string" data-strum-string
-          data-strum-frequency="2.2" data-strum-damping="4.2"
-          data-strum-threshold="12" data-strum-lifetime="1.4"
-          data-strum-max-velocity="240" data-strum-sensitivity="1000"
+          data-strum-frequency="4.2" data-strum-damping="1.8"
+          data-strum-threshold="28" data-strum-lifetime="4.4"
+          data-strum-max-velocity="300" data-strum-sensitivity="1000"
           data-strum-max-modes="64" data-strum-model="pluck"
           aria-label="Interactive string with fixed endpoints" aria-describedby="string-lab-instructions"></div>
       </div>
@@ -70,28 +70,28 @@ noindex: true
           <p id="string-lab-model-help">Pluck combines modes, limited by spatial resolution. Harmonic divides the line into min(8, max modes) bands; each band selects one harmonic.</p>
         </div>
         <div class="string-lab-control">
-          <div class="string-lab-control-heading"><label for="string-lab-frequency">Fundamental frequency</label><output id="string-lab-frequency-value" for="string-lab-frequency" aria-live="off">2.2 Hz</output></div>
-          <input id="string-lab-frequency" name="frequency" type="range" min="0.5" max="8" step="0.1" value="2.2" aria-describedby="string-lab-frequency-help">
+          <div class="string-lab-control-heading"><label for="string-lab-frequency">Fundamental frequency</label><output id="string-lab-frequency-value" for="string-lab-frequency" aria-live="off">4.2 Hz</output></div>
+          <input id="string-lab-frequency" name="frequency" type="range" min="0.5" max="8" step="0.1" value="4.2" aria-describedby="string-lab-frequency-help">
           <p id="string-lab-frequency-help">Cycles per second. Independently controlled, not inferred from width, tension, or mass.</p>
         </div>
         <div class="string-lab-control">
-          <div class="string-lab-control-heading"><label for="string-lab-damping">Damping</label><output id="string-lab-damping-value" for="string-lab-damping" aria-live="off">4.2 /s</output></div>
-          <input id="string-lab-damping" name="damping" type="range" min="0" max="12" step="0.1" value="4.2" aria-describedby="string-lab-damping-help">
+          <div class="string-lab-control-heading"><label for="string-lab-damping">Damping</label><output id="string-lab-damping-value" for="string-lab-damping" aria-live="off">1.8 /s</output></div>
+          <input id="string-lab-damping" name="damping" type="range" min="0" max="12" step="0.1" value="1.8" aria-describedby="string-lab-damping-help">
           <p id="string-lab-damping-help">How quickly motion fades. Zero keeps the oscillation undamped until its lifetime ends.</p>
         </div>
         <div class="string-lab-control">
-          <div class="string-lab-control-heading"><label for="string-lab-threshold">Pull threshold</label><output id="string-lab-threshold-value" for="string-lab-threshold" aria-live="off">12 px</output></div>
-          <input id="string-lab-threshold" name="threshold" type="range" min="4" max="28" step="1" value="12" aria-describedby="string-lab-threshold-help">
+          <div class="string-lab-control-heading"><label for="string-lab-threshold">Pull threshold</label><output id="string-lab-threshold-value" for="string-lab-threshold" aria-live="off">28 px</output></div>
+          <input id="string-lab-threshold" name="threshold" type="range" min="4" max="28" step="1" value="28" aria-describedby="string-lab-threshold-help">
           <p id="string-lab-threshold-help">Pull this far away from the resting line to release automatically.</p>
         </div>
         <div class="string-lab-control">
-          <div class="string-lab-control-heading"><label for="string-lab-lifetime">Lifetime</label><output id="string-lab-lifetime-value" for="string-lab-lifetime" aria-live="off">1.4 s</output></div>
-          <input id="string-lab-lifetime" name="lifetime" type="range" min="0.2" max="8" step="0.1" value="1.4" aria-describedby="string-lab-lifetime-help">
+          <div class="string-lab-control-heading"><label for="string-lab-lifetime">Lifetime</label><output id="string-lab-lifetime-value" for="string-lab-lifetime" aria-live="off">4.4 s</output></div>
+          <input id="string-lab-lifetime" name="lifetime" type="range" min="0.2" max="8" step="0.1" value="4.4" aria-describedby="string-lab-lifetime-help">
           <p id="string-lab-lifetime-help">Maximum ringing time after a release.</p>
         </div>
         <div class="string-lab-control">
-          <div class="string-lab-control-heading"><label for="string-lab-maxVelocity">Maximum kick</label><output id="string-lab-maxVelocity-value" for="string-lab-maxVelocity" aria-live="off">240 px/s</output></div>
-          <input id="string-lab-maxVelocity" name="maxVelocity" type="range" min="0" max="400" step="10" value="240" aria-describedby="string-lab-maxVelocity-help">
+          <div class="string-lab-control-heading"><label for="string-lab-maxVelocity">Maximum kick</label><output id="string-lab-maxVelocity-value" for="string-lab-maxVelocity" aria-live="off">300 px/s</output></div>
+          <input id="string-lab-maxVelocity" name="maxVelocity" type="range" min="0" max="400" step="10" value="300" aria-describedby="string-lab-maxVelocity-help">
           <p id="string-lab-maxVelocity-help">Upper limit on release velocity. Zero removes the speed-driven kick, not the pluck.</p>
         </div>
         <div class="string-lab-control">

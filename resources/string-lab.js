@@ -2,11 +2,11 @@
   'use strict';
 
   const controls = [
-    { key: 'frequency', dataset: 'strumFrequency', default: 2.2, min: .5, max: 8, step: .1, unit: 'Hz' },
-    { key: 'damping', dataset: 'strumDamping', default: 4.2, min: 0, max: 12, step: .1, unit: '/s' },
-    { key: 'threshold', dataset: 'strumThreshold', default: 12, min: 4, max: 28, step: 1, unit: 'px' },
-    { key: 'lifetime', dataset: 'strumLifetime', default: 1.4, min: .2, max: 8, step: .1, unit: 's' },
-    { key: 'maxVelocity', dataset: 'strumMaxVelocity', default: 240, min: 0, max: 400, step: 10, unit: 'px/s' },
+    { key: 'frequency', dataset: 'strumFrequency', default: 4.2, min: .5, max: 8, step: .1, unit: 'Hz' },
+    { key: 'damping', dataset: 'strumDamping', default: 1.8, min: 0, max: 12, step: .1, unit: '/s' },
+    { key: 'threshold', dataset: 'strumThreshold', default: 28, min: 4, max: 28, step: 1, unit: 'px' },
+    { key: 'lifetime', dataset: 'strumLifetime', default: 4.4, min: .2, max: 8, step: .1, unit: 's' },
+    { key: 'maxVelocity', dataset: 'strumMaxVelocity', default: 300, min: 0, max: 400, step: 10, unit: 'px/s' },
     { key: 'sensitivity', dataset: 'strumSensitivity', default: 1000, min: 50, max: 3000, step: 50, unit: 'px/s' },
     { key: 'maxModes', dataset: 'strumMaxModes', default: 64, min: 1, max: 128, step: 1, unit: '' },
     { key: 'model', dataset: 'strumModel', default: 'pluck', options: ['pluck', 'harmonic'] },

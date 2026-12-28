@@ -32,8 +32,8 @@ node --test tests/quirks.test.cjs
 Across the site, crossing a horizontal section separator with a mouse or hovering
 pen catches the string automatically, without clicking. It bends into a triangle
 with its peak at the cursor and its ends fixed. While the cursor holds it below
-**12 pixels** of displacement, it stays pulled without oscillating or requesting
-animation frames. At 12 pixels it slips free and vibrates, then settles back to
+**28 pixels** of displacement, it stays pulled without oscillating or requesting
+animation frames. At 28 pixels it slips free and vibrates, then settles back to
 the original border without changing layout or blocking clicks.
 
 Fast pointer jumps release at the interpolated threshold intersection, not at
@@ -50,16 +50,17 @@ excites only odd modes; a pluck at one third suppresses multiples of three.
 The endpoints cannot be displaced. A real pluck has infinitely many modes:
 the rendering retains up to 64, with a smaller cutoff on narrow separators
 to avoid undersampling. Each retained mode follows the damped string equation,
-with a 2.2 Hz undamped fundamental and 4.2/s damping. Both the initial displacement
-and initial velocity use the same spatial Fourier projection. Spatial sine values
+with a 4.2 Hz undamped fundamental and 1.8/s damping, and rings for up to 4.4 seconds.
+Both the initial displacement and initial velocity use the same spatial Fourier
+projection. Spatial sine values
 are cached, and only released, ringing lines request animation frames. A ringing
 line can be caught and pulled again rather than accumulating unbounded motion.
 
 The release kick uses the cursor velocity **perpendicular** to the separator,
 calculated from consecutive pointer samples and their timestamps, including
-coalesced samples. Both slow and fast pulls release at 12 pixels, but faster pulls
+coalesced samples. Both slow and fast pulls release at 28 pixels, but faster pulls
 give the vibration more initial velocity. For a small, bounded visual response,
-`|v_release| = 240 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
+`|v_release| = 300 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
 Horizontal motion does not increase the kick, and speed does not change the
 natural frequencies or the position-dependent mode selection. Equal or backwards
 timestamps give zero initial velocity rather than an artificial kick; slipping
@@ -85,6 +86,8 @@ mode cutoff, and visual string width. A selector switches between the physical
 pluck and single-harmonic comparison models. Defaults can be restored, and the
 current settings can be bookmarked through the page's query parameters.
 The controls affect only the preview string, not the rest of the site.
+Its initial and reset values match the site-wide defaults; explicit bookmarked
+settings still restore their saved values.
 
 Frequency is independently specified: changing visual width does not simulate
 a change in tension or mass density. Zero damping and critically/overdamped
