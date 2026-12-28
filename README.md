@@ -27,27 +27,6 @@ Check the markup, styles, and audio behavior with:
 node --test tests/quirks.test.cjs
 ```
 
-## Newsletter signup
-
-The shared [subscribe card](_includes/subscribe.html) appears on the blog archive
-and individual posts. It submits a normal HTML POST to Buttondown's public signup
-endpoint for `torque`, in the same tab (no popup or API key). JavaScript adds a
-pending message and restores the button if navigation stalls or the reader comes
-back. The form still works without JavaScript.
-
-**Submitting is not the same as subscribing.** Buttondown shows the actual result
-and any CAPTCHA or validation steps. A reader may then need to click a confirmation
-link in their inbox before becoming an active subscriber. We deliberately do not
-show a local "You're subscribed!" message when we cannot verify that.
-See Buttondown's [embed guidance](https://docs.buttondown.com/building-your-subscriber-base)
-and [double opt-in explanation](https://docs.buttondown.com/double-opt-in).
-
-### Test the button
-
-Automated feedback and markup tests, without creating subscribers:
-
-```sh
-node --test tests/subscribe.test.cjs
 ### Silent separator strums
 
 Across the site, crossing a horizontal section separator with a mouse or hovering
@@ -97,9 +76,58 @@ single eigenmode after the same triangular pull; unlike the default model,
 its release shape is not the spectrum of a localized physical pluck.
 Both models are silent and leave the existing frog interaction unchanged.
 
+#### String playground
+
+Open `/string-lab/` to tune one string using the
+[interactive playground](./string-lab.html). Sliders control frequency, damping,
+release distance, animation duration, maximum release kick, swipe sensitivity,
+mode cutoff, and visual string width. A selector switches between the physical
+pluck and single-harmonic comparison models. Defaults can be restored, and the
+current settings can be bookmarked through the page's query parameters.
+The controls affect only the preview string, not the rest of the site.
+
+Frequency is independently specified: changing visual width does not simulate
+a change in tension or mass density. Zero damping and critically/overdamped
+combinations are supported. The duration control is a rendering cutoff, so a
+short duration can stop a lightly damped wave before it physically decays.
+Large waves expand their SVG viewport rather than being clipped.
+
+Individual separator elements can also override the defaults with
+`data-strum-frequency`, `data-strum-damping`, `data-strum-threshold`,
+`data-strum-lifetime`, `data-strum-max-velocity`, `data-strum-sensitivity`,
+`data-strum-max-modes`, and `data-strum-model`. Explicit `data-strum-string`
+marks a custom element with a horizontal border as an interactive string.
+After changing attributes, dispatch a bubbling `strum:configure` event from that
+element to cancel its previous pull/vibration and apply the new settings.
+Invalid settings disable that string and emit a `strum:error` message, shown in
+the playground, rather than silently falling back. `strum:state` events provide
+phase, contact position, displacement, speed, velocity, and released mode count.
+
 ```sh
-node --test tests/separator-strum.test.cjs tests/quirks.test.cjs
+node --test tests/separator-strum.test.cjs tests/quirks.test.cjs tests/string-lab.test.cjs
 ```
+
+## Newsletter signup
+
+The shared [subscribe card](_includes/subscribe.html) appears on the blog archive
+and individual posts. It submits a normal HTML POST to Buttondown's public signup
+endpoint for `torque`, in the same tab (no popup or API key). JavaScript adds a
+pending message and restores the button if navigation stalls or the reader comes
+back. The form still works without JavaScript.
+
+**Submitting is not the same as subscribing.** Buttondown shows the actual result
+and any CAPTCHA or validation steps. A reader may then need to click a confirmation
+link in their inbox before becoming an active subscriber. We deliberately do not
+show a local "You're subscribed!" message when we cannot verify that.
+See Buttondown's [embed guidance](https://docs.buttondown.com/building-your-subscriber-base)
+and [double opt-in explanation](https://docs.buttondown.com/double-opt-in).
+
+### Test the button
+
+Automated feedback and markup tests, without creating subscribers:
+
+```sh
+node --test tests/subscribe.test.cjs
 
 ```
 

@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-const { pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed, releaseVelocity, releaseThreshold } = require('../resources/separator-strum.js');
+const {
+  pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed,
+  releaseVelocity, releaseThreshold, resolveSettings, settingsDefaults
+} = require('../resources/separator-strum.js');
 
 const source = fs.readFileSync(path.join(__dirname, '../resources/separator-strum.js'), 'utf8');
 const close = (actual, expected, tolerance = 1e-10) =>
@@ -106,7 +109,7 @@ test('release speed uses perpendicular velocity in pixels per second, not horizo
 
 test('release velocity scales with speed and is bounded without changing the displacement or modes', () => {
   const speeds = [0, 20, 100, 500, 1000, 2000, 10000, 1e9];
-  const velocities = speeds.map(releaseVelocity);
+  const velocities = speeds.map(speed => releaseVelocity(speed));
   assert.equal(velocities[0], 0);
   assert.ok(velocities.every((velocity, index) => velocity <= 240 &&
     (index === 0 || velocity > velocities[index - 1])));
@@ -134,12 +137,62 @@ test('the damped modal solution reproduces both initial displacement and initial
   assert.throws(() => pluckModes(.5, 12, 64, NaN), RangeError);
 });
 
-function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', boxed = false } = {}) {
+test('per-string settings preserve defaults and reject invalid or unknown parameters', () => {
+  assert.deepEqual(resolveSettings(), settingsDefaults);
+  assert.equal(Object.isFrozen(settingsDefaults), true);
+  const custom = resolveSettings({ frequency: 1, threshold: 20, maxVelocity: 80, maxModes: 8 });
+  assert.equal(custom.damping, 4.2);
+  assert.equal(custom.threshold, 20);
+  assert.equal(settingsDefaults.threshold, 12);
+  for (const settings of [
+    { frequency: 0 }, { damping: -1 }, { lifetime: 0 }, { threshold: Infinity },
+    { maxVelocity: -1 }, { sensitivity: 0 }, { maxModes: 1.5 }, { model: 'invalid' },
+    { unknown: 1 }, { constructor: 1 }, { frequency: '2' }
+  ]) assert.throws(() => resolveSettings(settings), RangeError);
+  assert.throws(() => resolveSettings(null), TypeError);
+  assert.throws(() => displacement([], 0, 0, { frequency: 0 }), RangeError);
+});
+
+test('frequency and damping overrides drive the actual sampler, including critical and overdamped motion', () => {
+  const modes = harmonicModes(0, 12, 8, 120);
+  for (const settings of [
+    { frequency: 1.5, damping: 0 },
+    { frequency: 1, damping: 2 * Math.PI },
+    { frequency: .5, damping: 8 },
+    { frequency: .25, damping: 20 }
+  ]) {
+    close(displacement(modes, .5, 0, settings), 12);
+    close((displacement(modes, .5, 1e-7, settings) - 12) / 1e-7, 120, .001);
+    const sample = createSampler(modes, 100, settings);
+    for (const time of [.01, .2, 1, 8]) {
+      const values = sample(time);
+      assert.ok(values.every(Number.isFinite));
+      values.forEach((value, index) => close(value, displacement(modes, index / 100, time, settings)));
+    }
+  }
+  const unforced = harmonicModes(0, 12);
+  close(displacement(unforced, .5, .125, { frequency: 1, damping: 0 }), 12 / Math.sqrt(2));
+  close(displacement(unforced, .5, .125, { frequency: 2, damping: 0 }), 0);
+  const time = .2;
+  close(displacement(modes, .5, time, { frequency: 1, damping: 2 * Math.PI }),
+    Math.exp(-2 * Math.PI * time) * (12 + (120 + 2 * Math.PI * 12) * time));
+  const natural = Math.PI;
+  const rate = Math.sqrt(8 ** 2 - natural ** 2);
+  close(displacement(unforced, .5, time, { frequency: .5, damping: 8 }),
+    .5 * (12 + 8 * 12 / rate) * Math.exp((-8 + rate) * time) +
+    .5 * (12 - 8 * 12 / rate) * Math.exp((-8 - rate) * time));
+  assert.ok(displacement(unforced, .5, 1, { frequency: .5, damping: 8 }) > 0);
+  close(releaseVelocity(500, { maxVelocity: 80, sensitivity: 500 }), 80 * Math.tanh(1));
+});
+
+function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', boxed = false, settings = {}, withSecondString = false } = {}) {
   const windowListeners = {};
   const documentListeners = {};
   const frames = new Map();
   const overlays = [];
   const warnings = [];
+  const errors = [];
+  const events = [];
   let frameId = 0;
   let clock = 0;
   let pointerTime = 0;
@@ -159,8 +212,19 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
     };
   }
   const target = element(tag);
+  const attributes = {
+    frequency: 'strumFrequency', damping: 'strumDamping', lifetime: 'strumLifetime',
+    threshold: 'strumThreshold', maxVelocity: 'strumMaxVelocity', sensitivity: 'strumSensitivity',
+    maxModes: 'strumMaxModes', model: 'strumModel'
+  };
+  for (const [name, value] of Object.entries(settings)) target.dataset[attributes[name]] = String(value);
+  target.dispatchEvent = event => { events.push(event); return true; };
   target.rect = { left: 10, right: 410, width: 400, top: 100, bottom: 300, height: 200 };
   target.getBoundingClientRect = () => target.rect;
+  const other = element(tag);
+  other.rect = { left: 10, right: 410, width: 400, top: 400, bottom: 600, height: 200 };
+  other.getBoundingClientRect = () => other.rect;
+  other.dispatchEvent = event => { events.push(event); return true; };
   const motion = { matches: reduced, addEventListener: (_, callback) => { motion.change = callback; } };
   const hover = { matches: fine, addEventListener: (_, callback) => { hover.change = callback; } };
   const context = vm.createContext({
@@ -172,7 +236,7 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
     document: {
       hidden: false,
       body: { append: overlay => overlays.push(overlay) },
-      querySelectorAll: () => [target],
+      querySelectorAll: () => withSecondString ? [target, other] : [target],
       createElementNS: (_, name) => element(name),
       addEventListener: (name, callback) => { documentListeners[name] = callback; }
     },
@@ -189,7 +253,10 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
     requestAnimationFrame: callback => { frames.set(++frameId, callback); return frameId; },
     cancelAnimationFrame: id => frames.delete(id),
     URLSearchParams,
-    console: { warn: message => warnings.push(message) }
+    CustomEvent: class {
+      constructor(type, options) { this.type = type; Object.assign(this, options); }
+    },
+    console: { warn: message => warnings.push(message), error: (...args) => errors.push(args) }
   });
   vm.runInContext(source, context);
   const move = (x, y, pointerType = 'mouse', buttons = 0, timeStamp = pointerTime += 20) =>
@@ -200,8 +267,112 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
     frames.clear();
     callbacks.forEach(callback => callback(timestamp));
   };
-  return { target, overlays, frames, move, step, motion, hover, windowListeners, documentListeners, warnings };
+  return { target, other, overlays, frames, move, step, motion, hover, windowListeners, documentListeners, warnings, errors, events };
 }
+
+test('element settings control release threshold, model, mode cutoff, kick, and lifetime without changing defaults', () => {
+  const state = setup({ settings: {
+    threshold: 20, frequency: .5, damping: 8, maxVelocity: 80, sensitivity: 500,
+    lifetime: 3, maxModes: 4, model: 'harmonic'
+  } });
+  state.move(210, 90);
+  state.move(210, 120.4);
+  assert.equal(state.overlays[0].dataset.strumPhase, 'held');
+  state.move(210, 120.5);
+  const svg = state.overlays[0];
+  assert.equal(svg.dataset.strumThreshold, '20');
+  assert.equal(svg.dataset.strumAmplitude, '20.000');
+  assert.equal(svg.dataset.strumModel, 'harmonic');
+  assert.equal(svg.dataset.strumModes, '3');
+  assert.ok(Number(svg.dataset.strumReleaseVelocity) <= 80);
+  assert.equal(state.events.at(-1).detail.phase, 'ringing');
+  assert.equal(state.events.at(-1).detail.modeCount, 1);
+  state.step(1500);
+  assert.equal(state.overlays.length, 1);
+  assert.doesNotMatch(svg.children[0].attributes.d, /NaN|Infinity/);
+  state.step(3100);
+  assert.equal(state.overlays.length, 0);
+  assert.equal(state.events.at(-1).detail.phase, 'idle');
+  assert.equal(state.events.at(-1).detail.modeCount, 1);
+  const normal = setup();
+  normal.move(210, 90);
+  normal.move(210, 112.5);
+  assert.equal(normal.overlays[0].dataset.strumThreshold, '12');
+  assert.equal(normal.overlays[0].dataset.strumModel, 'pluck');
+});
+
+test('live reconfiguration cancels a pull and immediately applies the new settings', () => {
+  const state = setup();
+  state.move(210, 90);
+  state.move(210, 106.5);
+  state.target.dataset.strumThreshold = '6';
+  state.target.dataset.strumMaxModes = '8';
+  state.documentListeners['strum:configure']({ target: state.target });
+  assert.equal(state.overlays.length, 0);
+  assert.equal(state.frames.size, 0);
+  assert.equal(state.events.at(-1).detail.phase, 'idle');
+  assert.equal(state.events.at(-1).detail.modeCount, 0);
+  state.move(210, 90);
+  state.move(210, 107);
+  assert.equal(state.overlays[0].dataset.strumAmplitude, '6.000');
+  assert.equal(state.overlays[0].dataset.strumModes, '1,3,5,7');
+  state.target.dataset.strumModel = 'harmonic';
+  state.documentListeners['strum:configure']({ target: state.target });
+  assert.equal(state.overlays.length, 0);
+  assert.equal(state.frames.size, 0);
+});
+
+test('changing one string does not change or cancel another ringing string on the same page', () => {
+  const state = setup({ withSecondString: true });
+  state.move(210, 90);
+  state.move(210, 114);
+  state.move(210, 390);
+  state.move(210, 414);
+  assert.equal(state.overlays.length, 2);
+  const other = state.overlays.find(svg => parseFloat(svg.style.top) > 300);
+  state.target.dataset.strumThreshold = '6';
+  state.target.dataset.strumFrequency = '8';
+  state.documentListeners['strum:configure']({ target: state.target });
+  assert.equal(state.overlays.length, 1);
+  assert.equal(state.overlays[0], other);
+  assert.equal(other.dataset.strumPhase, 'ringing');
+  assert.equal(other.dataset.strumThreshold, '12');
+  assert.equal(state.frames.size, 1);
+  state.step(1500);
+  assert.equal(state.overlays.length, 0);
+});
+
+test('bad element settings emit an explicit error and recover after valid reconfiguration', () => {
+  for (const value of ['0', '', 'not-a-number']) {
+    const state = setup({ settings: { threshold: value } });
+    assert.equal(state.errors.length, 1);
+    assert.equal(state.events[0].type, 'strum:error');
+    assert.ok(state.events[0].detail.message);
+    state.move(210, 90);
+    state.move(210, 114);
+    assert.equal(state.overlays.length, 0);
+    state.target.dataset.strumThreshold = '12';
+    state.documentListeners['strum:configure']({ target: state.target });
+    state.move(210, 90);
+    state.move(210, 114);
+    assert.equal(state.overlays[0].dataset.strumPhase, 'ringing');
+  }
+});
+
+test('large configured waves expand the overlay rather than clipping at the original 80px height', () => {
+  const state = setup({ settings: { frequency: .5, damping: 0, threshold: 28, maxVelocity: 400, sensitivity: 50, maxModes: 1 } });
+  state.move(210, 90, 'mouse', 0, 0);
+  state.move(210, 130, 'mouse', 0, 10);
+  state.step(400);
+  const svg = state.overlays[0];
+  const height = parseFloat(svg.style.height);
+  assert.ok(height > 100);
+  const center = height / 2;
+  const ys = [...svg.children[0].attributes.d.matchAll(/[ML][^,]+,([^ ]+)/g)].map(match => Number(match[1]));
+  assert.ok(ys.every(y => y >= 0 && y <= height));
+  assert.equal(ys[0], center);
+  assert.equal(ys.at(-1), center);
+});
 
 test('a caught string follows the cursor exactly and never vibrates below the release threshold', () => {
   const state = setup();

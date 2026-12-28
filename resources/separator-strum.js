@@ -1,8 +1,31 @@
 (() => {
-  const fundamental = 2 * Math.PI * 2.2;
-  const damping = 4.2;
-  const lifetime = 1.4;
-  const releaseThreshold = 12;
+  const settingsDefaults = Object.freeze({
+    frequency: 2.2, damping: 4.2, lifetime: 1.4, threshold: 12,
+    maxVelocity: 240, sensitivity: 1000, maxModes: 64, model: 'pluck'
+  });
+  const settingsLimits = {
+    frequency: [.25, 10], damping: [0, 20], lifetime: [.2, 10], threshold: [2, 40],
+    maxVelocity: [0, 600], sensitivity: [20, 5000], maxModes: [1, 128]
+  };
+  const releaseThreshold = settingsDefaults.threshold;
+
+  function resolveSettings(overrides = {}) {
+    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+      throw new TypeError('String settings must be an object.');
+    }
+    for (const name of Object.keys(overrides)) {
+      if (!Object.prototype.hasOwnProperty.call(settingsDefaults, name)) throw new RangeError(`Unknown string setting: ${name}.`);
+    }
+    const settings = { ...settingsDefaults, ...overrides };
+    for (const [name, [minimum, maximum]] of Object.entries(settingsLimits)) {
+      if (!Number.isFinite(settings[name]) || settings[name] < minimum || settings[name] > maximum) {
+        throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
+      }
+    }
+    if (!Number.isInteger(settings.maxModes)) throw new RangeError('maxModes must be an integer.');
+    if (!['pluck', 'harmonic'].includes(settings.model)) throw new RangeError('model must be pluck or harmonic.');
+    return settings;
+  }
 
   function validate(position, amplitude, count, velocity = 0) {
     if (!Number.isFinite(position) || position < 0 || position > 1) {
@@ -39,29 +62,42 @@
     }];
   }
 
-  function temporalFactor(mode, seconds) {
-    const frequency = Math.sqrt((mode.number * fundamental) ** 2 - damping ** 2);
-    return Math.exp(-damping * seconds) *
-      (mode.coefficient * Math.cos(frequency * seconds) +
-        ((mode.velocity || 0) + damping * mode.coefficient) / frequency * Math.sin(frequency * seconds));
+  function temporalFactor(mode, seconds, settings) {
+    const natural = mode.number * 2 * Math.PI * settings.frequency;
+    const damping = settings.damping;
+    const discriminant = natural ** 2 - damping ** 2;
+    const initial = (mode.velocity || 0) + damping * mode.coefficient;
+    if (Math.abs(discriminant) <= 1e-10 * Math.max(natural ** 2, damping ** 2, 1)) {
+      return Math.exp(-damping * seconds) * (mode.coefficient + initial * seconds);
+    }
+    if (discriminant > 0) {
+      const frequency = Math.sqrt(discriminant);
+      return Math.exp(-damping * seconds) *
+        (mode.coefficient * Math.cos(frequency * seconds) + initial / frequency * Math.sin(frequency * seconds));
+    }
+    const rate = Math.sqrt(-discriminant);
+    return .5 * (mode.coefficient + initial / rate) * Math.exp((-damping + rate) * seconds) +
+      .5 * (mode.coefficient - initial / rate) * Math.exp((-damping - rate) * seconds);
   }
 
-  function displacement(modes, position, seconds) {
+  function displacement(modes, position, seconds, overrides = settingsDefaults) {
     if (!Number.isFinite(position) || position < 0 || position > 1 || !Number.isFinite(seconds) || seconds < 0) {
       throw new RangeError('The sample position must be between 0 and 1 and time must be nonnegative.');
     }
+    const settings = resolveSettings(overrides);
     if (position === 0 || position === 1) return 0;
     return modes.reduce((sum, mode) =>
-      sum + Math.sin(mode.number * Math.PI * position) * temporalFactor(mode, seconds), 0);
+      sum + Math.sin(mode.number * Math.PI * position) * temporalFactor(mode, seconds, settings), 0);
   }
 
-  function createSampler(modes, segments) {
+  function createSampler(modes, segments, overrides = settingsDefaults) {
+    const settings = resolveSettings(overrides);
     const basis = modes.map(mode => Float64Array.from({ length: segments + 1 }, (_, index) =>
       index === 0 || index === segments ? 0 : Math.sin(mode.number * Math.PI * index / segments)));
     return seconds => {
       const samples = new Float64Array(segments + 1);
       modes.forEach((mode, modeIndex) => {
-        const factor = temporalFactor(mode, seconds);
+        const factor = temporalFactor(mode, seconds, settings);
         for (let index = 1; index < segments; index++) samples[index] += factor * basis[modeIndex][index];
       });
       return samples;
@@ -87,15 +123,19 @@
     return elapsed > 0 ? Math.abs(distance) * 1000 / elapsed : 0;
   }
 
-  function releaseVelocity(speed) {
+  function releaseVelocity(speed, overrides = settingsDefaults) {
     if (!Number.isFinite(speed) || speed < 0) {
       throw new RangeError('The crossing speed must be finite and nonnegative.');
     }
-    return 240 * Math.tanh(speed / 1000);
+    const settings = resolveSettings(overrides);
+    return settings.maxVelocity * Math.tanh(speed / settings.sensitivity);
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed, releaseVelocity, releaseThreshold };
+    module.exports = {
+      pluckModes, harmonicModes, displacement, createSampler, findCrossing, normalSpeed,
+      releaseVelocity, releaseThreshold, resolveSettings, settingsDefaults
+    };
     return;
   }
 
@@ -113,7 +153,55 @@
   let previous = null;
   let frame = null;
 
-  document.querySelectorAll('hr, section, article, header, footer, h1, h2, h3, summary, .article-end').forEach(element => {
+  const settingAttributes = {
+    frequency: 'strumFrequency', damping: 'strumDamping', lifetime: 'strumLifetime',
+    threshold: 'strumThreshold', maxVelocity: 'strumMaxVelocity', sensitivity: 'strumSensitivity',
+    maxModes: 'strumMaxModes', model: 'strumModel'
+  };
+
+  function readSettings(element) {
+    const overrides = { model };
+    for (const [name, attribute] of Object.entries(settingAttributes)) {
+      const value = element.dataset[attribute];
+      if (value === undefined) continue;
+      if (value.trim() === '') throw new RangeError(`${name} cannot be empty.`);
+      overrides[name] = name === 'model' ? value.trim() : Number(value);
+    }
+    return resolveSettings(overrides);
+  }
+
+  function notify(state, phase) {
+    if (typeof CustomEvent === 'undefined' || !state.element.dispatchEvent) return;
+    state.element.dispatchEvent(new CustomEvent('strum:state', {
+      bubbles: true,
+      detail: {
+        phase, position: state.position ?? .5, displacement: phase === 'idle' ? 0 : state.height,
+        speed: state.speed || 0, velocity: state.velocity || 0, modeCount: state.modes?.length || 0
+      }
+    }));
+  }
+
+  function configure(state) {
+    if (state.svg) restore(state);
+    try {
+      state.settings = readSettings(state.element);
+    } catch (error) {
+      state.settings = null;
+      console.error('Invalid separator string settings.', error);
+      if (typeof CustomEvent !== 'undefined' && state.element.dispatchEvent) {
+        state.element.dispatchEvent(new CustomEvent('strum:error', { bubbles: true, detail: { message: error.message } }));
+      }
+      return;
+    }
+    state.position = .5;
+    state.height = 0;
+    state.speed = 0;
+    state.velocity = 0;
+    state.modes = [];
+    notify(state, 'idle');
+  }
+
+  document.querySelectorAll('hr, section, article, header, footer, h1, h2, h3, summary, .article-end, [data-strum-string]').forEach(element => {
     const style = getComputedStyle(element);
     const isRule = element.tagName === 'HR';
     if (!isRule && (parseFloat(style.borderLeftWidth) > 0 || parseFloat(style.borderRightWidth) > 0)) return;
@@ -121,7 +209,9 @@
       const width = parseFloat(style.getPropertyValue(`border-${side}-width`));
       const borderStyle = style.getPropertyValue(`border-${side}-style`);
       if (width > 0 && width <= 3 && !['none', 'hidden'].includes(borderStyle)) {
-        states.push({ element, side, width, borderStyle });
+        const state = { element, side, width, borderStyle };
+        configure(state);
+        states.push(state);
         if (isRule) break;
       }
     }
@@ -145,6 +235,7 @@
     state.svg = null;
     active.delete(state);
     held.delete(state);
+    notify(state, 'idle');
   }
 
   function reset() {
@@ -155,28 +246,33 @@
     held.forEach(restore);
   }
 
-  function positionOverlay(state, line) {
+  function positionOverlay(state, line, center = 40) {
     const width = line.right - line.left;
-    state.svg.setAttribute('viewBox', `0 0 ${width} 80`);
+    state.svg.setAttribute('viewBox', `0 0 ${width} ${center * 2}`);
     state.svg.style.left = `${line.left}px`;
-    state.svg.style.top = `${line.y - 40}px`;
+    state.svg.style.top = `${line.y - center}px`;
     state.svg.style.width = `${width}px`;
+    state.svg.style.height = `${center * 2}px`;
   }
 
   function draw(state, line, seconds) {
     const width = line.right - line.left;
     const samples = state.sample(seconds);
-    positionOverlay(state, line);
+    let center = 40;
+    for (const value of samples) center = Math.max(center, Math.ceil(Math.abs(value) + 8));
+    positionOverlay(state, line, center);
     state.path.setAttribute('d', Array.from(samples, (value, index) =>
-      `${index === 0 ? 'M' : 'L'}${(index * width / state.segments).toFixed(3)},${(40 + value).toFixed(3)}`).join(' '));
+      `${index === 0 ? 'M' : 'L'}${(index * width / state.segments).toFixed(3)},${(center + value).toFixed(3)}`).join(' '));
   }
 
   function drawHeld(state, line) {
-    positionOverlay(state, line);
+    const center = Math.max(40, Math.ceil(Math.abs(state.height) + 8));
+    positionOverlay(state, line, center);
     const width = line.right - line.left;
-    state.path.setAttribute('d', `M0,40 L${(state.position * width).toFixed(3)},${(40 + state.height).toFixed(3)} L${width},40`);
+    state.path.setAttribute('d', `M0,${center} L${(state.position * width).toFixed(3)},${(center + state.height).toFixed(3)} L${width},${center}`);
     state.svg.dataset.strumPosition = state.position.toFixed(6);
     state.svg.dataset.strumAmplitude = state.height.toFixed(3);
+    notify(state, 'held');
   }
 
   function animate(timestamp) {
@@ -184,7 +280,7 @@
     active.forEach(state => {
       const seconds = (timestamp - state.started) / 1000;
       const line = geometry(state);
-      if (seconds >= lifetime || !line || !state.element.isConnected) restore(state);
+      if (seconds >= state.settings.lifetime || !line || !state.element.isConnected) restore(state);
       else draw(state, line, Math.max(0, seconds));
     });
     if (active.size) frame = requestAnimationFrame(animate);
@@ -211,8 +307,8 @@
       document.body.append(state.svg);
       state.element.style.setProperty(property, 'transparent', 'important');
     }
-    state.svg.dataset.strumModel = model;
-    state.svg.dataset.strumThreshold = String(releaseThreshold);
+    state.svg.dataset.strumModel = state.settings.model;
+    state.svg.dataset.strumThreshold = String(state.settings.threshold);
   }
 
   function release(state, speed = 0) {
@@ -222,10 +318,11 @@
       return;
     }
     const width = line.right - line.left;
-    const velocity = state.direction * releaseVelocity(speed);
-    const modes = model === 'harmonic'
-      ? harmonicModes(state.position, state.height, 8, velocity)
-      : pluckModes(state.position, state.height, Math.max(1, Math.min(64, Math.floor(width / 8))), velocity);
+    const settings = state.settings;
+    const velocity = state.direction * releaseVelocity(speed, settings);
+    const modes = settings.model === 'harmonic'
+      ? harmonicModes(state.position, state.height, Math.min(8, settings.maxModes), velocity)
+      : pluckModes(state.position, state.height, Math.max(1, Math.min(settings.maxModes, Math.floor(width / 8))), velocity);
     if (!modes.length) {
       restore(state);
       return;
@@ -238,10 +335,14 @@
     state.svg.dataset.strumAmplitude = state.height.toFixed(3);
     state.svg.dataset.strumReleaseVelocity = velocity.toFixed(3);
     state.segments = Math.max(32, Math.min(512, Math.ceil(width / 4)));
-    state.sample = createSampler(modes, state.segments);
+    state.sample = createSampler(modes, state.segments, settings);
+    state.modes = modes;
+    state.speed = speed;
+    state.velocity = velocity;
     state.started = performance.now();
     active.add(state);
     draw(state, line, 0);
+    notify(state, 'ringing');
     if (frame === null) frame = requestAnimationFrame(animate);
   }
 
@@ -256,6 +357,9 @@
     state.position = crossing.position;
     state.direction = crossing.direction;
     state.height = 0;
+    state.modes = [];
+    state.speed = 0;
+    state.velocity = 0;
     state.svg.dataset.strumPhase = 'held';
     state.svg.dataset.strumModes = '';
     state.svg.dataset.strumSpeed = '0.000';
@@ -266,19 +370,20 @@
   }
 
   function pull(state, line, current) {
+    const threshold = state.settings.threshold;
     const height = current.y - line.y;
     if (state.direction === 0 && Math.abs(height) > state.width / 2) state.direction = Math.sign(height);
-    if (height * state.direction >= releaseThreshold) {
+    if (height * state.direction >= threshold) {
       if (current.y === previous.y) {
         restore(state);
         return;
       }
-      const criticalY = line.y + state.direction * releaseThreshold;
+      const criticalY = line.y + state.direction * threshold;
       const fraction = (criticalY - previous.y) / (current.y - previous.y);
       const criticalX = previous.x + fraction * (current.x - previous.x);
       if (fraction >= 0 && fraction <= 1 && criticalX > line.left && criticalX < line.right) {
         state.position = (criticalX - line.left) / (line.right - line.left);
-        state.height = state.direction * releaseThreshold;
+        state.height = state.direction * threshold;
         release(state, normalSpeed(previous, current));
         return;
       }
@@ -287,7 +392,7 @@
       release(state);
       return;
     }
-    if (height * state.direction < 0 || Math.abs(height) >= releaseThreshold) {
+    if (height * state.direction < 0 || Math.abs(height) >= threshold) {
       restore(state);
       return;
     }
@@ -314,6 +419,7 @@
     events.forEach(sample => {
       const current = { x: sample.clientX, y: sample.clientY, time: sample.timeStamp };
       states.forEach(state => {
+        if (!state.settings) return;
         const line = geometry(state);
         if (!line) {
           if (held.has(state)) restore(state);
@@ -339,6 +445,14 @@
   }
 
   window.addEventListener('pointermove', move, { passive: true });
+  document.addEventListener('strum:configure', event => {
+    states.filter(state => state.element === event.target).forEach(configure);
+    previous = null;
+    if (!active.size && frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+  });
   document.addEventListener('pointerleave', leave);
   window.addEventListener('pointercancel', leave);
   document.addEventListener('scroll', reset, { passive: true, capture: true });
