@@ -62,7 +62,7 @@ class Element {
 function setup({
   width = 1164, hidden = false, bank, article = false, observer = true,
   themeError = false, random = () => .25, storage = new Map(),
-  navigationType = 'navigate', storageFailure
+  navigationType = 'navigate', storageFailure, mood
 } = {}) {
   let now = 0;
   let timerId = 0;
@@ -99,6 +99,7 @@ function setup({
   ].map(selector => [selector, new Element()]));
   const line = new Element();
   line.dataset.expanded = 'false';
+  if (mood) line.dataset.duckMood = mood;
   line.clientWidth = width;
   line.selectors = selectors;
   const layoutReads = [];
@@ -189,7 +190,7 @@ function setup({
 }
 
 test('the bar has separate native toggle, duck, and paintbrush surfaces, never nested buttons', () => {
-  assert.match(layout, /<div class="page-line" data-expanded="false">/);
+  assert.match(layout, /<div class="page-line" data-expanded="false"{% if page\.duck_mood == 'horrified' %} data-duck-mood="horrified"{% endif %}>/);
   assert.match(layout, /<button class="page-line-toggle"[^>]+aria-expanded="false"[^>]+disabled><\/button>/);
   assert.match(layout, /id="page-line-scene" hidden inert/);
   assert.match(layout, /aria-controls="page-line-scene duck-drops"/);
@@ -263,6 +264,93 @@ test('restored dimensions are committed without a transition before normal click
   assert.deepEqual(state.layoutReads[1], { expanded: 'true', ready: 'initializing' });
   assert.equal(state.line.dataset.pixelDuckReady, 'true');
   assert.match(css, /body:has\(> \.page-line\[data-pixel-duck-ready="initializing"\]\),\.page-line\[data-pixel-duck-ready="initializing"\]\{transition:none\}/);
+});
+
+test('only the egg post opts into the horrified face, with its own accessible dialogue', () => {
+  assert.match(read('_blog_posts/2025_02_17_egg_sims/index.md'), /^duck_mood: horrified$/m);
+  assert.match(spriteSource, /class="pixel-duck-face-horrified"/);
+  assert.match(spriteSource, /class="pixel-duck-beak"/);
+  assert.match(css, /\.pixel-duck-eye-sleep,\.pixel-duck-face-horrified\{display:none\}/);
+  assert.match(css, /\[data-horrified\] \.page-line-walker :is\(\.pixel-duck-eye-open,\.pixel-duck-beak\)\{display:none\}/);
+  assert.match(css, /\[data-horrified\] \.page-line-walker \.pixel-duck-face-horrified\{display:block\}/);
+  assert.match(css, /\[data-horrified\] \.page-line-walker \.pixel-duck-head\{transform:none\}/);
+  const normal = setup();
+  normal.open();
+  assert.equal(normal.line.hasAttribute('data-horrified'), false);
+  assert.equal(normal.bubble.hidden, true);
+});
+
+test('opening on the egg post reacts immediately and stays horrified after speech and inactivity', () => {
+  const state = setup({ mood: 'horrified', bank: ['ordinary take'] });
+  assert.equal(state.line.dataset.expanded, 'false');
+  assert.equal(state.bubble.hidden, true);
+  state.open();
+  assert.equal(state.line.hasAttribute('data-horrified'), true);
+  assert.match(state.bubble.textContent, /cooking WHAT/);
+  assert.equal(state.duck.getAttribute('aria-label'), 'Ask the horrified duck about the eggs');
+  let previous = state.bubble.textContent;
+  for (let index = 0; index < 8; index++) {
+    state.duck.fire('click');
+    assert.notEqual(state.bubble.textContent, 'ordinary take');
+    assert.notEqual(state.bubble.textContent, previous);
+    previous = state.bubble.textContent;
+  }
+  state.advance(30000);
+  assert.equal(state.bubble.hidden, true);
+  assert.equal(state.line.hasAttribute('data-horrified'), true);
+  assert.equal(state.line.hasAttribute('data-sleeping'), false);
+  state.open();
+  assert.equal(state.line.hasAttribute('data-horrified'), false);
+  assert.equal(state.timers.size, 0);
+  state.open();
+  assert.match(state.bubble.textContent, /cooking WHAT/);
+});
+
+test('navigating with the duck open reacts on arrival and does not carry horror to other pages', () => {
+  const storage = new Map();
+  const home = setup({ storage });
+  home.open();
+  home.window.fire('pagehide');
+  const egg = setup({ storage, mood: 'horrified' });
+  assert.equal(egg.line.dataset.expanded, 'true');
+  assert.equal(egg.line.hasAttribute('data-horrified'), true);
+  assert.equal(egg.bubble.hidden, false);
+  assert.match(egg.bubble.textContent, /cooking WHAT/);
+  const next = setup({ storage });
+  assert.equal(next.line.dataset.expanded, 'true');
+  assert.equal(next.line.hasAttribute('data-horrified'), false);
+  assert.equal(next.bubble.hidden, true);
+  const refreshed = setup({ storage, mood: 'horrified', navigationType: 'reload' });
+  assert.equal(refreshed.line.dataset.expanded, 'false');
+  assert.equal(refreshed.timers.size, 0);
+});
+
+test('a hidden egg page defers its reaction, and cached navigation respects newer open choices', () => {
+  const storage = new Map([['duck-bar-open', 'true']]);
+  const egg = setup({ storage, mood: 'horrified', hidden: true });
+  assert.equal(egg.bubble.hidden, true);
+  assert.equal(egg.timers.size, 0);
+  egg.document.hidden = false;
+  egg.document.fire('visibilitychange');
+  assert.match(egg.bubble.textContent, /cooking WHAT/);
+  egg.window.fire('pagehide', { persisted: true });
+  setup({ storage }).open();
+  egg.window.fire('pageshow', { persisted: true });
+  assert.equal(egg.line.dataset.expanded, 'false');
+  assert.equal(egg.line.hasAttribute('data-horrified'), false);
+  egg.window.fire('pagehide', { persisted: true });
+  setup({ storage }).open();
+  egg.window.fire('pageshow', { persisted: true });
+  assert.equal(egg.line.hasAttribute('data-horrified'), true);
+  assert.match(egg.bubble.textContent, /cooking WHAT/);
+});
+
+test('finishing the egg post keeps the duck horrified rather than celebrating the cooked eggs', () => {
+  const state = setup({ mood: 'horrified', article: true });
+  state.end.rect = { top: 760, bottom: 795 };
+  state.observers[0].callback([{ isIntersecting: true }]);
+  assert.equal(state.line.hasAttribute('data-horrified'), true);
+  assert.match(state.bubble.textContent, /NOT okay/);
 });
 
 test('closing with the toggle or Escape keeps subsequent pages closed', () => {
@@ -674,7 +762,7 @@ test('hover pauses the duck and moves its head and gaze unless that hover was ju
   state.duck.fire('pointerenter', { pointerType: 'touch' });
   assert.equal(state.line.hasAttribute('data-hovered'), false);
   assert.match(spriteSource, /class="pixel-duck-head"/);
-  assert.match(css, /:is\(\[data-speaking\],\[data-sleeping\],\[data-hovered\]:not\(\[data-ignore-hover\]\)\) \.page-line-walker,[\s\S]*animation-play-state:paused/);
+  assert.match(css, /:is\(\[data-speaking\],\[data-sleeping\],\[data-horrified\],\[data-hovered\]:not\(\[data-ignore-hover\]\)\) \.page-line-walker,[\s\S]*animation-play-state:paused/);
   assert.match(css, /\.duck-drop,:where\(\.duck-snores span\)\)\{animation-play-state:running\}/);
 });
 

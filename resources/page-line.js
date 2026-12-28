@@ -10,6 +10,12 @@
   const parade = line.querySelector('.duck-parade');
   const bubble = line.querySelector('.duck-bubble');
   const articleEnd = document.querySelector('.article-end');
+  const horrified = line.dataset.duckMood === 'horrified';
+  const horrifiedTakes = [
+    "You're cooking WHAT?! Those could be my cousins!",
+    'Optimal for whom?! Certainly not the egg!',
+    'I came here for a walk, not a family horror story.'
+  ];
   const configuredTakes = window.DUCK_HOT_TAKES;
   const validBank = Array.isArray(configuredTakes) && configuredTakes.length > 0 &&
     configuredTakes.every(take => typeof take === 'string' && take.trim().length > 0);
@@ -32,6 +38,7 @@
   let suspended = false;
   let endObserver;
   let canPersist = true;
+  let reactedToPage = false;
 
   function isActive() {
     return line.dataset.expanded === 'true' && !document.hidden && !suspended;
@@ -39,12 +46,13 @@
 
   function setSleeping(sleeping) {
     line.toggleAttribute('data-sleeping', sleeping);
-    duck.setAttribute('aria-label', sleeping ? 'Wake the duck for a hot take' : 'Ask the duck for a hot take');
+    duck.setAttribute('aria-label', horrified ? 'Ask the horrified duck about the eggs' :
+      sleeping ? 'Wake the duck for a hot take' : 'Ask the duck for a hot take');
   }
 
   function scheduleIdle() {
     clearTimeout(idleTimer);
-    if (!isActive()) return;
+    if (!isActive() || horrified) return;
     idleTimer = setTimeout(() => {
       idleTimer = undefined;
       const remaining = idleAfter - (Date.now() - lastActivity);
@@ -89,6 +97,13 @@
     bubble.hidden = false;
     bubble.textContent = text;
     speechTimer = setTimeout(hideSpeech, Math.max(4000, Math.min(9000, text.length * 90)));
+  }
+
+  function reactToPage() {
+    if (!horrified || reactedToPage || !isActive()) return;
+    reactedToPage = true;
+    lastTake = 0;
+    speak(horrifiedTakes[0]);
   }
 
   function clearParade() {
@@ -146,10 +161,12 @@
     drops.hidden = !expanded;
     drops.inert = !expanded;
     if (expanded) {
+      line.toggleAttribute('data-horrified', horrified);
       lastActivity = Date.now();
       setSleeping(false);
       scheduleIdle();
       scheduleDrop();
+      reactToPage();
     } else {
       if (scene.contains(document.activeElement) || drops.contains(document.activeElement)) {
         toggle.focus({ preventScroll: true });
@@ -157,6 +174,8 @@
       pauseScene();
       drops.replaceChildren();
       setSleeping(false);
+      line.removeAttribute('data-horrified');
+      reactedToPage = false;
     }
     if (persist) saveExpanded(expanded);
   }
@@ -264,7 +283,7 @@
     celebrated = true;
     if (endObserver) endObserver.disconnect();
     setExpanded(true);
-    speak('you made it!');
+    speak(horrified ? 'You made it. The eggs did not. I am NOT okay.' : 'you made it!');
   }
 
   function syncVisibility() {
@@ -275,6 +294,7 @@
       setSleeping(false);
       scheduleIdle();
       scheduleDrop();
+      reactToPage();
       celebrateEnd();
     }
   }
@@ -283,14 +303,15 @@
   duck.addEventListener('click', () => {
     activity();
     line.toggleAttribute('data-ignore-hover', line.hasAttribute('data-hovered'));
-    if (!validBank) {
+    if (!validBank && !horrified) {
       speak('My hot-take bank needs fixing. Check duck-hot-takes.js.');
       return;
     }
-    let index = Math.floor(Math.random() * (hotTakes.length - (lastTake < 0 || hotTakes.length === 1 ? 0 : 1)));
-    if (hotTakes.length > 1 && lastTake >= 0 && index >= lastTake) index++;
+    const takes = horrified ? horrifiedTakes : hotTakes;
+    let index = Math.floor(Math.random() * (takes.length - (lastTake < 0 || takes.length === 1 ? 0 : 1)));
+    if (takes.length > 1 && lastTake >= 0 && index >= lastTake) index++;
     lastTake = index;
-    speak(hotTakes[index]);
+    speak(takes[index]);
   });
   duck.addEventListener('pointerenter', event => {
     if (event.pointerType === 'touch') return;

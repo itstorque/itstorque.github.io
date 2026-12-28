@@ -11,6 +11,7 @@ A few nudges. The fun is finding out what happens.
 - Getting lost isn't always a bad thing. Say hello to a friendly face.
 - The thin line at the top isn't entirely decorative.
 - If you meet a duck, ask for its opinion.
+- Perhaps don't bring it along when you're cooking eggs.
 - Watch what it drops. Some paintbrushes have questionable taste.
 - Even ducks need naps.
 - Try speaking duck. Old-school cheat codes might work, too.

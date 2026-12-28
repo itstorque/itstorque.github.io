@@ -62,6 +62,12 @@ saved in `sessionStorage`; each new page starts with a fresh duck spawn and no
 carried-over speech, drops, or parade. Restoring it skips the opening and page
 padding animations; clicking to open or close it still animates normally.
 
+The egg-cooking post sets `duck_mood: horrified`: opening the duck there, or
+arriving with it already open, gives it wide eyes, a gasping beak, and an alarmed
+speech bubble. It stays frozen in horror instead of walking or napping; clicks
+and the article-end reaction keep its dialogue egg-related. Other pages retain
+the usual duck behavior, and closing/reopening the bar repeats its initial shock.
+
 The character is an original inline pixel-art SVG with a two-pose walk cycle.
 Animations pause while the bar is closed or the tab is hidden. Reduced-motion
 preferences remove the transitions and walking, but still reveal the character.

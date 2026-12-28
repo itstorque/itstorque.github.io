@@ -16,7 +16,7 @@
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol></svg>
-  <div class="page-line" data-expanded="false">
+  <div class="page-line" data-expanded="false"{% if page.duck_mood == 'horrified' %} data-duck-mood="horrified"{% endif %}>
     <button class="page-line-toggle" type="button" aria-label="Show a little pixel duck" aria-expanded="false" aria-controls="page-line-scene duck-drops" disabled></button>
     <div class="page-line-scene" id="page-line-scene" hidden inert>
       {% include duck_treasures.html %}

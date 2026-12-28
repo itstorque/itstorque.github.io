@@ -2,6 +2,7 @@
 title: Cooking an Egg Optimally?
 date: "2025/02/23"
 emoji: 🥚
+duck_mood: horrified
 share_title: "Cooking an Egg Optimally? Simulating Pulsed Egg Cooking"
 share_description: "Reproducing Di Lorenzo et al.'s periodic egg cooking in a Julia heat and gelation simulation, then testing faster pulsed and cursed eggs with a robot arm."
 share_image: /blog/2025_02_17_egg_sims/egg_images/annotated_egg2.jpg
