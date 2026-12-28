@@ -27,7 +27,6 @@ test('the Shape Face reserves space, works without JavaScript, credits DiceBear,
   assert.match(page, /href="https:\/\/www\.dicebear\.com\/styles\/shape-face\/">Shape Face by DiceBear/);
   assert.match(page, /<button id="not-found-regenerate" class="not-found-regenerate" type="button" aria-label="Generate a new face" title="Generate a new face" disabled>/);
   assert.match(page, /<svg[^>]+width="20" height="20"[^>]+viewBox="0 0 24 24"[^>]+aria-hidden="true" focusable="false">/);
-  assert.match(page, /<path d="M20 3v5h-5"\/><path d="M20 12a8 8 0 1 1-2\.34-5\.66L20 8"\/>/);
   assert.doesNotMatch(page, /robohash|robot/i);
   assert.match(css, /\.not-found \[hidden\] \{ display: none !important; \}/);
   assert.match(css, /\.not-found-illustration[^}]+aspect-ratio: 1/);
@@ -37,6 +36,13 @@ test('the Shape Face reserves space, works without JavaScript, credits DiceBear,
   assert.match(css, /\.not-found-regenerate \{[^}]+width: 44px; height: 44px/);
   assert.match(css, /\.not-found-regenerate svg \{ display: block; width: 20px; height: 20px; overflow: visible; \}/);
   assert.doesNotMatch(css, /animation|transition/);
+});
+
+test('the original reload curve stays unchanged and only its head rotates about the attached tip', () => {
+  assert.match(page, /<path d="M20 3v5h-5" transform="rotate\(-10 20 8\)"\/>/);
+  assert.match(page, /<path d="M20 12a8 8 0 1 1-2\.34-5\.66L20 8"\/>/);
+  const tangent = Math.atan2(8 - 6.34, 20 - 17.66) * 180 / Math.PI;
+  assert.ok(Math.abs((45 - 10) - tangent) < 1);
 });
 
 function setup({ timestamp = 12345, immediate = '' } = {}) {
