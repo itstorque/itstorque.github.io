@@ -57,6 +57,57 @@ Check the markup, styles, and audio behavior with:
 node --test tests/quirks.test.cjs
 ```
 
+## Silent separator strums
+
+Across the site, a mouse or hovering pen catches horizontal section separators
+without clicking. The string bends into a triangle with fixed endpoints and its
+peak beneath the cursor. It remains held without oscillating below **28 pixels**
+of displacement, then slips free and vibrates at the release threshold.
+The defaults are a **4.2 Hz** undamped fundamental, **1.8/s** damping, a maximum
+release kick of **300 px/s**, and a **4.4-second** animation lifetime.
+
+Fast pointer jumps release at the interpolated threshold intersection rather
+than the overshooting cursor position. Leaving the line or window releases the
+last held shape; returning through rest cancels the pull. Scroll, resize, and
+page exit clean up the effect. Touch and dragging do not pluck the strings, and
+reduced-motion preferences disable it. The effect is silent, decorative, and
+does not change layout or intercept clicks.
+
+The default `pluck` model projects the triangular displacement and initial
+velocity onto fixed-end standing waves. Its coefficients are
+`A_n = 2 h sin(n pi p) / (pi^2 n^2 p (1-p))`, where `p` is the fractional release
+position and `h` is the signed displacement. Midpoint plucks suppress even modes;
+one-third plucks suppress multiples of three. A real pluck has infinitely many
+modes; rendering retains up to 64, with a smaller spatial cutoff on narrow lines.
+Released strings can be caught again without accumulating unbounded motion.
+
+The kick uses timestamped cursor velocity perpendicular to the string, including
+coalesced pointer samples:
+`|v_release| = 300 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
+Speed changes the release velocity, not the natural frequencies or mode selection.
+Unresolvable timestamps and releases off an edge/window produce zero initial
+velocity. Frequency is specified independently of visual width; tension and mass
+density are not simulated.
+
+The optional `?strum=harmonic` comparison divides the line into eight equal bands
+and selects one standing wave instead of a physical pluck spectrum. Mode `n` has
+`n` lobes and `n-1` interior nodes. `?strum=pluck` selects the default model.
+
+Individual strings can override defaults with `data-strum-frequency`,
+`data-strum-damping`, `data-strum-threshold`, `data-strum-lifetime`,
+`data-strum-max-velocity`, `data-strum-sensitivity`, `data-strum-max-modes`, and
+`data-strum-model`. `data-strum-string` marks a custom horizontally bordered
+element. After changing attributes, dispatch a bubbling `strum:configure` event
+from that element to cancel its previous pull/vibration and apply the settings.
+Invalid settings disable that string, log an error, and emit `strum:error`.
+`strum:state` reports phase, position, displacement, speed, velocity, and mode count.
+Undamped, critical, and overdamped motion are supported; large waves expand the
+SVG viewport instead of clipping. Lifetime is a rendering cutoff, not damping.
+
+```sh
+node --test tests/separator-strum.test.cjs
+```
+
 ## Theme-aware text selection
 
 Text selection on all layouts uses the active theme's `--c-font-sel-bg` highlight
