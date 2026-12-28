@@ -1,12 +1,5 @@
-function checkFlag() {
-
-  if (emojis_changed === false) {
-     
-    window.setTimeout(checkFlag, 100);
-
-  } else {
-     
-     function applyLog1pToMatrix(matrix) {
+(function renderPinPlot() {
+    function applyLog1pToMatrix(matrix) {
       const result = [];
 
       for (let i = 0; i < matrix.length; i++) {
@@ -67,7 +60,4 @@ function checkFlag() {
 
 
     Plotly.newPlot('plot1', data, layout, {displayModeBar: false});
-  }
-}
-
-checkFlag()
+})();
