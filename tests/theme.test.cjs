@@ -118,6 +118,7 @@ function setup(initialCookies = {}, initialTime = 2000000000000, settings = {}) 
   math.random = () => 0;
   const context = vm.createContext({
     document, Date: Clock, Math: math, console: { log() {} }, localStorage, sessionStorage,
+    performance: { getEntriesByType: () => [{ type: settings.navigationType || 'navigate' }] },
     css_color_stylesheet: false, css_stylesheet_counter: 0, CSS_STYLESHEET_COUNTER_SWITCH: Infinity,
     CustomEvent: class {
       constructor(type, properties) { this.type = type; Object.assign(this, properties); }
@@ -294,6 +295,52 @@ test('Duck Mode restores identically in the head and on load without daily rotat
     assert.equal(state.elements['theme-picker'].hidden, false);
     assert.equal(state.elements['theme-mode-toggle'].title, 'Switch to dark mode');
     assert.equal(state.cookies.get('site_last_visit'), '2000000000000');
+  }
+});
+
+test('refresh restores the previous regular theme before painting, while navigation keeps Duck Mode', () => {
+  for (const theme of ['rosewood', 'plum_rose']) {
+    const state = setup({ site_theme: theme, site_last_visit: '1999999999999' });
+    state.context.activateDuckMode();
+    assert.equal(state.cookies.get('site_theme_before_duck'), theme);
+    state.context.activateDuckMode();
+    assert.equal(state.cookies.get('site_theme_before_duck'), theme);
+    for (const navigationType of ['navigate', 'back_forward', 'reload']) {
+      const next = setup(Object.fromEntries(state.cookies), undefined, { navigationType });
+      const expected = navigationType === 'reload' ? theme : 'duck_mode';
+      assert.equal(next.context.readThemeCookie(), expected);
+      assert.equal(next.context.loadTheme(), expected);
+      assert.equal(next.cookies.get('site_theme'), expected);
+      assert.equal(next.context.is_duck_mode_unlocked(), true);
+      next.startPicker();
+      assert.equal(next.elements['theme-picker'].hidden, false);
+      next.elements['theme-picker-toggle'].emit('click');
+      assertNormalMenuOptions(next);
+    }
+  }
+});
+
+test('Duck Mode can be activated again on a refreshed page without being immediately reset', () => {
+  const state = setup({
+    site_theme: 'duck_mode', site_theme_before_duck: 'rosewood',
+    site_duck_unlocked: '1', site_last_visit: '1999999999999'
+  }, undefined, { navigationType: 'reload' });
+  assert.equal(state.context.loadTheme(), 'rosewood');
+  state.context.activateDuckMode();
+  assert.equal(state.context.readThemeCookie(), 'duck_mode');
+  assert.equal(state.context.loadTheme(), 'duck_mode');
+  assert.equal(state.document.documentElement.dataset.theme, 'duck_mode');
+});
+
+test('refresh safely exits legacy Duck Mode cookies with missing, stale, or invalid previous themes', () => {
+  for (const previous of [undefined, 'duck_mode', 'removed_theme']) {
+    const state = setup({
+      site_theme: 'duck_mode', site_duck_unlocked: '1', site_last_visit: '1999999999999',
+      ...(previous ? { site_theme_before_duck: previous } : {})
+    }, undefined, { navigationType: 'reload' });
+    assert.notEqual(state.context.readThemeCookie(), 'duck_mode');
+    assert.equal(state.context.loadTheme(), 'dark_pistachio');
+    assert.equal(state.context.is_duck_mode_unlocked(), true);
   }
 });
 

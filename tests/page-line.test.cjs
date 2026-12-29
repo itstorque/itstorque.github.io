@@ -62,7 +62,7 @@ class Element {
 function setup({
   width = 1164, hidden = false, bank, article = false, observer = true,
   themeError = false, random = () => .25, storage = new Map(),
-  navigationType = 'navigate', storageFailure, mood
+  navigationType = 'navigate', storageFailure, mood, authorMode = false
 } = {}) {
   let now = 0;
   let timerId = 0;
@@ -99,6 +99,7 @@ function setup({
   ].map(selector => [selector, new Element()]));
   const line = new Element();
   line.dataset.expanded = 'false';
+  if (authorMode) line.dataset.authorMode = 'true';
   if (mood) line.dataset.duckMood = mood;
   line.clientWidth = width;
   line.selectors = selectors;
@@ -179,6 +180,8 @@ function setup({
     drops: selectors['.duck-drops'], parade: selectors['.duck-parade'],
     get paints() { return paints; },
     open: () => toggle.fire('click'),
+    movePointer: (clientX = 32, clientY = 22, pointerType = 'mouse') =>
+      document.fire('pointermove', { pointerType, clientX, clientY }),
     type: word => [...word].forEach(key => press(key)),
     activeAdvance: ms => {
       for (let elapsed = 0; elapsed < ms; elapsed += 1000) {
@@ -199,6 +202,94 @@ test('the bar has separate native toggle, duck, and paintbrush surfaces, never n
   assert.match(layout, /role="status" aria-live="polite" aria-atomic="true" hidden/);
   assert.ok(layout.indexOf('duck-hot-takes.js') < layout.indexOf('resources/page-line.js'));
   assert.match(layout, /{% include duck_treasures\.html %}/);
+});
+
+test('Author Mode opens the duck bar even on reload, prevents collapse, and restores the ordinary bar on exit', () => {
+  const state = setup({ authorMode: true, navigationType: 'reload' });
+  assert.equal(state.line.dataset.expanded, 'true');
+  assert.equal(state.scene.hidden, false);
+  assert.equal(state.toggle.disabled, true);
+  state.press('Escape');
+  assert.equal(state.line.dataset.expanded, 'true');
+  delete state.line.dataset.authorMode;
+  state.window.fire('author-mode-change', { detail: { active: false } });
+  assert.equal(state.line.dataset.expanded, 'false');
+  assert.equal(state.scene.hidden, true);
+  assert.equal(state.toggle.disabled, false);
+  state.open();
+  assert.equal(state.line.dataset.expanded, 'true');
+});
+
+test('enabling Author Mode on the settings page expands the duck immediately', () => {
+  const state = setup();
+  state.line.dataset.authorMode = 'true';
+  state.window.fire('author-mode-change', { detail: { active: true } });
+  assert.equal(state.line.dataset.expanded, 'true');
+  assert.equal(state.toggle.disabled, true);
+});
+
+test('Author Mode never schedules treasure drops, including after activity, visibility changes, or cached returns', () => {
+  const state = setup({ authorMode: true });
+  assert.equal(state.drops.hidden, true);
+  assert.equal(state.drops.inert, true);
+  assert.equal(state.timers.size, 1, 'only the idle timer is scheduled');
+  state.activeAdvance(60000);
+  state.document.hidden = true;
+  state.document.fire('visibilitychange');
+  state.document.hidden = false;
+  state.document.fire('visibilitychange');
+  state.window.fire('pagehide', { persisted: true });
+  state.window.fire('pageshow', { persisted: true });
+  state.activeAdvance(30000);
+  assert.equal(state.drops.children.length, 0);
+  assert.equal(state.timers.size, 1);
+  assert.equal(state.line.dataset.expanded, 'true');
+});
+
+test('enabling Author Mode clears falling treasures and pending drops; normal drops work again after exit', () => {
+  const state = setup();
+  state.open();
+  state.activeAdvance(45000);
+  assert.equal(state.drops.children.length, 4);
+  const brush = state.drops.children.find(child => child.dataset.item === 'paintbrush');
+  assert.ok(brush);
+  state.document.activeElement = brush;
+  const pendingDrop = [...state.timers.values()].find(timer => timer.callback.name === 'dropTreasure');
+  assert.ok(pendingDrop);
+  state.line.dataset.authorMode = 'true';
+  state.window.fire('author-mode-change', { detail: { active: true } });
+  assert.equal(state.drops.children.length, 0);
+  assert.equal(state.drops.hidden, true);
+  assert.equal(state.drops.inert, true);
+  assert.equal(state.document.activeElement, state.duck);
+  assert.ok([...state.timers.values()].every(timer => timer.callback.name !== 'dropTreasure'));
+  pendingDrop.callback();
+  state.activeAdvance(30000);
+  assert.equal(state.drops.children.length, 0);
+  delete state.line.dataset.authorMode;
+  state.window.fire('author-mode-change', { detail: { active: false } });
+  state.open();
+  assert.equal(state.drops.hidden, false);
+  assert.equal(state.drops.inert, false);
+  state.advance(11000);
+  assert.equal(state.drops.children.length, 1);
+});
+
+test('Author Mode starts open on every navigation type even when ordinary duck storage says closed', () => {
+  for (const navigationType of ['navigate', 'reload', 'back_forward']) {
+    const state = setup({
+      authorMode: true, navigationType, storage: new Map([['duck-bar-open', 'false']])
+    });
+    assert.equal(state.line.dataset.expanded, 'true', navigationType);
+    assert.equal(state.toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(state.scene.hidden, false);
+    assert.equal(state.toggle.disabled, true);
+    state.window.fire('pagehide', { persisted: true });
+    state.window.fire('pageshow', { persisted: true });
+    assert.equal(state.line.dataset.expanded, 'true');
+    state.press('Escape');
+    assert.equal(state.line.dataset.expanded, 'true');
+  }
 });
 
 test('the bar rests at 8px, teases at 12px, and expands to exactly six times its resting height', () => {
@@ -558,7 +649,7 @@ test('duck clicks use the editable plain-text bank without immediate repeats or 
 test('the duck pauses for the full latest bubble, then resumes even while hovered and focused', () => {
   const state = setup({ bank: ['quack.'] });
   state.open();
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
+  state.movePointer();
   state.duck.focus();
   state.duck.fire('click');
   assert.equal(state.line.hasAttribute('data-ignore-hover'), true);
@@ -589,21 +680,21 @@ test('the duck pauses for the full latest bubble, then resumes even while hovere
 test('a fresh hover pauses again after a click, and closing or hiding the scene resets the hover exception', () => {
   const state = setup({ bank: ['quack.'] });
   state.open();
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
+  state.movePointer();
   state.duck.fire('click');
   state.advance(4000);
   assert.equal(state.line.hasAttribute('data-ignore-hover'), true);
-  state.duck.fire('pointerleave');
+  state.movePointer(400, 400);
   assert.equal(state.line.hasAttribute('data-hovered'), false);
   assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
+  state.movePointer();
   assert.equal(state.line.hasAttribute('data-hovered'), true);
   assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
   state.duck.fire('click');
   state.open();
   assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
   state.open();
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
+  state.movePointer();
   state.duck.fire('click');
   state.document.hidden = true;
   state.document.fire('visibilitychange');
@@ -618,7 +709,7 @@ test('keyboard or touch activation without a current hover does not disable the 
   state.duck.fire('click');
   assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
   state.advance(4000);
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
+  state.movePointer();
   assert.equal(state.line.hasAttribute('data-hovered'), true);
   assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
 });
@@ -751,19 +842,87 @@ test('paintbrushes activate Duck Mode and are consumed only on success', () => {
 test('hover pauses the duck and moves its head and gaze unless that hover was just clicked', () => {
   const state = setup();
   state.open();
-  state.duck.fire('pointerenter', { pointerType: 'mouse' });
-  state.duck.fire('pointermove', { pointerType: 'mouse', clientX: 48, clientY: 28 });
+  state.movePointer(48, 28);
   assert.equal(state.line.hasAttribute('data-hovered'), true);
   assert.ok(Math.abs(Number.parseFloat(state.sprite.properties.get('--duck-head-angle')) + 3.2) < .001);
   assert.ok(Number.parseFloat(state.sprite.properties.get('--duck-gaze-x')) > 0);
   assert.ok(Number.parseFloat(state.sprite.properties.get('--duck-gaze-y')) > 0);
-  state.duck.fire('pointerleave');
+  state.movePointer(400, 400);
   assert.equal(state.line.hasAttribute('data-hovered'), false);
-  state.duck.fire('pointerenter', { pointerType: 'touch' });
+  state.movePointer(32, 22, 'touch');
   assert.equal(state.line.hasAttribute('data-hovered'), false);
   assert.match(spriteSource, /class="pixel-duck-head"/);
   assert.match(css, /:is\(\[data-speaking\],\[data-sleeping\],\[data-horrified\],\[data-hovered\]:not\(\[data-ignore-hover\]\)\) \.page-line-walker,[\s\S]*animation-play-state:paused/);
   assert.match(css, /\.duck-drop,:where\(\.duck-snores span\)\)\{animation-play-state:running\}/);
+});
+
+test('cursor attention reaches exactly 160px from the duck in visitor and Author Mode', () => {
+  for (const authorMode of [false, true]) {
+    const state = setup({ authorMode });
+    if (!authorMode) state.open();
+    state.movePointer(192, 22);
+    assert.equal(state.line.hasAttribute('data-hovered'), true);
+    assert.equal(Number.parseFloat(state.sprite.properties.get('--duck-head-angle')), -2);
+    assert.equal(Number.parseFloat(state.sprite.properties.get('--duck-gaze-x')), .5);
+    state.movePointer(193, 22);
+    assert.equal(state.line.hasAttribute('data-hovered'), false);
+    state.movePointer(32, 182);
+    assert.equal(state.line.hasAttribute('data-hovered'), true);
+    assert.equal(Number.parseFloat(state.sprite.properties.get('--duck-gaze-y')), .4);
+    state.movePointer(32, 183);
+    assert.equal(state.line.hasAttribute('data-hovered'), false);
+    state.movePointer(132, 122);
+    assert.equal(state.line.hasAttribute('data-hovered'), true);
+    state.movePointer(152, 142);
+    assert.equal(state.line.hasAttribute('data-hovered'), false);
+    state.duck.rect = { left: 100, top: 50, bottom: 94 };
+    state.movePointer(280, 72);
+    assert.equal(state.line.hasAttribute('data-hovered'), true);
+    state.movePointer(281, 72);
+    assert.equal(state.line.hasAttribute('data-hovered'), false);
+  }
+});
+
+test('moving within the larger attention area preserves the post-click walking exception until leaving it', () => {
+  const state = setup({ bank: ['quack.'] });
+  state.open();
+  state.movePointer(132, 22);
+  state.duck.fire('click');
+  state.advance(4000);
+  state.movePointer(140, 22);
+  assert.equal(state.line.hasAttribute('data-hovered'), true);
+  assert.equal(state.line.hasAttribute('data-ignore-hover'), true);
+  assert.equal(state.line.hasAttribute('data-speaking'), false);
+  state.movePointer(193, 22);
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
+  assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
+  state.movePointer(132, 22);
+  assert.equal(state.line.hasAttribute('data-hovered'), true);
+  assert.equal(state.line.hasAttribute('data-ignore-hover'), false);
+});
+
+test('cursor attention ignores touch and closed scenes, and clears on window exit, blur, and hidden scenes', () => {
+  const state = setup();
+  state.movePointer();
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
+  assert.equal(state.sprite.properties.has('--duck-head-angle'), false);
+  state.open();
+  state.movePointer(32, 22, 'touch');
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
+  state.movePointer(132, 22, 'pen');
+  assert.equal(state.line.hasAttribute('data-hovered'), true);
+  state.movePointer(400, 400, 'touch');
+  assert.equal(state.line.hasAttribute('data-hovered'), true);
+  state.document.fire('pointerleave');
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
+  state.movePointer();
+  state.window.fire('blur');
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
+  state.movePointer();
+  state.document.hidden = true;
+  state.document.fire('visibilitychange');
+  state.movePointer();
+  assert.equal(state.line.hasAttribute('data-hovered'), false);
 });
 
 test('quack or the Konami code opens a teal bar and creates exactly 20 decorative extra ducks', () => {

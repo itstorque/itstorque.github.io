@@ -49,13 +49,21 @@ The page makes room for the expanded bar so navigation remains usable.
 Click the empty bar again or press Escape to close it. Clicking the duck instead
 shows a random line from [the editable hot-take bank](./resources/duck-hot-takes.js).
 It pauses until the bubble disappears, then resumes even while hovered or focused.
-Ordinary hover pauses it; after a click, move off and hover again to rearm that pause.
+The duck notices a mouse or hovering pen within **160px of its center**, turns
+toward the cursor, and pauses its ordinary walk. This larger awareness area works
+in both visitor and Author Mode without enlarging the duck's clickable button.
+After a click, leave the awareness area and return to rearm that pause.
+Touch does not trigger cursor attention.
 The duck also drops little treasures that fall down the page and offscreen,
 naps after 30 seconds of inactivity, and
 celebrates finishing a blog. Type `quack` or the Konami code outside form fields
 for a 20-duck parade. A dropped paintbrush unlocks orange-and-yellow Duck Mode;
 hover or keyboard-focus the falling brush to pause it before clicking.
 Duck Mode never appears in the Themes dropdown, even after it has been unlocked.
+Its palette follows page navigation, but refreshing returns to the last committed
+normal theme (or dark pistachio if none was saved). The unlock remains available,
+and the paintbrush can activate Duck Mode again on the refreshed page. Author Mode
+is independent and remains enabled across refreshes.
 The bar's open/closed state follows navigation in the same tab, including
 Back/Forward, but resets on any refresh (normal or hard). Only that state is
 saved in `sessionStorage`; each new page starts with a fresh duck spawn and no
@@ -159,8 +167,13 @@ Both models are silent and leave the existing frog interaction unchanged.
 
 #### String playground
 
-Open `/string-lab/` to tune one string using the
-[interactive playground](./string-lab.html). Sliders control frequency, damping,
+The [interactive playground](./experiments/string-lab/index.html) is source only.
+Jekyll excludes the entire `experiments/` directory from local and production
+builds, including the sitemap. Keep experiment-specific assets in that directory.
+The old `/string-lab/` route is retired. This does not hide files in a public
+Git repository.
+
+Sliders control frequency, damping,
 release distance, animation duration, maximum release kick, swipe sensitivity,
 mode cutoff, and visual string width. A selector switches between the physical
 pluck and single-harmonic comparison models. Defaults can be restored, and the
@@ -284,10 +297,64 @@ bundle exec ruby tests/new_post_reminder_test.rb
 node --test tests/new_post_reminder.test.mjs tests/subscribe.test.cjs
 ```
 
+## Author Mode
+
+Visit `/author/` on each browser you want to opt in. The unlisted page has
+`noindex` metadata, is excluded from the sitemap, and is not linked from navigation
+or listed in `robots.txt`. Its toggle saves `authorMode: "true"` or `"false"` in
+local storage and shows an explicit **Active / Off** status across reloads.
+This is a convenience feature, **not authentication or access control**.
+
+When active, the fixed duck bar stays open: the duck wears a large orange construction helmet,
+and **Show unpublished posts** and **Exit Author Mode** appear alongside it.
+The bar opens automatically on page load, navigation, and reload, regardless of
+the ordinary duck bar's saved state. Its text and controls use the duck
+bubble's high-contrast ink-and-paper palette rather than theme accent colors,
+so they remain readable in every theme. On small screens, the bar grows to fit
+the controls without covering navigation.
+Treasure drops are disabled in Author Mode. Enabling it clears any falling
+treasures and cancels pending drops; the ordinary duck still drops treasures
+when opened outside Author Mode.
+Exit removes the browser's
+`authorMode` flag, immediately hides author controls and unpublished previews,
+and cancels any pending lookup. Changes also synchronize across tabs.
+Ordinary visitors see no author UI and make **zero GitHub API requests**.
+Storage errors are reported on the settings page (and in the console); failed
+storage writes cannot enable the mode.
+
+The browser fetches open issues from the public `itstorque/itstorque.github.io`
+GitHub REST API, without credentials or a PAT. The existing workflow has no
+reminder label: reminders are matched by **both** the title prefix
+`Review and send blog newsletter:` and the repository-specific
+`<!-- new-post-reminder:itstorque/itstorque.github.io:RUN_ID -->` body marker.
+Pull requests and unrelated issues are excluded; paginated results are supported.
+These are **manual newsletter-send reminders for newly public posts**, not
+scheduled draft-publication reminders. Keep the frontend filter in sync if the
+workflow changes.
+Open reminder links have a red background with high-contrast white text to draw
+attention. Empty lists and unavailable reminders keep the normal bar styling.
+
+Results (including empty lists) are cached in session storage for **20 minutes**.
+Network errors, timeouts, invalid responses, and HTTP 403/429 do not disrupt the
+site; the bar offers a GitHub issues link and failed lookups are also cached for
+20 minutes to avoid retrying on every reload. No automatic polling occurs.
+
+The duck bar's **Show unpublished posts** checkbox saves `showUnpublished`, which
+defaults to off. Only when both flags are true does the blog archive show posts
+whose `post_published` metadata is false, with an **Unpublished** badge. This
+replaces the old `?dev` archive shortcut. The site already builds these posts
+publicly: hiding them from the index is not privacy. Posts excluded by Jekyll
+(such as `published: false`) are not added back to the build.
+
+```sh
+node --test tests/author-mode.test.cjs tests/page-line.test.cjs
+```
+
 ### Site build
 
 ```sh
 bundle exec jekyll build
+EXPERIMENTS_BUILD_CHECK=1 node --test tests/string-lab.test.cjs
 ```
 
 The workflow scripts and tests are excluded from the generated website.

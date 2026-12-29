@@ -23,6 +23,7 @@
   if (!validBank) console.error('The duck hot-take bank must contain at least one nonempty string.');
 
   const idleAfter = 30000;
+  const attentionRadius = 160;
   const openStateKey = 'duck-bar-open';
   const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
   let lastTake = -1;
@@ -118,8 +119,31 @@
     clearTimeout(dropTimer);
     hideSpeech();
     clearParade();
+    clearAttention();
+  }
+
+  function clearAttention() {
     line.removeAttribute('data-hovered');
     line.removeAttribute('data-ignore-hover');
+  }
+
+  function trackCursor(event) {
+    if (event.pointerType === 'touch' || !isActive() ||
+      !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    const rect = duck.getBoundingClientRect();
+    const dx = event.clientX - rect.left - 20;
+    const dy = event.clientY - rect.top - 22;
+    if (Math.hypot(dx, dy) > attentionRadius) {
+      clearAttention();
+      return;
+    }
+    line.setAttribute('data-hovered', '');
+    const facing = getComputedStyle(sprite).transform.startsWith('matrix(-1') ? -1 : 1;
+    const gaze = dx / 20 * facing;
+    const gazeY = (event.clientY - rect.top - 14) / 20;
+    sprite.style.setProperty('--duck-head-angle', `${-8 + Math.max(-1, Math.min(1, gaze)) * 6}deg`);
+    sprite.style.setProperty('--duck-gaze-x', `${Math.max(-.5, Math.min(.5, gaze * .5))}px`);
+    sprite.style.setProperty('--duck-gaze-y', `${Math.max(-.4, Math.min(.4, gazeY * .4))}px`);
   }
 
   function savedExpanded() {
@@ -146,6 +170,11 @@
   }
 
   function setExpanded(expanded, persist = true) {
+    const authorMode = line.dataset.authorMode === 'true';
+    if (authorMode) {
+      expanded = true;
+      persist = false;
+    }
     if (expanded && line.dataset.expanded !== 'true') {
       const phase = Math.random();
       const position = phase < .5 ? phase * 2 : (1 - phase) * 2;
@@ -158,8 +187,12 @@
     toggle.setAttribute('aria-label', expanded ? 'Hide little pixel duck' : 'Show a little pixel duck');
     scene.hidden = !expanded;
     scene.inert = !expanded;
-    drops.hidden = !expanded;
-    drops.inert = !expanded;
+    if (authorMode) {
+      if (drops.contains(document.activeElement)) duck.focus({ preventScroll: true });
+      drops.replaceChildren();
+    }
+    drops.hidden = !expanded || authorMode;
+    drops.inert = !expanded || authorMode;
     if (expanded) {
       line.toggleAttribute('data-horrified', horrified);
       lastActivity = Date.now();
@@ -188,6 +221,15 @@
     line.dataset.pixelDuckReady = 'true';
   }
 
+  window.addEventListener('author-mode-change', event => {
+    toggle.disabled = event.detail.active;
+    setExpanded(event.detail.active, !event.detail.active);
+    const exit = line.querySelector('.author-mode-exit');
+    if (!event.detail.active && exit && document.activeElement === exit) {
+      toggle.focus({ preventScroll: true });
+    }
+  });
+
   function setPace() {
     const distance = Math.max(0, line.clientWidth - 64);
     line.style.setProperty('--page-line-walk-duration', `${Math.max(4, distance * 2 / 55)}s`);
@@ -205,8 +247,12 @@
     return dropBag.pop();
   }
 
+  function canDropTreasure() {
+    return isActive() && line.dataset.authorMode !== 'true' && !line.hasAttribute('data-sleeping');
+  }
+
   function dropTreasure() {
-    if (!isActive() || line.hasAttribute('data-sleeping')) return;
+    if (!canDropTreasure()) return;
     const item = nextDrop();
     const treasure = document.createElement(item === 'paintbrush' ? 'button' : 'span');
     treasure.className = 'duck-drop';
@@ -254,7 +300,7 @@
 
   function scheduleDrop() {
     clearTimeout(dropTimer);
-    if (isActive() && !line.hasAttribute('data-sleeping')) {
+    if (canDropTreasure()) {
       dropTimer = setTimeout(dropTreasure, 9000 + Math.random() * 7000);
     }
   }
@@ -313,26 +359,13 @@
     lastTake = index;
     speak(takes[index]);
   });
-  duck.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch') return;
-    line.setAttribute('data-hovered', '');
-  });
-  duck.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return;
-    const rect = duck.getBoundingClientRect();
-    const facing = getComputedStyle(sprite).transform.startsWith('matrix(-1') ? -1 : 1;
-    const gaze = (event.clientX - rect.left - 20) / 20 * facing;
-    const gazeY = (event.clientY - rect.top - 14) / 20;
-    sprite.style.setProperty('--duck-head-angle', `${-8 + Math.max(-1, Math.min(1, gaze)) * 6}deg`);
-    sprite.style.setProperty('--duck-gaze-x', `${Math.max(-.5, Math.min(.5, gaze * .5))}px`);
-    sprite.style.setProperty('--duck-gaze-y', `${Math.max(-.4, Math.min(.4, gazeY * .4))}px`);
-  });
-  duck.addEventListener('pointerleave', () => {
-    line.removeAttribute('data-hovered');
-    line.removeAttribute('data-ignore-hover');
-  });
-
-  document.addEventListener('pointermove', activity, { passive: true });
+  duck.addEventListener('pointerenter', trackCursor);
+  document.addEventListener('pointermove', event => {
+    activity();
+    trackCursor(event);
+  }, { passive: true });
+  document.addEventListener('pointerleave', clearAttention);
+  window.addEventListener('blur', clearAttention);
   document.addEventListener('pointerdown', activity, { passive: true });
   document.addEventListener('keydown', event => {
     activity();
@@ -377,5 +410,5 @@
   if (window.performance.getEntriesByType('navigation')[0]?.type === 'reload') saveExpanded(false);
   restoreExpanded();
   syncVisibility();
-  toggle.disabled = false;
+  toggle.disabled = line.dataset.authorMode === 'true';
 })();

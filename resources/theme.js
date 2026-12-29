@@ -5,6 +5,13 @@ function setThemeCookie(current_theme) {
 	var expire = new Date();
 
 	expire.setTime(today.getTime() + default_expiration);
+	if (current_theme === 'duck_mode') {
+		const previous = readCookie(cookieName) || 'dark_pistachio';
+		if (previous !== 'duck_mode') {
+			document.cookie = 'site_theme_before_duck=' + previous
+				+ ';expires=' + expire.toGMTString() + ';path=/;SameSite=Lax';
+		}
+	}
 	document.cookie = cookieName+"="+current_theme
 		+ ";expires="+expire.toGMTString()+";path=/;";
 	if (is_duck_mode_unlocked()) {
@@ -20,16 +27,23 @@ function readCookie(name) {
 
 function readThemeCookie() {
 	const theme = readCookie('site_theme') || 'dark_pistachio';
-	return theme === 'duck_mode' && !is_duck_mode_unlocked() ? 'dark_pistachio' : theme;
+	if (theme === 'duck_mode') {
+		if (!is_duck_mode_unlocked()) return 'dark_pistachio';
+		if (!theme_initialized && window.performance?.getEntriesByType('navigation')[0]?.type === 'reload') {
+			const previous = readCookie('site_theme_before_duck');
+			return previous && previous !== 'duck_mode' ? previous : 'dark_pistachio';
+		}
+	}
+	return theme;
 }
 
+var theme_initialized = false;
 var duck_mode_unlocked = false;
 function is_duck_mode_unlocked() {
 	return duck_mode_unlocked || readCookie('site_duck_unlocked') === '1';
 }
 
-// Both cookies last 350 days, refreshed on each committed theme/load, even after exit.
-// A saved Duck Mode never rotates on load.
+// Theme and unlock cookies last 350 days; refresh restores the pre-Duck theme.
 // The classic script declaration exposes window.activateDuckMode() to the paintbrush.
 function activateDuckMode() {
 	duck_mode_unlocked = true;
@@ -94,6 +108,7 @@ function set_theme(theme, skip_anim=false) {
 	console.log("Changing theme to " + theme)
 	setThemeCookie(theme)
 	apply_theme(theme)
+	theme_initialized = true;
 	document.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme } }));
 	if (!skip_anim) {
 		theme_swap_button = document.getElementById("next_theme");

@@ -5,7 +5,7 @@ baseurl: ''
 url: 'https://www.itstorque.com'
 og_image: "https://www.itstorque.com/resources/portraits/portrait-main.jpg"
 github_username: itstorque
-# Profile links for the homepage Person JSON-LD (sameAs); same links as index.md
+# Profile links for the homepage Person JSON-LD (sameAs); see _layouts/classic_home.html
 author_same_as:
   - "https://github.com/itstorque"
   - "https://www.linkedin.com/in/torqued/"
@@ -35,6 +35,7 @@ exclude:
   - vendor
   - README.md
   - eastereggs.md
+  - experiments
   - serve.sh
   - scripts
   - tests
@@ -75,8 +76,3 @@ defaults:
       title: Untitled Blog Post
       post_published: false
       emoji: 📝
-  -
-    scope:
-      path: "depricated.md"
-    values:
-      noindex: true

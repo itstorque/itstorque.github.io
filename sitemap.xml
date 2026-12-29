@@ -4,8 +4,7 @@ sitemap: false
 ---
 {%- comment -%}
 Overrides jekyll-sitemap. Lists public HTML pages and published blog posts only.
-Post rule mirrors blog.md (`if post.post_published`); URLs mirror share_url in
-_includes/head.html (no trailing "/index").
+URLs mirror share_url in _includes/head.html (no trailing "/index").
 {%- endcomment -%}
 {%- assign latest_post_date = nil -%}
 {%- for post in site.blog_posts -%}

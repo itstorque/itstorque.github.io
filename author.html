@@ -1,0 +1,18 @@
+---
+title: Author Mode
+layout: classic
+classic: true
+permalink: /author/
+sitemap: false
+noindex: true
+include_side_nav: false
+---
+<main id="top" class="site-main archive author-settings">
+  <header class="archive-header"><h1>Author Mode</h1></header>
+  <p>Enable this browser to see newsletter reminders in the duck bar.</p>
+  <p class="author-state" role="status" aria-live="polite">Author Mode: <strong id="author-mode-state">Off</strong></p>
+  <button id="author-mode-toggle" type="button" aria-pressed="false" disabled>Enable Author Mode</button>
+  <p id="author-settings-error" role="status" aria-live="polite" hidden></p>
+  <p><a href="{{ '/' | relative_url }}">Home</a> &middot; <a href="{{ '/blog' | relative_url }}">Blog</a></p>
+  <noscript>JavaScript and local storage are required to enable Author Mode.</noscript>
+</main>

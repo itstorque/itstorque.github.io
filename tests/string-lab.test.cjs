@@ -3,18 +3,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-const { controls, defaults, validateValue, readSettings, settingsURL } = require('../resources/string-lab.js');
+const { controls, defaults, validateValue, readSettings, settingsURL } = require('../experiments/string-lab/string-lab.js');
 const { settingsDefaults } = require('../resources/separator-strum.js');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'string-lab.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'resources/css/string-lab.css'), 'utf8');
-const source = fs.readFileSync(path.join(root, 'resources/string-lab.js'), 'utf8');
+const lab = path.join(root, 'experiments/string-lab');
+const html = fs.readFileSync(path.join(lab, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(lab, 'string-lab.css'), 'utf8');
+const source = fs.readFileSync(path.join(lab, 'string-lab.js'), 'utf8');
 
 test('the classic noindex page loads the dedicated assets and provides exactly one padded string', () => {
-  assert.match(html, /^---\nlayout: classic\nclassic: true\npermalink: \/string-lab\/\ntitle: String playground\nnoindex: true\n---/);
-  assert.match(html, /resources\/css\/string-lab\.css/);
-  assert.match(html, /<script[^>]+resources\/string-lab\.js[^>]+defer>/);
+  assert.match(html, /^---\nlayout: classic\nclassic: true\npermalink: \/experiments\/string-lab\/\ntitle: String playground\nnoindex: true\nsitemap: false\n---/);
+  assert.match(html, /href="string-lab\.css"/);
+  assert.match(html, /<script src="string-lab\.js" defer>/);
   assert.equal((html.match(/data-strum-string\b/g) || []).length, 1);
   assert.match(html, /<div id="string-lab-string"[^>]+data-strum-string/);
   assert.match(html, /Fixed end/);
@@ -27,6 +28,16 @@ test('the classic noindex page loads the dedicated assets and provides exactly o
   assert.doesNotMatch(html, /<section\b|<hr\b/);
   assert.match(css, /@media \(max-width: 560px\)/);
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\)/);
+});
+
+test('Jekyll omits experiments, the old playground route and its assets from the site and sitemap', {
+  skip: !process.env.EXPERIMENTS_BUILD_CHECK
+}, () => {
+  const site = path.join(root, '_site');
+  for (const file of ['experiments', 'string-lab', 'string-lab.html', 'resources/string-lab.js', 'resources/css/string-lab.css']) {
+    assert.equal(fs.existsSync(path.join(site, file)), false, `${file} must not be published`);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8'), /\/experiments\/|\/string-lab\b/);
 });
 
 const expected = {
@@ -97,7 +108,7 @@ test('playground defaults match the site-wide engine and explicit bookmarks reta
     frequency: 3, damping: 2, threshold: 28, lifetime: 8, maxVelocity: 240,
     sensitivity: 900, maxModes: 32, model: 'pluck', width: 720
   };
-  const url = new URL(settingsURL('https://itstorque.com/string-lab/', preset));
+  const url = new URL(settingsURL('https://itstorque.com/experiments/string-lab/', preset));
   assert.deepEqual(readSettings(url.search), { settings: preset, errors: [] });
 });
 
@@ -134,8 +145,8 @@ test('invalid URL values, off-step values, duplicates, and malformed numbers are
 
 test('bookmarks round-trip settings, preserve unrelated parameters/hash, and reject invalid settings', () => {
   const settings = { ...defaults(), width: 200, model: 'harmonic', maxModes: 1, frequency: .5 };
-  const url = new URL(settingsURL('https://itstorque.com/string-lab/?other=keep&width=400&width=600#tune', settings));
-  assert.equal(url.pathname, '/string-lab/');
+  const url = new URL(settingsURL('https://itstorque.com/experiments/string-lab/?other=keep&width=400&width=600#tune', settings));
+  assert.equal(url.pathname, '/experiments/string-lab/');
   assert.equal(url.hash, '#tune');
   assert.equal(url.searchParams.get('other'), 'keep');
   assert.equal(url.searchParams.getAll('width').length, 1);
@@ -185,7 +196,7 @@ function setup({ search = '', reduced = false, fine = true, engineError = '' } =
     },
     document: { getElementById: id => elements.get(id) },
     window: {
-      location: { search, href: `https://itstorque.com/string-lab/${search}#tune` },
+      location: { search, href: `https://itstorque.com/experiments/string-lab/${search}#tune` },
       addEventListener: (name, callback) => { windowListeners[name] = callback; },
       matchMedia: query => {
         const media = {
