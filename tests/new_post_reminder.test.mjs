@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReminder, issuePayload, summary, BUTTONDOWN_COMPOSE, BUTTONDOWN_DASHBOARD } from '../scripts/new_post_reminder.mjs';
+import { createReminder, issuePayload, retryContext, summary, BUTTONDOWN_COMPOSE, BUTTONDOWN_DASHBOARD } from '../scripts/new_post_reminder.mjs';
 
 const repository = 'itstorque/itstorque.com';
 const runId = '123456';
@@ -8,11 +8,14 @@ const manifest = {
   before: 'a'.repeat(40),
   after: 'b'.repeat(40),
   new_posts: [
-    { title: 'First', url: 'https://www.itstorque.com/blog/first' },
-    { title: 'Second', url: 'https://www.itstorque.com/blog/second/index' },
+    { title: 'First', url: 'https://www.itstorque.com/blog/first', body: '<p>First full post</p>' },
+    { title: 'Second', url: 'https://www.itstorque.com/blog/second/index', body: '<p>Second full post</p>' },
   ],
 };
-const options = { manifest, repository, runId, token: 'test-token' };
+const options = {
+  manifest, repository, runId, token: 'test-token', buttondownToken: 'test-buttondown-key',
+  buttondownRequest: async (url, init) => response(init.method ? { id: 'draft-id', status: 'draft' } : { results: [] }),
+};
 const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
 
 test('one issue per push includes all posts, assignee, compose/dashboard and manual checklist', async () => {
@@ -32,6 +35,9 @@ test('one issue per push includes all posts, assignee, compose/dashboard and man
   for (const post of manifest.new_posts) assert.ok(payload.body.includes(post.url));
   assert.ok(payload.body.includes(BUTTONDOWN_COMPOSE));
   assert.ok(payload.body.includes(BUTTONDOWN_DASHBOARD));
+  assert.match(payload.body, /Open prepopulated draft/);
+  assert.match(payload.body, /https:\/\/buttondown\.com\/emails\/draft-id/);
+  assert.match(payload.body, /Open blank compose/);
   assert.match(payload.body, /Review the deployed site/);
   assert.match(payload.body, /compose and write\/review/);
   assert.match(payload.body, /test email manually/);
@@ -136,9 +142,105 @@ test('GitHub creation failure is explicit and is not automatically retried', asy
 });
 
 test('results summarize created and reused reminders without sending email', () => {
-  for (const status of ['created', 'already-exists']) {
+  for (const status of ['created', 'already-exists', 'updated']) {
     const text = summary({ status, count: 2, url: 'https://github.com/issues/2' });
     assert.ok(text.includes('https://github.com/issues/2'));
     assert.match(text, /No subscriber email was sent/);
   }
+});
+
+test('manual retry updates the same issue and preserves notes, marker, and checked items', async () => {
+  const old = issuePayload(manifest, repository, runId).body
+    .replace(/<!-- newsletter-options:start -->[\s\S]*?<!-- newsletter-options:end -->/,
+      `[Buttondown compose](${BUTTONDOWN_COMPOSE}) · [Buttondown dashboard](${BUTTONDOWN_DASHBOARD})`)
+    .replace('\n\n## Manual newsletter checklist', '\n\nNotes between the links and checklist.\n\n## Manual newsletter checklist')
+    .replace('- [ ] Review the deployed site', '- [x] Review the deployed site') + '\n\nMy personal notes.';
+  const calls = [];
+  const result = await createReminder({
+    ...options, retryIssueNumber: '16',
+    request: async (url, init) => {
+      calls.push([url, init]);
+      return response({ state: 'open', title: 'Review and send blog newsletter: 2 new posts', body: old, html_url: 'https://github.com/issues/16' });
+    },
+  });
+  assert.equal(result.status, 'updated');
+  assert.equal(result.url, 'https://github.com/issues/16');
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(([url]) => url.endsWith('/issues/16')));
+  assert.equal(calls[1][1].method, 'PATCH');
+  const body = JSON.parse(calls[1][1].body).body;
+  assert.match(body, /Open prepopulated draft/);
+  assert.match(body, /Open blank compose/);
+  assert.match(body, /My personal notes/);
+  assert.match(body, /Notes between the links and checklist/);
+  assert.match(body, /- \[x\] Review the deployed site/);
+  assert.ok(body.includes(issuePayload(manifest, repository, runId).marker));
+  assert.equal(body.match(/## Newsletter options/g).length, 1);
+});
+
+test('retrying an upgraded issue replaces only its managed options', async () => {
+  const old = issuePayload(manifest, repository, runId, 'https://buttondown.com/emails/old-draft').body
+    .replace('\n\n## Manual newsletter checklist', '\n\nKeep this note.\n\n## Manual newsletter checklist');
+  let body;
+  await createReminder({
+    ...options, retryIssueNumber: '16',
+    request: async (url, init) => {
+      if (init.method) body = JSON.parse(init.body).body;
+      return response({ state: 'open', title: 'Review and send blog newsletter: 2 new posts', body: old, html_url: 'https://github.com/issues/16' });
+    },
+  });
+  assert.match(body, /Keep this note/);
+  assert.ok(!body.includes('old-draft'));
+  assert.match(body, /draft-id/);
+  assert.equal(body.match(/newsletter-options:start/g).length, 1);
+  assert.equal(body.match(/## Newsletter options/g).length, 1);
+});
+
+test('missing options or a failed draft never overwrites the issue', async () => {
+  await assert.rejects(createReminder({
+    ...options, retryIssueNumber: '16',
+    buttondownRequest: async () => assert.fail('No draft should be created'),
+    request: async (url, init) => {
+      assert.equal(init.method, undefined);
+      return response({
+        state: 'open', title: 'Review and send blog newsletter: 2 new posts',
+        body: issuePayload(manifest, repository, runId).marker + '\nCustom issue notes only.',
+      });
+    },
+  }), /Cannot identify reminder options/);
+  await assert.rejects(createReminder({
+    ...options, retryIssueNumber: '16',
+    buttondownRequest: async () => response({}, 403),
+    request: async (url, init) => {
+      assert.equal(init.method, undefined);
+      return response({
+        state: 'open', title: 'Review and send blog newsletter: 2 new posts',
+        body: issuePayload(manifest, repository, runId).body,
+      });
+    },
+  }), /Buttondown draft listing failed/);
+});
+
+test('manual retries refuse closed, unrelated, or pull-request targets before creating a draft', async () => {
+  for (const issue of [{ state: 'closed' }, { state: 'open', body: 'Unrelated issue' }, { state: 'open', pull_request: {} }]) {
+    await assert.rejects(createReminder({
+      ...options, retryIssueNumber: '16',
+      buttondownRequest: async () => assert.fail('No Buttondown request permitted'),
+      request: async () => response({ body: issuePayload(manifest, repository, runId).body, title: 'Review and send blog newsletter: 1 new post', ...issue }),
+    }), /matching open newsletter/);
+  }
+});
+
+test('manual retry recovers the original push range and run ID, without creating anything', async () => {
+  const context = await retryContext({
+    repository, issueNumber: 16, token: 'test-token',
+    request: async (url, init) => {
+      assert.equal(init.method, undefined);
+      return response({ state: 'open', title: 'Review and send blog newsletter: 2 new posts', body: issuePayload(manifest, repository, runId).body });
+    },
+  });
+  assert.deepEqual(context, { before: manifest.before, after: manifest.after, run_id: runId, issue_number: '16' });
+  await assert.rejects(retryContext({ repository, issueNumber: '16; echo bad', token: 'test-token' }), /Invalid retry/);
+  await assert.rejects(retryContext({ repository, issueNumber: 16, token: 'test-token', request: async () => response({}, 403) }), /lookup failed/);
+  await assert.rejects(retryContext({ repository, issueNumber: 16, token: 'test-token', request: async () => response({ state: 'open', title: 'Other issue', body: '' }) }), /open newsletter reminder/);
 });

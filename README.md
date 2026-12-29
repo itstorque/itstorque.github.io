@@ -267,21 +267,47 @@ Use `post_published: true` in a post's front matter to make it public, and remov
 collection output settings, and exclusions.
 
 When there are new posts, it opens a GitHub issue assigned to `itstorque` with post
-links and a checklist for composing, testing, and sending a newsletter in
-Buttondown. **It does not send emails to subscribers.** Closing the issue records
-that the reminder was handled; rerunning the same push should not create another
-issue, even if the original was closed.
+links and two newsletter options:
+
+1. **Open prepopulated draft**: a Buttondown draft containing the full post content.
+2. **Open blank compose**: write the newsletter yourself.
+
+The draft subject is the post title for a single post; multiple new posts are
+combined into one draft. Content is rendered from the current checkout using
+Jekyll, without front matter, site navigation, the duck bar, or the signup form.
+Image and link URLs are made absolute. Display equations use Buttondown's
+supported math blocks; inline equations remain readable LaTeX notation because
+Buttondown does not support inline LaTeX. Review math, SVG images, and formatting
+in Buttondown before sending.
+
+**It does not send emails to subscribers.** Test emails and final sends remain
+manual. Closing the issue records that the reminder was handled; rerunning the
+same push does not create another issue, even if the original was closed.
+Drafts have a stable per-reminder slug, so a retry can recover an existing draft
+instead of creating a duplicate. A matching email that is no longer a draft is
+never modified.
 
 To receive the reminder by email, enable GitHub email notifications for issues
 assigned to you in your [notification settings](https://github.com/settings/notifications).
 GitHub creates the issue; your notification preferences control whether it emails
-you. No Buttondown secret is required. GitHub Actions and Issues must be enabled,
-and repository policy must allow the workflow's `issues: write` permission.
+you. Enable Buttondown API access and add its key as the repository Actions secret
+`BUTTONDOWN_API_KEY`. The key is only used by the workflow and is never included
+in the website, reminder, or generated post content. A missing key or API failure
+fails visibly rather than presenting a nonfunctional draft link. GitHub Actions
+and Issues must be enabled, and repository policy must allow the workflow's
+`issues: write` permission.
 
 The workflow becomes active once these changes reach `main`. Check its run summary
 after publishing. The reminder is triggered by the source push, not by successful
-deployment, so verify the live post before sending. A future extension could create
-a Buttondown draft automatically while keeping the final send manual.
+deployment, so verify the live post before sending.
+
+To refresh an existing open reminder, use **Run workflow** on the newsletter
+workflow and enter its issue number. This reuses the original push range and
+reminder marker, renders the current post content, and updates the issue's
+newsletter options without resetting checklist progress or removing notes.
+An existing draft is reused without overwriting your manual edits. Closed issues
+are not reopened. API POSTs are not automatically retried after an
+ambiguous response; rerunning checks for existing reminders and drafts first.
 
 Existing public posts are not backfilled on the first deployment of this workflow.
 Creating `main` with no previous commit treats all public posts as new. Comparison
@@ -294,7 +320,8 @@ Run reminder tests without creating issues or sending email:
 
 ```sh
 bundle exec ruby tests/new_post_reminder_test.rb
-node --test tests/new_post_reminder.test.mjs tests/subscribe.test.cjs
+bundle exec ruby tests/newsletter_content_test.rb
+node --test tests/new_post_reminder.test.mjs tests/buttondown-draft.test.mjs tests/subscribe.test.cjs
 ```
 
 ## Author Mode

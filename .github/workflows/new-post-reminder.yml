@@ -3,15 +3,21 @@ name: New post newsletter reminder
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Open newsletter reminder issue to refresh with a full-post draft'
+        required: true
+        type: string
 
 permissions:
   contents: read
   issues: write
 
 # A repository-wide group would replace queued pushes even with cancellation off.
-# Run IDs are unique per push and stable across reruns.
+# Run IDs are unique per push; manual retries serialize by issue number.
 concurrency:
-  group: new-post-reminder-${{ github.repository }}-${{ github.run_id }}
+  group: new-post-reminder-${{ github.repository }}-${{ github.event_name }}-${{ inputs.issue_number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -34,18 +40,31 @@ jobs:
       - name: Test newsletter logic
         run: |
           bundle exec ruby tests/new_post_reminder_test.rb
-          node --test tests/new_post_reminder.test.mjs tests/subscribe.test.cjs
+          bundle exec ruby tests/newsletter_content_test.rb
+          node --test tests/new_post_reminder.test.mjs tests/buttondown-draft.test.mjs tests/subscribe.test.cjs
+      - name: Read the original reminder for a manual retry
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        id: retry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RETRY_ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: node scripts/new_post_reminder.mjs --retry "$RETRY_ISSUE_NUMBER"
       - name: Detect newly public posts across the push
         id: detect
         env:
-          BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
+          BEFORE_SHA: ${{ steps.retry.outputs.before || github.event.before }}
+          AFTER_SHA: ${{ steps.retry.outputs.after || github.sha }}
         run: |
           mkdir -p .new-post-reminder
           bundle exec ruby scripts/new_post_reminder.rb "$BEFORE_SHA" "$AFTER_SHA" .new-post-reminder/posts.json
-      - name: Create or reuse one manual-send issue
+      - name: Render full post content for the newsletter
+        run: bundle exec ruby scripts/newsletter_content.rb .new-post-reminder/posts.json
+      - name: Create a draft and create, reuse, or refresh the reminder
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          REMINDER_RUN_ID: ${{ steps.retry.outputs.run_id }}
+          RETRY_ISSUE_NUMBER: ${{ steps.retry.outputs.issue_number }}
         run: node scripts/new_post_reminder.mjs .new-post-reminder/posts.json
       - name: Report workflow failure
         if: ${{ failure() }}
