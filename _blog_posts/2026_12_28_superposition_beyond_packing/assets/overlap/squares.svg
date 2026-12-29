@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 436" width="800" height="436" role="img"><title>Rotating a square distinguishes contexts at fixed within-pair distances</title>
+<rect width="800" height="436" rx="16" fill="#fafaf7"/>
+<g font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="#192f46">
+<circle cx="202" cy="31" r="9" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="220" y="38" text-anchor="start" font-weight="700" fill="#007665" font-size="20">Features 1 + 2</text>
+<path d="M443 20l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="461" y="38" text-anchor="start" font-weight="700" fill="#be4c25" font-size="20">Features 3 + 4</text>
+<path d="M400 70L400 412" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M51 220L353 220" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M202 74L202 366" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="202" cy="220" r="124.45" fill="none" stroke="#d1dce3" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="translate(202 220) rotate(0)"><rect x="-88" y="-88" width="176" height="176" fill="#007665" fill-opacity=".055" stroke="#007665" stroke-width="3" stroke-dasharray="none"/></g>
+<g transform="translate(202 220) rotate(0)"><rect x="-88" y="-88" width="176" height="176" fill="#be4c25" fill-opacity=".055" stroke="#be4c25" stroke-width="3" stroke-dasharray="9 6"/></g>
+<circle cx="290.0" cy="308.0" r="16" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="114.0" cy="308.0" r="16" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="114.0" cy="132.0" r="16" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="290.0" cy="132.0" r="16" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M290.0 297.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M114.0 297.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M114.0 121.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M290.0 121.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="202" y="399" text-anchor="middle" font-weight="700" fill="#192f46" font-size="21">0°  ·  4 distinct points</text>
+<path d="M447 220L749 220" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M598 74L598 366" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="598" cy="220" r="124.45" fill="none" stroke="#d1dce3" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="translate(598 220) rotate(0)"><rect x="-88" y="-88" width="176" height="176" fill="#007665" fill-opacity=".055" stroke="#007665" stroke-width="3" stroke-dasharray="none"/></g>
+<g transform="translate(598 220) rotate(45)"><rect x="-88" y="-88" width="176" height="176" fill="#be4c25" fill-opacity=".055" stroke="#be4c25" stroke-width="3" stroke-dasharray="9 6"/></g>
+<circle cx="686.0" cy="308.0" r="11" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="510.0" cy="308.0" r="11" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="510.0" cy="132.0" r="11" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="686.0" cy="132.0" r="11" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M598.0 333.45l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M473.55 209.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M598.0 84.55l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M722.45 209.0l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="598" y="399" text-anchor="middle" font-weight="700" fill="#192f46" font-size="21">45°  ·  8 distinct points</text>
+</g></svg>
