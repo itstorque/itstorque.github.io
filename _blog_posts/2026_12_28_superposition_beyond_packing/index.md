@@ -261,11 +261,58 @@ Rotating the last two columns of each learned $W$ together until the major axes 
 harder to distinguish. To avoid penalizing the trained MLP for an unfamiliar rotation,
 we use the optimal decoder for each representation.
 
-| | Original | Rotated |
-|:---|---:|---:|
-| MSE given $C$ | 1.15178 | 1.15178 |
-| MSE without $C$ | 1.43530 | 1.57588 |
-| $I(C;H)$ in bits | 0.09133 | 0.000003 |
+<style>
+.overlap-results {
+  margin: 1.6em auto;
+  overflow-x: auto;
+  border: 1px solid var(--c-elem-bg-pop, #ccc);
+  border-radius: 14px;
+}
+.overlap-results table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.overlap-results th, .overlap-results td { padding: 0.75em 1em; text-align: right; }
+.overlap-results thead th:first-child,
+.overlap-results tbody:only-of-type th,
+.overlap-results th[scope="rowgroup"] { text-align: left; }
+.overlap-results thead {
+  text-wrap: balance;
+  background: var(--c-elem-bg-dull, #f6f6f6);
+  border-bottom: 2px solid var(--c-pop, currentColor);
+}
+.overlap-results tbody th { font-weight: 500; }
+.overlap-results tbody tr + tr { border-top: 1px solid var(--c-elem-bg-pop, #ccc); }
+.overlap-results tbody + tbody { border-top: 2px solid var(--c-elem-bg-pop, #ccc); }
+.overlap-results td { white-space: nowrap; }
+.overlap-results strong {
+  padding: 0.15em 0.35em;
+  margin-inline: -0.35em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c-pop, currentColor) 16%, transparent);
+}
+@media (max-width: 600px) {
+  .overlap-results table { font-size: 0.83em; }
+  .overlap-results th, .overlap-results td { padding: 0.65em 0.4em; }
+}
+</style>
+
+<div class="overlap-results">
+  <table aria-label="Effect of aligning the ellipses">
+    <thead>
+      <tr><th scope="col">Metric</th><th scope="col">Original</th><th scope="col">Rotated</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">MSE given $C$</th><td>1.15178</td><td>1.15178</td></tr>
+      <tr><th scope="row">MSE without $C$</th><td>1.43530</td><td>1.57588</td></tr>
+      <tr><th scope="row">$I(C;H)$ in bits</th><td>0.09133</td><td>0.000003</td></tr>
+    </tbody>
+  </table>
+</div>
 
 Aligning the ellipses removed almost all information about the active pair. A probe given the pair
 label would report exactly the same error before and after the rotation. Without the label, the
@@ -342,12 +389,26 @@ Keeping the trained encoders and the prediction target fixed, we can evaluate ea
 twice. An optimal probe given $C$ has error $D$. An optimal probe without $C$ has error $D+A$.
 The table reports the mean squared errors over 16 seeds at each noise level.
 
-| Noise std. dev. | Label available during training | Probe given $C$ | Probe without $C$ |
-|:---|---:|---:|---:|
-| 0.35 | 95% | **0.0070** | 0.4592 |
-| 0.35 | 5%  | 0.0233 | **0.2213** |
-| 0.70 | 95% | **0.2251** | 0.6125 |
-| 0.70 | 5%  | 0.2897 | **0.5716** |
+<div class="overlap-results">
+  <table aria-label="Probe mean squared error by noise level and label availability during training">
+    <thead>
+      <tr>
+        <th scope="col">Noise SD</th>
+        <th scope="col">Label shown in training</th>
+        <th scope="col">MSE given $C$</th>
+        <th scope="col">MSE without $C$</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="rowgroup" rowspan="2">0.35</th><th scope="row">95%</th><td><strong>0.0070</strong></td><td>0.4592</td></tr>
+      <tr><th scope="row">5%</th><td>0.0233</td><td><strong>0.2213</strong></td></tr>
+    </tbody>
+    <tbody>
+      <tr><th scope="rowgroup" rowspan="2">0.70</th><th scope="row">95%</th><td><strong>0.2251</strong></td><td>0.6125</td></tr>
+      <tr><th scope="row">5%</th><td>0.2897</td><td><strong>0.5716</strong></td></tr>
+    </tbody>
+  </table>
+</div>
 
 **Withholding the label reversed the ranking in all 32 paired comparisons.** At the lower noise level,
 the encoder trained with infrequent labels had $3.3$ times the error when the probe knew $C$,
