@@ -50,7 +50,7 @@ function setup({
   const selectors = Object.fromEntries([
     '.page-line', '.author-bar', '.author-reminder-status', '.author-reminder-list',
     '#author-mode-toggle', '#author-mode-state', '#author-show-unpublished',
-    '#author-settings-error', '.author-mode-exit', '.archive', '#post_dev', '#post_published'
+    '#author-settings-error', '.author-mode-exit', '.author-mode-refresh', '.archive', '#post_dev', '#post_published'
   ].map(selector => [selector, new Element()]));
   if (standalone) delete selectors['.page-line'];
   selectors['.author-bar'].hidden = true;
@@ -106,6 +106,7 @@ function setup({
     selectors, local, session, calls, warnings, changes, window, timers,
     toggle: selectors['#author-mode-toggle'],
     exit: selectors['.author-mode-exit'],
+    refresh: selectors['.author-mode-refresh'],
     preview: selectors['#author-show-unpublished'],
     bar: selectors['.author-bar'],
     list: selectors['.author-reminder-list'],
@@ -130,11 +131,13 @@ test('new visitors and every value except the exact string true make zero API ca
   for (const flag of [undefined, 'false', '1', 'TRUE', '']) {
     const state = setup({ local: new Map(flag === undefined ? [] : [['authorMode', flag], ['showUnpublished', 'true']]) });
     state.window.fire('pageshow');
+    state.refresh.fire('click');
     assert.equal(state.calls.length, 0);
     assert.equal(state.bar.hidden, true);
     assert.equal(state.label.textContent, 'Off');
     assert.equal(state.archive.classes.has('show-drafts'), false);
     assert.equal(state.preview.disabled, true);
+    assert.equal(state.refresh.disabled, true);
     assert.equal(state.changes.length, 0);
   }
 });
@@ -214,8 +217,9 @@ test('the author bar uses theme-independent colors with at least 4.5:1 text and 
   const paper = css.match(/--author-paper:(#[0-9a-f]{6})/)[1];
   const contrast = (luminance(paper) + .05) / (luminance(ink) + .05);
   assert.ok(contrast >= 4.5, `Author Mode contrast is ${contrast.toFixed(2)}:1`);
-  for (const selector of ['.author-bar', '.author-mode-exit']) {
-    const rule = css.split(`${selector}{`)[1].split('}')[0];
+  for (const selector of ['.author-bar', '.author-mode-exit', '.author-mode-refresh']) {
+    const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .find(([, selectors]) => selectors.trim().split(',').includes(selector))[2];
     assert.ok(rule.includes('background:var(--author-paper)'));
     assert.ok(rule.includes('color:var(--author-ink)'));
   }
@@ -305,6 +309,148 @@ test('successes and empty results are cached for exactly 20 minutes; corrupt, fu
     await settle();
     assert.equal(state.calls.length, 1);
   }
+});
+
+test('refresh clears a fresh cache, fetches without browser caching, and removes resolved reminders', async () => {
+  const session = new Map([
+    [cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: [{ title: reminder().title, url: reminder().html_url }] })],
+    ['unrelated-setting', 'keep'],
+  ]);
+  const state = setup({
+    local: new Map([['authorMode', 'true'], ['showUnpublished', 'true']]), session,
+    fetcher: async () => ({ ok: true, json: async () => [{ ...reminder(), state: 'closed' }] }),
+  });
+  assert.equal(state.calls.length, 0);
+  assert.equal(state.list.children.length, 1);
+  assert.equal(state.refresh.disabled, false);
+  state.refresh.fire('click');
+  assert.equal(state.session.has(cacheKey), false);
+  assert.equal(state.calls.length, 1);
+  assert.equal(state.calls[0].options.cache, 'no-store');
+  assert.equal(state.calls[0].options.credentials, 'omit');
+  assert.equal(state.calls[0].options.headers.Authorization, undefined);
+  assert.equal(state.refresh.disabled, true);
+  assert.equal(state.refresh.textContent, 'Refreshing...');
+  assert.equal(state.refresh.attributes.get('aria-busy'), 'true');
+  await settle();
+  assert.equal(state.list.children.length, 0);
+  assert.match(state.status.textContent, /No open newsletter reminders/);
+  assert.equal(state.refresh.disabled, false);
+  assert.equal(state.refresh.textContent, 'Refresh reminders');
+  assert.equal(state.refresh.attributes.get('aria-busy'), 'false');
+  assert.equal(JSON.parse(state.session.get(cacheKey)).reminders.length, 0);
+  assert.equal(state.session.get('unrelated-setting'), 'keep');
+  assert.equal(state.local.get('authorMode'), 'true');
+  assert.equal(state.local.get('showUnpublished'), 'true');
+  assert.equal(state.preview.checked, true);
+  assert.equal(state.archive.classes.has('show-drafts'), true);
+  assert.equal(state.bar.hidden, false);
+  const reload = setup({ local: state.local, session: state.session });
+  assert.equal(reload.calls.length, 0);
+});
+
+test('refresh retries cached failures and forces every page to bypass the browser cache', async () => {
+  const state = setup({
+    local: new Map([['authorMode', 'true']]),
+    session: new Map([[cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: null })]]),
+    fetcher: async url => ({
+      ok: true, json: async () => url.endsWith('page=1') ?
+        Array.from({ length: 100 }, () => ({ title: 'Unrelated' })) : [reminder(101)],
+    }),
+  });
+  assert.match(state.status.textContent, /unavailable/);
+  assert.equal(state.calls.length, 0);
+  state.refresh.fire('click');
+  await settle();
+  assert.equal(state.calls.length, 2);
+  assert.ok(state.calls.every(call => call.options.cache === 'no-store'));
+  assert.equal(state.list.children.length, 1);
+  assert.equal(JSON.parse(state.session.get(cacheKey)).reminders[0].url, reminder(101).html_url);
+  assert.equal(state.refresh.disabled, false);
+});
+
+test('refresh prevents overlapping requests and exit ignores its late response', async () => {
+  let resolve;
+  const state = setup({
+    local: new Map([['authorMode', 'true']]),
+    session: new Map([[cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: [] })]]),
+    fetcher: () => new Promise(done => { resolve = done; }),
+  });
+  state.refresh.fire('click');
+  state.refresh.fire('click');
+  state.window.fire('pageshow');
+  assert.equal(state.calls.length, 1);
+  assert.equal(state.refresh.disabled, true);
+  state.exit.fire('click');
+  assert.equal(state.calls[0].options.signal.aborted, true);
+  assert.equal(state.refresh.disabled, true);
+  assert.equal(state.refresh.textContent, 'Refresh reminders');
+  resolve({ ok: true, json: async () => [reminder()] });
+  await settle();
+  assert.equal(state.list.children.length, 0);
+  assert.equal(state.session.has(cacheKey), false);
+  assert.equal(state.bar.hidden, true);
+  assert.equal(state.timers.size, 0);
+});
+
+test('failed refreshes reenable the button and do not break Author Mode', async () => {
+  for (const fetcher of [
+    async () => { throw new Error('Network unavailable'); },
+    async () => ({ ok: false, status: 403 }),
+    async () => ({ ok: false, status: 429 }),
+  ]) {
+    const state = setup({
+      local: new Map([['authorMode', 'true']]),
+      session: new Map([[cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: [] })]]),
+      fetcher,
+    });
+    state.refresh.fire('click');
+    await settle();
+    assert.match(state.status.textContent, /unavailable/);
+    assert.equal(state.refresh.disabled, false);
+    assert.equal(state.bar.hidden, false);
+    assert.equal(JSON.parse(state.session.get(cacheKey)).reminders, null);
+    assert.equal(state.warnings.length, 1);
+  }
+});
+
+test('refresh remains functional when session storage cannot be cleared or written', async () => {
+  const state = setup({
+    local: new Map([['authorMode', 'true']]),
+    session: new Map([[cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: [] })]]),
+    sessionFailure: 'write',
+  });
+  state.refresh.fire('click');
+  await settle();
+  assert.equal(state.calls.length, 1);
+  assert.match(state.status.textContent, /No open/);
+  assert.equal(state.refresh.disabled, false);
+  assert.equal(state.warnings.length, 2);
+});
+
+test('refresh refuses a same-page opt-out and also works in the standalone author bar', async () => {
+  const session = new Map([[cacheKey, JSON.stringify({ fetchedAt: ttl * 2, reminders: [] })]]);
+  const optedOut = setup({ local: new Map([['authorMode', 'true']]), session });
+  optedOut.local.delete('authorMode');
+  optedOut.refresh.fire('click');
+  assert.equal(optedOut.calls.length, 0);
+  assert.equal(optedOut.bar.hidden, true);
+  assert.equal(optedOut.refresh.disabled, true);
+  const standalone = setup({ local: new Map([['authorMode', 'true']]), session, standalone: true });
+  standalone.refresh.fire('click');
+  await settle();
+  assert.equal(standalone.calls.length, 1);
+  assert.equal(standalone.refresh.disabled, false);
+  assert.equal(standalone.bar.hidden, false);
+});
+
+test('refresh is a labeled button with the same accessible control styling as exit', () => {
+  assert.match(read('_includes/author_bar.html'),
+    /<button class="author-mode-refresh" type="button" disabled>Refresh reminders<\/button>/);
+  const css = read('resources/css/author-mode.css');
+  assert.match(css, /\.author-mode-refresh,\.author-mode-exit\{[^}]*min-height:44px/);
+  assert.match(css, /\.author-mode-refresh:focus-visible/);
+  assert.match(css, /\.author-bar-actions\{[^}]+display:flex/);
 });
 
 test('network, HTTP 403/429, and malformed responses degrade without breaking Author Mode and cache failures', async () => {
@@ -441,6 +587,7 @@ test('the built route has noindex and is absent from the sitemap, robots, and na
   assert.match(page, /<meta name="robots" content="noindex">/);
   assert.match(page, /id="author-mode-state">Off/);
   assert.match(page, /class="author-bar" hidden/);
+  assert.match(page, /class="author-mode-refresh" type="button" disabled>Refresh reminders/);
   assert.doesNotMatch(page.match(/<nav[\s\S]*?<\/nav>/)[0], /\/author/);
   assert.doesNotMatch(read('_site/sitemap.xml'), /\/author/);
   assert.doesNotMatch(read('_site/robots.txt'), /\/author/);

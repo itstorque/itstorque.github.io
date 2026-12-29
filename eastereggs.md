@@ -15,5 +15,6 @@ A few nudges. The fun is finding out what happens.
 - Watch what it drops. Some paintbrushes have questionable taste.
 - Even ducks need naps.
 - Try speaking duck. Old-school cheat codes might work, too.
+- The duck really shouldn't give out its PIN.
 - Read a blog all the way to the end.
 - On the blog archive, give **Blog** a second look.

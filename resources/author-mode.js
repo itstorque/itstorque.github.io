@@ -11,6 +11,7 @@
   const state = document.querySelector('#author-mode-state');
   const preview = document.querySelector('#author-show-unpublished');
   const settingsError = document.querySelector('#author-settings-error');
+  const refresh = document.querySelector('.author-mode-refresh');
   let active = false;
   let request;
   let generation = 0;
@@ -89,16 +90,26 @@
     }
   }
 
-  async function loadReminders() {
+  function updateRefreshButton() {
+    if (!refresh) return;
+    refresh.disabled = !active || Boolean(request);
+    refresh.textContent = active && request ? 'Refreshing...' : 'Refresh reminders';
+    refresh.setAttribute('aria-busy', String(Boolean(request)));
+  }
+
+  async function loadReminders(force = false) {
     if (!active || !bar || request) return;
-    const cached = cachedReminders();
-    if (cached !== undefined) {
-      renderReminders(cached);
-      return;
+    if (!force) {
+      const cached = cachedReminders();
+      if (cached !== undefined) {
+        renderReminders(cached);
+        return;
+      }
     }
     const current = ++generation;
     const controller = new AbortController();
     request = controller;
+    updateRefreshButton();
     const timeout = setTimeout(() => controller.abort(), 10000);
     status.textContent = 'Checking newsletter reminders...';
     const reminders = [];
@@ -109,6 +120,7 @@
           method: 'GET',
           headers: { Accept: 'application/vnd.github+json' },
           credentials: 'omit',
+          ...(force ? { cache: 'no-store' } : {}),
           signal: controller.signal
         });
         if (!response.ok) throw new Error(`GitHub reminder request failed (HTTP ${response.status})`);
@@ -137,6 +149,7 @@
     } finally {
       clearTimeout(timeout);
       if (request === controller) request = undefined;
+      updateRefreshButton();
     }
   }
 
@@ -155,6 +168,7 @@
       else line.removeAttribute('data-author-mode');
     }
     if (bar) bar.hidden = !active;
+    updateRefreshButton();
     if (state) state.textContent = active ? 'Active' : 'Off';
     if (toggle) {
       toggle.disabled = false;
@@ -192,6 +206,19 @@
   }
 
   if (toggle) toggle.addEventListener('click', () => saveMode(!active));
+  if (refresh) refresh.addEventListener('click', () => {
+    if (!active || request) return;
+    if (!readFlag('authorMode')) {
+      updateUI(false);
+      return;
+    }
+    try {
+      window.sessionStorage.removeItem(cacheKey);
+    } catch (error) {
+      console.warn('Author Mode could not clear its reminder cache.', error);
+    }
+    loadReminders(true);
+  });
   const exit = document.querySelector('.author-mode-exit');
   if (exit) exit.addEventListener('click', () => saveMode(false, true));
   if (preview) preview.addEventListener('change', () => {
@@ -213,6 +240,7 @@
     generation++;
     if (request) request.abort();
     request = undefined;
+    updateRefreshButton();
   });
   window.addEventListener('pageshow', () => updateUI(readFlag('authorMode')));
   updateUI(readFlag('authorMode'));

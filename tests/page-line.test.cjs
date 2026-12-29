@@ -11,6 +11,7 @@ const css = read('resources/css/page-line.css');
 const spriteSource = read('_includes/pixel_duck.html');
 const source = read('resources/page-line.js');
 const bankSource = read('resources/duck-hot-takes.js');
+const pinPost = '/blog/2025_01_05_pin_analysis/';
 
 class Element {
   constructor(tag = 'div') {
@@ -72,6 +73,8 @@ function setup({
   const document = new Element('document');
   document.hidden = hidden;
   const window = new Element('window');
+  const visits = [];
+  window.location = { pathname: '/', assign: url => visits.push(url) };
   window.innerHeight = 800;
   window.performance = { getEntriesByType: () => [{ type: navigationType }] };
   window.sessionStorage = {
@@ -99,6 +102,7 @@ function setup({
   ].map(selector => [selector, new Element()]));
   const line = new Element();
   line.dataset.expanded = 'false';
+  line.dataset.pinPost = pinPost;
   if (authorMode) line.dataset.authorMode = 'true';
   if (mood) line.dataset.duckMood = mood;
   line.clientWidth = width;
@@ -176,7 +180,7 @@ function setup({
   });
   return {
     line, toggle, scene, duck, sprite, bubble, end, observers, timers, errors, warnings, layoutReads,
-    document, window, context, advance, press,
+    document, window, context, advance, press, visits,
     drops: selectors['.duck-drops'], parade: selectors['.duck-parade'],
     get paints() { return paints; },
     open: () => toggle.fire('click'),
@@ -193,7 +197,8 @@ function setup({
 }
 
 test('the bar has separate native toggle, duck, and paintbrush surfaces, never nested buttons', () => {
-  assert.match(layout, /<div class="page-line" data-expanded="false"{% if page\.duck_mood == 'horrified' %} data-duck-mood="horrified"{% endif %}>/);
+  assert.match(layout, /<div class="page-line" data-expanded="false"[^>]*{% if page\.duck_mood == 'horrified' %} data-duck-mood="horrified"{% endif %}>/);
+  assert.ok(layout.includes(`data-pin-post="{{ '${pinPost}' | relative_url }}"`));
   assert.match(layout, /<button class="page-line-toggle"[^>]+aria-expanded="false"[^>]+disabled><\/button>/);
   assert.match(layout, /id="page-line-scene" hidden inert/);
   assert.match(layout, /aria-controls="page-line-scene duck-drops"/);
@@ -947,13 +952,54 @@ test('quack or the Konami code opens a teal bar and creates exactly 20 decorativ
   assert.match(css, /\.page-line\[data-parade\]\{background:var\(--duck-parade-color\)\}/);
 });
 
+test('typing the PIN from the duck’s hot take triggers a gasp, then opens the PIN post without a parade', () => {
+  const state = setup();
+  assert.ok(state.window.DUCK_HOT_TAKES.includes('my pin code is 8068'));
+  state.type('8068');
+  assert.equal(state.line.dataset.expanded, 'true');
+  assert.equal(state.line.hasAttribute('data-horrified'), true);
+  assert.match(state.bubble.textContent, /my PIN/);
+  assert.equal(state.parade.children.length, 0);
+  state.advance(2499);
+  assert.deepEqual(state.visits, []);
+  state.advance(1);
+  assert.deepEqual(state.visits, [pinPost]);
+});
+
+test('dismissing the PIN reaction or leaving the page cancels the jump', () => {
+  for (const dismiss of [
+    state => state.press('Escape'),
+    state => state.open(),
+    state => state.window.fire('pagehide'),
+    state => state.duck.fire('click')
+  ]) {
+    const state = setup();
+    state.type('8068');
+    dismiss(state);
+    state.advance(10000);
+    assert.deepEqual(state.visits, []);
+    assert.equal(state.line.hasAttribute('data-horrified'), false);
+  }
+});
+
+test('the duck reacts on the PIN post without reloading it', () => {
+  const state = setup();
+  state.window.location.pathname = pinPost;
+  state.type('8068');
+  assert.match(state.bubble.textContent, /my PIN/);
+  state.advance(10000);
+  assert.deepEqual(state.visits, []);
+  assert.equal(state.line.hasAttribute('data-horrified'), false);
+});
+
 test('shortcuts ignore forms, composition, held keys, modifiers, stale input and broken sequences', () => {
   const state = setup();
   const input = new Element('input');
   input.editable = true;
   for (const options of [{ target: input }, { ctrlKey: true }, { metaKey: true }, { altKey: true }, { repeat: true }, { isComposing: true }]) {
-    [...'quack'].forEach(key => state.press(key, options));
+    [...'quack8068'].forEach(key => state.press(key, options));
     assert.equal(state.parade.children.length, 0);
+    assert.equal(state.line.dataset.expanded, 'false');
   }
   state.type('qua');
   state.advance(5001);
@@ -961,6 +1007,11 @@ test('shortcuts ignore forms, composition, held keys, modifiers, stale input and
   assert.equal(state.parade.children.length, 0);
   state.type('quaxck');
   assert.equal(state.parade.children.length, 0);
+  state.type('80');
+  state.advance(5001);
+  state.type('6880x68');
+  state.advance(5000);
+  assert.deepEqual(state.visits, []);
 });
 
 test('only an individual article end celebrates, once per visit, even with the bar closed', () => {

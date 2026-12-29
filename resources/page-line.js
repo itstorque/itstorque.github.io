@@ -34,6 +34,7 @@
   let idleTimer;
   let dropTimer;
   let speechTimer;
+  let pinTimer;
   let paradeTimer;
   let celebrated = false;
   let suspended = false;
@@ -78,6 +79,8 @@
 
   function hideSpeech() {
     clearTimeout(speechTimer);
+    clearTimeout(pinTimer);
+    if (!horrified) line.removeAttribute('data-horrified');
     bubble.hidden = true;
     bubble.textContent = '';
     line.removeAttribute('data-speaking');
@@ -105,6 +108,15 @@
     reactedToPage = true;
     lastTake = 0;
     speak(horrifiedTakes[0]);
+  }
+
+  function reactToPin() {
+    setExpanded(true);
+    const post = line.dataset.pinPost;
+    const onPost = window.location.pathname.replace(/(\/index\.html|\/)?$/, '/') === post;
+    speak(onPost ? "That's my PIN! It's right here in the post!" : "That's my PIN! Who leaked it?!");
+    line.setAttribute('data-horrified', '');
+    if (!onPost) pinTimer = setTimeout(() => window.location.assign(post), 2500);
   }
 
   function clearParade() {
@@ -370,6 +382,7 @@
   document.addEventListener('keydown', event => {
     activity();
     if (event.key === 'Escape') {
+      hideSpeech();
       if (line.dataset.expanded === 'true') setExpanded(false);
       keys = [];
       return;
@@ -386,6 +399,9 @@
     if (keys.slice(-5).join('') === 'quack' || keys.join(',') === konami.join(',')) {
       keys = [];
       startParade();
+    } else if (keys.slice(-4).join('') === window.DUCK_PIN) {
+      keys = [];
+      reactToPin();
     }
   });
   window.addEventListener('scroll', () => {

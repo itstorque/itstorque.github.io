@@ -57,7 +57,9 @@ Touch does not trigger cursor attention.
 The duck also drops little treasures that fall down the page and offscreen,
 naps after 30 seconds of inactivity, and
 celebrates finishing a blog. Type `quack` or the Konami code outside form fields
-for a 20-duck parade. A dropped paintbrush unlocks orange-and-yellow Duck Mode;
+for a 20-duck parade. Typing the PIN the duck shares instead makes it gasp
+and opens *Analyzing Pin Code Breaches* after 2.5 seconds. Press Escape to cancel.
+A dropped paintbrush unlocks orange-and-yellow Duck Mode;
 hover or keyboard-focus the falling brush to pause it before clicking.
 Duck Mode never appears in the Themes dropdown, even after it has been unlocked.
 Its palette follows page navigation, but refreshing returns to the last committed
@@ -338,7 +340,8 @@ local storage and shows an explicit **Active / Off** status across reloads.
 This is a convenience feature, **not authentication or access control**.
 
 When active, the fixed duck bar stays open: the duck wears a large orange construction helmet,
-and **Show unpublished posts** and **Exit Author Mode** appear alongside it.
+and **Show unpublished posts**, **Refresh reminders**, and **Exit Author Mode**
+appear alongside it.
 The bar opens automatically on page load, navigation, and reload, regardless of
 the ordinary duck bar's saved state. Its text and controls use the duck
 bubble's high-contrast ink-and-paper palette rather than theme accent colors,
@@ -370,6 +373,11 @@ Results (including empty lists) are cached in session storage for **20 minutes**
 Network errors, timeouts, invalid responses, and HTTP 403/429 do not disrupt the
 site; the bar offers a GitHub issues link and failed lookups are also cached for
 20 minutes to avoid retrying on every reload. No automatic polling occurs.
+Use **Refresh reminders** to clear the reminder cache and fetch the current open
+issues immediately, without reloading the page or changing Author Mode. Manual
+refreshes also bypass the browser's HTTP cache. The button is disabled while a
+lookup is running to avoid overlapping requests; failures leave Author Mode
+usable and allow another manual attempt.
 
 The duck bar's **Show unpublished posts** checkbox saves `showUnpublished`, which
 defaults to off. Only when both flags are true does the blog archive show posts
