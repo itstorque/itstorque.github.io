@@ -1,0 +1,2 @@
+.separator-strum{position:fixed;height:80px;overflow:hidden;pointer-events:none;z-index:8;contain:layout style}
+@media(prefers-reduced-motion:reduce){.separator-strum{display:none}}

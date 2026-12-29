@@ -1,50 +1,11 @@
-.default {
-    --c-bg: white;
-    --c-elem-bg-dull: #f6f6f6;
-    --c-elem-bg-pop: #ccc;
-    
-    --c-pop:    #FE1717;
-    --c-less-pop:    #FF7777;
-    --c-hover-pop:    #BB1313;
-
-    --c-font: black;
-    --c-font-muted: rgba(0,0,0,.38);
-    --c-font-sel: var(--c-bg);
-    --c-font-sel-bg: var(--c-less-pop);
-    --c-inv-bg: var(--c-bg);
-
-    --c-emoji: #f1c40f; /* #FFD52E: */
-
-    --c-link: var(--c-pop);
-    --c-color-status-bar: white;
-    --c-wavy: 0;
-
-    --code-theme: light;
+::-moz-selection {
+    color: var(--c-font-sel);
+    background-color: var(--c-font-sel-bg);
 }
 
-.modern {
-    --c-bg: #eee;
-    --c-elem-bg-dull: #e6e6e6;
-    --c-elem-bg-pop: #ccc;
-
-    --c-pop: #409eff;
-    --c-less-pop: #3492cd;
-    --c-hover-pop: #007acc;
-
-    --c-font: #333;
-    --c-font-muted: #666;
-    --c-font-sel: var(--c-bg);
-    --c-font-sel-bg: var(--c-less-pop);
-    --c-inv-bg: var(--c-bg);
-
-    --c-emoji: #f1c40f;
-
-    --c-link: var(--c-pop);
-    --c-color-status-bar: var(--c-pop);
-    --c-wavy: 0;
-
-    --code-theme: light;
-
+::selection {
+    color: var(--c-font-sel);
+    background-color: var(--c-font-sel-bg);
 }
 
 /* .purple {
@@ -139,33 +100,7 @@
 
 } */
 
-.blorange {
-
-    --c-bg: #00193c;
-    --c-elem-bg-dull: #043355;
-    --c-elem-bg-pop: #25445a;
-
-    --c-pop: #f6a56d;
-    --c-less-pop: #de381e;
-    --c-hover-pop: #87afa6;
-
-    --c-font: #f6dbb0;
-    --c-font-muted: #dec99a;
-    --c-font-sel: var(--c-bg);
-    --c-font-sel-bg: var(--c-less-pop);
-    --c-inv-bg: var(--c-bg);
-
-    --c-emoji: #ffb800;
-
-    --c-link: var(--c-pop);
-    --c-color-status-bar: var(--c-pop);
-    --c-wavy: 0;
-
-    --code-theme: dark;
-
-}
-
-.dark_pistachio {
+:root[data-theme="dark_pistachio"] {
     --c-bg: #1E152A;
     --c-elem-bg-dull: #170d24;
     --c-elem-bg-pop: #707c63;
@@ -186,6 +121,166 @@
     --c-color-status-bar: var(--c-pop);
     --c-wavy: 0;
 
+    --code-theme: dark;
+}
+
+:root[data-theme="duck_mode"] {
+    --c-bg: #fff2a8;
+    --c-elem-bg-dull: #ffe27a;
+    --c-elem-bg-pop: #ffd06a;
+    --c-pop: #a13a00;
+    --c-less-pop: #a13a00;
+    --c-hover-pop: #772800;
+    --c-font: #522505;
+    --c-font-muted: #70401c;
+    --c-font-sel: #fff2a8;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #8b3500;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: light;
+    --duck-ink: #522505;
+    --duck-paper: #fff2a8;
+    --duck-parade-color: #ef8b22;
+}
+
+/* Change prose and controls, not code's monospace or rendered math's own fonts. */
+:root[data-theme="duck_mode"] :is(body, h1, h2, h3, h4, h5, h6, button, input, select, textarea, .serif):not(:where(pre, code, kbd, samp, .code, math, mjx-container, .MathJax, .MathJax_Display, .katex) *) {
+    font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+}
+
+:root[data-theme="rosewood"] {
+    --c-bg: #fcf8f9;
+    --c-elem-bg-dull: #f3e9ec;
+    --c-elem-bg-pop: #d8c5cb;
+    --c-pop: #9b3452;
+    --c-less-pop: #9b3452;
+    --c-hover-pop: #762039;
+    --c-font: #292126;
+    --c-font-muted: #6c5a62;
+    --c-font-sel: #ffffff;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #b95d45;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: light;
+}
+
+:root[data-theme="cobalt_paper"] {
+    --c-bg: #f6f8fc;
+    --c-elem-bg-dull: #e9eff7;
+    --c-elem-bg-pop: #c5d1e1;
+    --c-pop: #34569c;
+    --c-less-pop: #34569c;
+    --c-hover-pop: #203c79;
+    --c-font: #202b3b;
+    --c-font-muted: #56657a;
+    --c-font-sel: #ffffff;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #c7654a;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: light;
+}
+
+:root[data-theme="soft_sea_glass"] {
+    --c-bg: #e6f2ee;
+    --c-elem-bg-dull: #d5e8e2;
+    --c-elem-bg-pop: #accbc1;
+    --c-pop: #006467;
+    --c-less-pop: #006467;
+    --c-hover-pop: #00494f;
+    --c-font: #1c3331;
+    --c-font-muted: #435e5a;
+    --c-font-sel: #ffffff;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #a44f59;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: light;
+}
+
+:root[data-theme="plum_rose"] {
+    --c-bg: #32232d;
+    --c-elem-bg-dull: #43313d;
+    --c-elem-bg-pop: #805e6b;
+    --c-pop: #f0adb4;
+    --c-less-pop: #f0adb4;
+    --c-hover-pop: #ffd7b4;
+    --c-font: #f9f0f3;
+    --c-font-muted: #d1b6c0;
+    --c-font-sel: #32232d;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #e2bf75;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: dark;
+}
+
+:root[data-theme="forest_honey"] {
+    --c-bg: #213027;
+    --c-elem-bg-dull: #2f4035;
+    --c-elem-bg-pop: #657b69;
+    --c-pop: #f2d189;
+    --c-less-pop: #f2d189;
+    --c-hover-pop: #f7bdad;
+    --c-font: #f4f4e9;
+    --c-font-muted: #c1ccbd;
+    --c-font-sel: #213027;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #d89eaa;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: dark;
+}
+
+:root[data-theme="midnight_sky"] {
+    --c-bg: #22283b;
+    --c-elem-bg-dull: #30374b;
+    --c-elem-bg-pop: #63728c;
+    --c-pop: #b7d5ff;
+    --c-less-pop: #b7d5ff;
+    --c-hover-pop: #f2c5b2;
+    --c-font: #f2f4fa;
+    --c-font-muted: #c0c8d8;
+    --c-font-sel: #22283b;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #efb6c4;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
+    --code-theme: dark;
+}
+
+:root[data-theme="charcoal_lavender"] {
+    --c-bg: #29282d;
+    --c-elem-bg-dull: #38353e;
+    --c-elem-bg-pop: #746c7c;
+    --c-pop: #d9c4ed;
+    --c-less-pop: #d9c4ed;
+    --c-hover-pop: #f5ca9d;
+    --c-font: #f7f2f7;
+    --c-font-muted: #cbc1ce;
+    --c-font-sel: #29282d;
+    --c-font-sel-bg: var(--c-less-pop);
+    --c-inv-bg: var(--c-bg);
+    --c-emoji: #a8d9cb;
+    --c-link: var(--c-pop);
+    --c-color-status-bar: var(--c-bg);
+    --c-wavy: 0;
     --code-theme: dark;
 }
 

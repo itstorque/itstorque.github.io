@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Torque Dandachi's research, publications, and writing across mathematics, AI, and quantum computing.">
+  <title>Torque Dandachi | Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    const studioThemes = ['claret', 'cobalt', 'ochre', 'plum'];
+    try {
+      const savedTheme = localStorage.getItem('studio-theme');
+      if (studioThemes.includes(savedTheme)) document.documentElement.dataset.studioTheme = savedTheme;
+    } catch (error) {}
+  </script>
+  <style>
+    :root{--ink:#292426;--muted:#706a6a;--paper:#fbfaf8;--line:#d8d0ce;--green:#85443e;--lime:#f3c9b5;--pink:#e6b4aa;--blue:#425c88;--writing-bg:#eaf0f3;--writing-border:#d4dfe3;--paper-hover:#f4eeeb;--mono:'DM Mono',monospace;--serif:'Newsreader',Georgia,serif;--sans:'DM Sans',sans-serif}
+    :root[data-studio-theme="cobalt"]{--green:#3e5882;--lime:#d5e4f3;--pink:#efbca9;--blue:#9a493f;--writing-bg:#f5ece8;--writing-border:#e6d9d4;--paper-hover:#edf1f7}
+    :root[data-studio-theme="ochre"]{--green:#795326;--lime:#f3dfad;--pink:#bbcddd;--blue:#934c56;--writing-bg:#edf1f4;--writing-border:#d6e0e5;--paper-hover:#f5f0e5}
+    :root[data-studio-theme="plum"]{--green:#70455f;--lime:#ead4de;--pink:#e5c4a4;--blue:#3e6578;--writing-bg:#eef2f1;--writing-border:#dae4e1;--paper-hover:#f4edf1}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+    .wrap{width:min(100% - 96px,1320px);margin-inline:auto}
+    .site-header{border-bottom:1px solid var(--line)}
+    .nav{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:30px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;line-height:1.15}
+    .brand-mark{width:37px;height:37px;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:24px;border-radius:50%}
+    .nav-links{display:flex;align-items:center;gap:34px;font-size:13px;font-weight:600}
+    .nav-links a:hover,.text-link:hover{color:var(--blue)}
+    .theme-dice{display:grid;place-items:center;width:36px;height:36px;margin:-8px 0;padding:0;border:0;background:transparent;font-size:23px;cursor:pointer}
+    .theme-dice:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:7%;padding-top:68px;padding-bottom:72px;align-items:center}
+    .eyebrow,.section-kicker,.meta,.paper-number,.paper-year,.tiny{font-family:var(--mono);font-size:11px;text-transform:uppercase;line-height:1.5}
+    .eyebrow{display:flex;align-items:center;gap:11px;color:var(--green)}
+    .eyebrow:before{content:'';width:8px;height:8px;background:#6c9c4a;border-radius:50%}
+    h1,h2,h3,p{margin:0}
+    h1{font-family:var(--serif);font-size:80px;font-weight:400;line-height:.98;margin:25px 0 25px}
+    h1 em{font-weight:400;color:var(--green)}
+    .hero-copy{font-size:18px;line-height:1.6;max-width:570px;color:#40534a}
+    .hero-copy strong{color:var(--ink);font-weight:600}
+    .hero-bottom{display:flex;align-items:center;gap:22px;margin-top:35px;flex-wrap:wrap}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:25px;min-height:48px;padding:0 18px;background:var(--green);color:white;font-size:13px;font-weight:700}
+    .button:hover{filter:brightness(.85)}
+    .arrow{font-size:18px;line-height:1}
+    .hero-note{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--muted)}
+    .portrait-area{position:relative;padding:0 28px 26px 0;max-width:500px;justify-self:end;width:100%}
+    .portrait-area:before{content:'';position:absolute;inset:30px 0 0 30px;background:var(--pink)}
+    .portrait-frame{position:relative;overflow:hidden;background:#d2ddd0;aspect-ratio:1.2/1}
+    .portrait-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+    .portrait-caption{position:absolute;left:-32px;bottom:2px;max-width:100%;background:var(--lime);padding:13px 17px;font:11px var(--mono);transform:rotate(-3deg)}
+    .portrait-caption span{display:block;font:italic 20px var(--serif);margin-bottom:3px}
+    .ribbon{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .ribbon-inner{display:flex;align-items:center;gap:24px;min-height:60px}
+    .ribbon-label{color:var(--muted);font:10px var(--mono);text-transform:uppercase;white-space:nowrap}
+    .ribbon-topics{display:flex;align-items:center;flex-wrap:wrap;gap:8px 26px;font-family:var(--serif);font-size:18px}
+    .ribbon-topics span+span:before{content:'✳';color:#a96053;margin-right:26px;font-size:13px}
+    .section{padding:90px 0}
+    .section-heading{display:grid;grid-template-columns:1fr 2fr;gap:30px;margin-bottom:38px}
+    .section-kicker{color:var(--green);padding-top:9px}
+    .section-kicker span{display:inline-block;margin-right:12px;color:#8a9b91}
+    h2{font-family:var(--serif);font-size:52px;font-weight:400;line-height:1.05}
+    .section-intro{max-width:520px;color:var(--muted);margin-top:12px}
+    .papers{border-top:1px solid var(--ink)}
+    .paper{display:grid;grid-template-columns:1fr 2fr;gap:30px;border-bottom:1px solid var(--line);padding:27px 0;transition:background .2s}
+    .paper:hover{background:var(--paper-hover)}
+    .paper-side{display:flex;justify-content:space-between;gap:16px;padding-right:24px}
+    .paper-number{color:#87978d}
+    .paper-year{color:var(--muted)}
+    .paper-main{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:25px;align-items:start}
+    .paper h3{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.16;max-width:800px}
+    .paper p{font-size:13px;color:var(--muted);margin-top:9px}
+    .paper-arrow{font-size:22px;line-height:1;color:var(--green)}
+    .paper.featured h3{font-size:31px}
+    .paper.featured .paper-number{color:var(--blue)}
+    .paper-tag{display:inline-block;color:var(--blue);font:10px var(--mono);text-transform:uppercase;margin-bottom:10px}
+    .section-end{display:flex;justify-content:flex-end;margin-top:25px}
+    .text-link{font-size:13px;font-weight:700;border-bottom:1px solid currentColor;padding-bottom:4px}
+    .writing{background:var(--writing-bg);border-top:1px solid var(--writing-border);border-bottom:1px solid var(--writing-border)}
+    .writing-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 55px;border-top:1px solid var(--ink)}
+    .post{padding:25px 0 27px;border-bottom:1px solid #b9c9b9;display:grid;grid-template-columns:1fr auto;gap:18px}
+    .post:hover h3{color:var(--blue)}
+    .post .meta{color:#687c6e;margin-bottom:16px}
+    .post h3{font:400 27px/1.12 var(--serif);max-width:440px}
+    .post .paper-arrow{align-self:end}
+    .about-grid{display:grid;grid-template-columns:1fr 2fr;gap:30px}
+    .about-copy{display:grid;grid-template-columns:1.15fr .85fr;gap:50px}
+    .about-lead{font:400 31px/1.2 var(--serif)}
+    .about-detail{color:var(--muted);font-size:15px}
+    .about-detail p+p{margin-top:16px}
+    .about-links{display:flex;gap:24px;margin-top:24px;flex-wrap:wrap}
+    footer{background:var(--green);color:#f5f8ee;padding:48px 0 30px}
+    .footer-top{display:flex;justify-content:space-between;align-items:end;gap:30px;padding-bottom:45px}
+    .footer-title{font:400 42px/1 var(--serif)}
+    .footer-title em{color:var(--lime)}
+    .footer-links{display:flex;gap:25px;flex-wrap:wrap;font-size:13px}
+    .footer-links a:hover{color:var(--lime)}
+    .footer-bottom{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #648071;padding-top:20px;color:#c1d0c0;font:10px var(--mono);text-transform:uppercase}
+    @media(max-width:800px){
+      .wrap{width:min(100% - 40px,680px)}
+      .nav{min-height:72px}.nav-links{gap:16px}.nav-contact{padding:8px 10px}
+      .hero{grid-template-columns:1fr 1fr;gap:30px;padding:50px 0 55px}h1{font-size:54px}.hero-copy{font-size:16px}.portrait-area{padding-right:18px}.portrait-caption{left:-15px}
+      .section{padding:65px 0}.section-heading,.paper,.about-grid{grid-template-columns:1fr 2fr;gap:20px}.paper-side{padding-right:0;flex-direction:column;justify-content:start;gap:7px}.about-copy{grid-template-columns:1fr;gap:20px}.writing-grid{gap:0 30px}
+    }
+    @media(max-width:560px){
+      .wrap{width:calc(100% - 36px)}.nav{align-items:flex-start;padding:18px 0;gap:15px;flex-direction:column}.nav-links{width:100%;justify-content:space-between;gap:10px;font-size:12px}.nav-contact{border:0;padding:0}
+      .hero{grid-template-columns:1fr;padding:48px 0 50px;gap:42px}h1{font-size:55px;margin:20px 0}.hero-copy{font-size:16px}.hero-bottom{margin-top:25px}.portrait-area{justify-self:center;max-width:420px;padding-left:14px}.portrait-caption{left:0}
+      .ribbon-inner{align-items:flex-start;flex-direction:column;gap:8px;padding:18px 0}.ribbon-topics{font-size:16px;gap:6px 12px}.ribbon-topics span+span:before{margin-right:12px}
+      .section{padding:58px 0}.section-heading,.about-grid{grid-template-columns:1fr;gap:15px}.section-heading{margin-bottom:28px}h2{font-size:43px}.paper{grid-template-columns:1fr;gap:12px;padding:22px 0}.paper-side{flex-direction:row;justify-content:space-between}.paper h3,.paper.featured h3{font-size:24px}.paper-main{gap:12px}.writing-grid{grid-template-columns:1fr}.post h3{font-size:25px}.about-lead{font-size:27px}.footer-top{align-items:start;flex-direction:column}.footer-title{font-size:36px}.footer-bottom{flex-direction:column}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Torque Dandachi, home">Torque Dandachi</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#papers">Research</a><a href="#writing">Writing</a><a href="#about">About</a><button class="theme-dice" type="button" aria-label="Randomize color theme" title="Randomize color theme">🎲</button><span class="sr-only" role="status" aria-live="polite"></span>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title"><em>Torque</em> Dandachi.</h1>
+        <p class="hero-copy">I'm a condensed matter physicist, electrical engineer, and deep learning researcher. I am building the world's first topological quantum computer at Microsoft. I'm curious about learning dynamics, ambitious mechanistic interpretability, and fun math puzzles.</p>
+        <div class="hero-bottom"><a class="button" href="#papers">Selected publications <span class="arrow" aria-hidden="true">↘</span></a></div>
+      </div>
+      <div class="portrait-area">
+        <div class="portrait-frame"><img src="/resources/portraits/portrait-main.jpg" alt="Torque Dandachi" fetchpriority="high"></div>
+        <div class="portrait-caption"><span>A photo of me at the SF Ikea :)</span></div>
+      </div>
+    </section>
+    <div class="ribbon"><div class="wrap ribbon-inner"><span class="ribbon-label">Experience &amp; education</span><div class="ribbon-topics"><span>Microsoft / Researcher</span><span>MIT / Master's, EECS</span></div></div></div>
+
+    <section class="section wrap" id="papers" aria-labelledby="papers-title">
+      <div class="section-heading"><div class="section-kicker"><span>01 /</span> Research</div><div><h2 id="papers-title">Selected publications<span style="color:var(--green)">.</span></h2></div></div>
+      <div class="papers">
+        <a class="paper featured" href="https://arxiv.org/abs/2604.02309"><div class="paper-side"><span class="paper-number">01 / Machine learning</span><span class="paper-year">2026</span></div><div class="paper-main"><div><span class="paper-tag">Featured paper</span><h3>go-mHC: Direct Parameterization of Manifold-Constrained Hyper-Connections via Generalized Orthostochastic Matrices</h3><p>Torque Dandachi, Sophia Diggs-Galligan · arXiv</p></div><span class="paper-arrow" aria-hidden="true">↗</span></div></a>
+        <a class="paper" href="https://arxiv.org/abs/2401.12360"><div class="paper-side"><span class="paper-number">02 / Superconducting devices</span><span class="paper-year">2024</span></div><div class="paper-main"><div><h3>Parameter extraction for a superconducting thermal switch (hTron) SPICE model</h3><p>Valentin Karam, Owen Medeiros, Torque Dandachi, et al. · arXiv</p></div><span class="paper-arrow" aria-hidden="true">↗</span></div></a>
+        <a class="paper" href="https://arxiv.org/abs/2401.09549"><div class="paper-side"><span class="paper-number">03 / Quantum devices</span><span class="paper-year">2024</span></div><div class="paper-main"><div><h3>Interferometric Single-Shot Parity Measurement in an InAs-Al Hybrid Device</h3><p>Morteza Aghaee, Alejandro Alcaraz Ramirez, Zulfi Alam, et al. · arXiv</p></div><span class="paper-arrow" aria-hidden="true">↗</span></div></a>
+        <a class="paper" href="https://pubs.acs.org/doi/abs/10.1021/acs.nanolett.3c01511"><div class="paper-side"><span class="paper-number">04 / Quantum control</span><span class="paper-year">2023</span></div><div class="paper-main"><div><h3>Selective and Scalable Control of Spin Quantum Memories in a Photonic Circuit</h3><p>D. Andrew Golter, Genevieve Clark, Torque Dandachi, et al. · Nano Letters</p></div><span class="paper-arrow" aria-hidden="true">↗</span></div></a>
+        <a class="paper" href="https://dspace.mit.edu/handle/1721.1/150197"><div class="paper-side"><span class="paper-number">05 / Master's thesis</span><span class="paper-year">2023</span></div><div class="paper-main"><div><h3>Efficient Simulation of Large-Scale Superconducting Nanowire Circuits</h3><p>Torque Dandachi · MIT</p></div><span class="paper-arrow" aria-hidden="true">↗</span></div></a>
+      </div>
+      <div class="section-end"><a class="text-link" href="https://www.itstorque.com/#research">More research on the original site ↗</a></div>
+    </section>
+
+    <section class="section writing" id="writing" aria-labelledby="writing-title"><div class="wrap">
+      <div class="section-heading"><div class="section-kicker"><span>02 /</span> From the blog</div><div><h2 id="writing-title">Recent writing<span style="color:var(--green)">.</span></h2><p class="section-intro">Notes on mathematics and simulation.</p></div></div>
+      <div class="writing-grid">
+        <a class="post" href="/redesigns/05-studio/blog/2026_12_22_op2_tight_simplex/"><div><div class="meta">Dec 22, 2026 &nbsp; / &nbsp; Mathematics</div><h3>One more! An explicit 27-point tight simplex in OP²</h3></div><span class="paper-arrow" aria-hidden="true">↗</span></a>
+        <a class="post" href="/redesigns/05-studio/blog/2026_12_21_hp3_tight_simplex/"><div><div class="meta">Dec 21, 2026 &nbsp; / &nbsp; Mathematics</div><h3>Wait... there's more? A 28-point tight simplex in HP³</h3></div><span class="paper-arrow" aria-hidden="true">↗</span></a>
+        <a class="post" href="/redesigns/05-studio/blog/2026_12_18_hp2_tight_simplex/"><div><div class="meta">Dec 18, 2026 &nbsp; / &nbsp; Mathematics</div><h3>An explicit 15-point tight simplex in HP²</h3></div><span class="paper-arrow" aria-hidden="true">↗</span></a>
+        <a class="post" href="/redesigns/05-studio/blog/2025_02_17_egg_sims/"><div><div class="meta">Feb 23, 2025 &nbsp; / &nbsp; Simulation</div><h3>Cooking an Egg Optimally?</h3></div><span class="paper-arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <div class="section-end"><a class="text-link" href="/redesigns/05-studio/blog/">Visit the blog ↗</a></div>
+    </div></section>
+
+    <section class="section wrap about-grid" id="about" aria-labelledby="about-title">
+      <div class="section-kicker"><span>03 /</span> Background</div>
+      <div><h2 id="about-title">About<span style="color:var(--green)">.</span></h2><div class="about-copy" style="margin-top:25px"><p class="about-lead">Research across theory, simulation, and quantum hardware.</p><div class="about-detail"><p>Master's in Electrical Engineering and Computer Science, MIT. Focus: complexity theory and device physics.</p><div class="about-links"><a class="text-link" href="https://www.itstorque.com/#education">Education ↗</a><a class="text-link" href="https://www.itstorque.com/#projects">Projects ↗</a></div></div></div></div>
+    </section>
+  </main>
+  <footer><div class="wrap"><div class="footer-top"><div class="footer-title"><em>Torque</em> Dandachi.</div><div class="footer-links"><a href="mailto:hi@itstorque.com">Email ↗</a><a href="https://github.com/itstorque">GitHub ↗</a><a href="https://www.linkedin.com/in/torqued/">LinkedIn ↗</a><a href="https://www.itstorque.com/">Original site ↗</a></div></div><div class="footer-bottom"><span>Torque Dandachi</span></div></div></footer>
+  <script>
+    document.querySelector('.theme-dice').addEventListener('click', () => {
+      const currentTheme = document.documentElement.dataset.studioTheme || 'claret';
+      const choices = studioThemes.filter(theme => theme !== currentTheme);
+      const nextTheme = choices[Math.floor(Math.random() * choices.length)];
+      document.documentElement.dataset.studioTheme = nextTheme;
+      document.querySelector('[role="status"]').textContent = 'Color theme changed.';
+      try { localStorage.setItem('studio-theme', nextTheme); } catch (error) {}
+    });
+  </script>
+</body>
+</html>

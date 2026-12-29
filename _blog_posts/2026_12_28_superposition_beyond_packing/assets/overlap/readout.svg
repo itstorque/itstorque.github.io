@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 319" width="800" height="319" role="img"><title>Which learned representations beat the matched orthogonal reference?</title>
+<rect width="800" height="319" rx="16" fill="#fafaf7"/>
+<g font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="#192f46">
+<text x="24" y="40" text-anchor="start" font-weight="700" fill="#192f46" font-size="20">Decoder</text>
+<text x="434" y="40" text-anchor="middle" font-weight="700" fill="#192f46" font-size="19">Seed 10401 → 10416</text>
+<text x="749" y="40" text-anchor="end" font-weight="700" fill="#192f46" font-size="20">Wins</text>
+<text x="24" y="91" text-anchor="start" font-weight="400" fill="#192f46" font-size="20">Optimal</text>
+<text x="752" y="91" text-anchor="end" font-weight="700" fill="#192f46" font-size="20">15/16</text>
+<circle cx="209" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="239" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="269" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="299" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M321 85L337 85" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="359" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="389" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="419" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="449" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="479" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="509" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="539" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="569" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="599" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="629" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="659" cy="85" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="24" y="141" text-anchor="start" font-weight="400" fill="#192f46" font-size="20">Original MLP</text>
+<text x="752" y="141" text-anchor="end" font-weight="700" fill="#192f46" font-size="20">1/16</text>
+<path d="M201 135L217 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M231 135L247 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M261 135L277 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M291 135L307 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M321 135L337 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M351 135L367 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M381 135L397 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="419" cy="135" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M441 135L457 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M471 135L487 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M501 135L517 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M531 135L547 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M561 135L577 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M591 135L607 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M621 135L637 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M651 135L667 135" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<text x="24" y="191" text-anchor="start" font-weight="400" fill="#192f46" font-size="20">128k refit</text>
+<text x="752" y="191" text-anchor="end" font-weight="700" fill="#192f46" font-size="20">10/16</text>
+<path d="M201 185L217 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M231 185L247 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M261 185L277 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="299" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M321 185L337 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="359" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="389" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="419" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="449" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="479" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="509" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="539" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M561 185L577 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<path d="M591 185L607 185" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="629" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="659" cy="185" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="24" y="241" text-anchor="start" font-weight="400" fill="#192f46" font-size="20">Population refit</text>
+<text x="752" y="241" text-anchor="end" font-weight="700" fill="#192f46" font-size="20">13/16</text>
+<path d="M201 235L217 235" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="239" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M261 235L277 235" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="299" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M321 235L337 235" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="359" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="389" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="419" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="449" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="479" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="509" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="539" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="569" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="599" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="629" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="659" cy="235" r="13" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="224" cy="288" r="10" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="241" y="295" text-anchor="start" font-weight="400" fill="#192f46" font-size="18">Beats reference</text>
+<path d="M438 288L454 288" stroke="#93a1b0" stroke-width="3" stroke-dasharray="none"/>
+<text x="465" y="295" text-anchor="start" font-weight="400" fill="#192f46" font-size="18">Does not beat it</text>
+</g></svg>

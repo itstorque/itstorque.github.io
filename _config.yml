@@ -1,12 +1,15 @@
 # Site Settings
 title: Torque's Portfolio
 email: hi@itstorque.com
-description: >
-  Torque's Portfolio
 baseurl: ''
-url: 'https://itstorque.com'
-og_image: "https://itstorque.com/resources/portraits/portrait-main.jpg"
+url: 'https://www.itstorque.com'
+og_image: "https://www.itstorque.com/resources/portraits/portrait-main.jpg"
 github_username: itstorque
+# Profile links for the homepage Person JSON-LD (sameAs); same links as index.md
+author_same_as:
+  - "https://github.com/itstorque"
+  - "https://www.linkedin.com/in/torqued/"
+  - "https://scholar.google.com/citations?user=-gKhAIoAAAAJ&hl=en"
 theme: jekyll-theme-slate
 description: Torque Dandachi — Electrical Engineer, Computer Scientist and Physicist.
 
@@ -19,9 +22,23 @@ encoding: UTF-8
 kramdown:
  input: GFM
  hard_wrap: false
+ mathjax: false
 future: true
 jailed: false
 gfm_quirks: paragraph_end
+
+# Setting exclude replaces Jekyll's defaults, so they are repeated here.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - README.md
+  - eastereggs.md
+  - serve.sh
+  - scripts
+  - tests
+  - .new-post-reminder
 
 collections:
   projects:
@@ -34,7 +51,7 @@ collections:
     sort_by: date
     title: true
     output: true
-    permalink: /blog/:path/
+    permalink: /blog/:path
     sitemap: true
 
 highlighter: rouge
@@ -47,6 +64,8 @@ defaults:
     values:
       include_side_nav: true
       include_math_jax: false
+      include_jquery: false
+      include_plotlyjs: false
       layout: "default"
   -
     scope:
@@ -54,4 +73,10 @@ defaults:
     values:
       layout: "blog_post"
       title: Untitled Blog Post
+      post_published: false
       emoji: 📝
+  -
+    scope:
+      path: "depricated.md"
+    values:
+      noindex: true

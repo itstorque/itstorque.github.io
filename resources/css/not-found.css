@@ -1,0 +1,32 @@
+.not-found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  align-items: center;
+  gap: 48px;
+  padding-top: clamp(60px, 12vh, 120px);
+  padding-bottom: 80px;
+}
+
+.not-found [hidden] { display: none !important; }
+.not-found-copy { min-width: 0; }
+.not-found-code { margin: 0 0 16px; color: var(--c-pop); font-size: 14px; font-weight: 700; letter-spacing: .12em; }
+.not-found h1 { margin: 0 0 22px; font: 700 clamp(34px, 4.5vw, 52px)/1.2 'Bitter', serif; }
+.not-found-description { max-width: 42ch; margin: 0; color: var(--c-font-muted); font-size: 19px; line-height: 1.7; }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.not-found-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--c-elem-bg-pop); border-radius: 8px; font-size: 15px; font-weight: 700; }
+.not-found-home { background: var(--c-elem-bg-dull); }
+.not-found-actions a:hover { background: var(--c-elem-bg-pop); text-decoration: none; }
+.not-found-avatar { width: 100%; max-width: 320px; margin: 0; }
+.not-found-illustration { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--c-elem-bg-dull); }
+.not-found-illustration img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.not-found-illustration p { margin: 0; padding: 16px; color: var(--c-font-muted); font-size: 16px; line-height: 1.6; text-align: center; }
+.not-found-avatar figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; color: var(--c-font-muted); font-size: 13px; line-height: 1.6; text-align: center; }
+.not-found-regenerate { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--c-elem-bg-pop); border-radius: 8px; background: transparent; color: var(--c-font); cursor: pointer; }
+.not-found-regenerate svg { display: block; width: 20px; height: 20px; overflow: visible; }
+.not-found-regenerate:not(:disabled):hover { background: var(--c-elem-bg-pop); }
+.not-found-regenerate:disabled { opacity: .5; cursor: wait; }
+
+@media (max-width: 760px) {
+  .not-found { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 48px; padding-bottom: 60px; }
+  .not-found-description { font-size: 18px; }
+}

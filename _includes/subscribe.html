@@ -1,0 +1,31 @@
+<form
+  action="https://buttondown.com/api/emails/embed-subscribe/torque"
+  method="post"
+  class="newsletter-card"
+  data-newsletter-form>
+  <div class="newsletter-stamp" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none">
+      <rect x="6" y="13" width="36" height="26" rx="4" stroke="currentColor" stroke-width="2"/>
+      <path d="m7 15 17 13 17-13M7 37l12-12m22 12L29 25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 6v4m-9-3 2 3m16-3-2 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <h2>Subscribe to the blog</h2>
+  <p class="newsletter-description">Get an email when I publish a new post.</p>
+  <label for="bd-email">Your email</label>
+  <div class="newsletter-fields">
+    <input type="email" name="email" id="bd-email" placeholder="you@example.com"
+      required autocomplete="email" autocapitalize="off" spellcheck="false"
+      aria-describedby="newsletter-next newsletter-status" />
+    <button type="submit">
+      <span data-newsletter-button>Subscribe</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <p id="newsletter-next" class="newsletter-next">You'll finish signing up on Buttondown. Check your inbox for a confirmation link.</p>
+  <p id="newsletter-status" class="newsletter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="newsletter-footer">
+    <span><a href="https://buttondown.com/torque">Sign up on Buttondown</a> <span aria-hidden="true">&middot;</span> <a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></span>
+  </div>
+</form>
+<script src="{{ '/resources/subscribe.js' | relative_url }}" defer></script>

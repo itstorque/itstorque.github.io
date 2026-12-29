@@ -1,0 +1,104 @@
+---
+layout: classic
+---
+<main id="top" class="site-main">
+  <header class="hero">
+    <figure class="portrait" aria-label="Photos of Torque Dandachi" aria-roledescription="carousel">
+      <div class="portrait-frame">
+        <button class="portrait-photo" type="button" aria-label="Show next photo"><img src="/resources/portraits/portrait-main.jpg" alt="Torque Dandachi"></button>
+      </div>
+      <figcaption>
+        <span class="portrait-caption-text" aria-live="polite" aria-atomic="true">A photo of me at the SF Ikea :)</span>
+        <span class="portrait-controls">
+          <button class="portrait-arrow portrait-previous" type="button" aria-label="Previous photo" title="Previous photo"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="portrait-arrow portrait-next" type="button" aria-label="Next photo" title="Next photo"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </span>
+      </figcaption>
+    </figure>
+    <div class="hero-copy">
+      <h1><strong>Hello! I'm</strong><br><strong class="name">Torque</strong> Dandachi</h1>
+      <p class="intro">I'm a condensed matter physicist, electrical engineer, and deep learning researcher. I currently work at Microsoft, where I'm working on building the world's first topological quantum computer.</p>
+      <p class="intro">In my free time, you can find me working on personal projects spanning: deep learning, physics &amp; math, making interactive installations, and simulating various silly things. I am currently fascinated by learning dynamics, ambitious mech interp, human creativity and simplex hunting.</p>
+      <div class="quick-links"><a href="https://github.com/itstorque">GitHub <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a><a href="https://www.linkedin.com/in/torqued/">LinkedIn <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a><a href="https://scholar.google.com/citations?user=-gKhAIoAAAAJ&amp;hl=en">Google Scholar <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a></div>
+    </div>
+  </header>
+  <section id="writing" aria-labelledby="writing-title">
+    <h2 class="section-heading" id="writing-title">Recent Blogs</h2>
+    <div class="post-list">
+      {% assign recent_posts = site.blog_posts | where: 'post_published', true | sort: 'date' | reverse %}
+      {% for post in recent_posts limit:3 %}
+      <article class="post"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time><h3><a href="{{ post.url | replace: '/index', '' }}">{{ post.title | markdownify | remove: '<p>' | remove: '</p>' }}</a></h3>{% if post.summary %}<p>{{ post.summary | markdownify | strip_html | strip | truncate: 180 }}</p>{% endif %}</article>
+      {% endfor %}
+    </div>
+    <a class="more-link" href="/blog">All blogs <svg class="link-icon" aria-hidden="true"><use href="#arrow-up-right"></use></svg></a>
+  </section>
+  <section id="publications" aria-labelledby="publications-title">
+    <h2 class="section-heading" id="publications-title">Selected Publications</h2>
+    <article class="paper"><span class="meta">2026 · arXiv preprint</span><h3><a href="https://arxiv.org/abs/2606.03884">20 Second Parity Lifetime in an InAs–Pb Tetron Device</a></h3><p>Microsoft Quantum</p></article>
+    <article class="paper"><span class="meta">2026 · arXiv preprint</span><h3><a href="https://arxiv.org/abs/2604.02309">go-mHC: Direct Parameterization of Manifold-Constrained Hyper-Connections via Generalized Orthostochastic Matrices</a></h3><p>Torque Dandachi, Sophia Diggs-Galligan</p></article>
+    <article class="paper"><span class="meta">2025 · Nature</span><h3><a href="https://arxiv.org/abs/2401.09549">Interferometric Single-Shot Parity Measurement in an InAs-Al Hybrid Device</a></h3><p>Microsoft Quantum</p></article>
+    <article class="paper"><span class="meta">2025 · Physical Review Applied</span><h3><a href="https://arxiv.org/abs/2401.12360">Parameter extraction for a superconducting thermal switch (hTron) SPICE model</a></h3><p>Valentin Karam, Owen Medeiros, Torque Dandachi, et al.</p></article>
+    <article class="paper"><span class="meta">2025 · Physical Review Research</span><h3><a href="https://doi.org/10.1103/qx36-4rv1">Blueprint for fault-tolerant quantum computation with topological qubit arrays</a></h3><p>Microsoft Quantum · <a href="https://arxiv.org/abs/2502.12252">arXiv</a></p></article>
+    <article class="paper"><span class="meta">2025 · arXiv preprint</span><h3><a href="https://arxiv.org/abs/2502.12960">Predictive simulations of the dynamical response of mesoscopic devices</a></h3><p>Samuel Boutin, Torsten Karzig, Torque Dandachi, et al.</p></article>
+    <article class="paper"><span class="meta">2023 · Nano Letters</span><h3><a href="https://pubs.acs.org/doi/abs/10.1021/acs.nanolett.3c01511">Selective and Scalable Control of Spin Quantum Memories in a Photonic Circuit</a></h3><p>D. Andrew Golter, Genevieve Clark, Torque Dandachi, et al.</p></article>
+    <article class="paper"><span class="meta thesis-meta">2023 · Thesis, MIT EECS</span><h3><a href="https://dspace.mit.edu/handle/1721.1/150197">Efficient Simulation of Large-Scale Superconducting Nanowire Circuits</a></h3><p>Torque Dandachi</p></article>
+  </section>
+</main>
+<script>
+  (() => {
+    const portrait = document.querySelector('.portrait');
+    const frame = portrait.querySelector('.portrait-frame');
+    const image = portrait.querySelector('img');
+    const caption = portrait.querySelector('.portrait-caption-text');
+    const photos = [
+      { file: 'portrait-main.jpg', caption: 'A photo of me at the SF Ikea :)' },
+      { file: 'portrait-1.jpg', caption: ['Me and my friend ', { text: 'Ayo', href: 'https://low-dim.top' }] },
+      { file: 'portrait-12.jpg', caption: ['Me and ', { text: 'my partner in life and crime', href: 'https://sophiadg.com' }, ' presenting our installation at a ', { text: 'gallery in SF', href: 'https://www.tiat.place/exhibitions/computer-love' }, '.'], alt: 'Two people presenting in front of a projected artwork' },
+      { file: 'portrait-2.jpg', caption: ['Our ', { text: 'Product Launch', href: 'https://news.mit.edu/2021/hello-2009-product-class-1208' }, " at MIT's Mechanical Engineering capstone class"] },
+      { file: 'portrait-6.jpg', caption: 'Safety third!' },
+      { file: 'portrait-3.jpg', caption: 'oops, end of this roll!' }
+    ];
+    const frames = ['curls', 'scrolls', 'loops', 'arches', 'leaves', 'double-oval', 'soft-wave', 'looped-wave'];
+    for (let index = frames.length - 1; index > 0; index--) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [frames[index], frames[swap]] = [frames[swap], frames[index]];
+    }
+    let current = 0;
+    let progress = 0;
+    let framesActivated = false;
+    function showPhoto(step) {
+      current = (current + step + photos.length) % photos.length;
+      if (!framesActivated) {
+        // Activation uses unwrapped travel, not the wrapped photo index.
+        progress += step;
+        framesActivated = Math.abs(progress) >= photos.length - 1;
+      }
+      if (framesActivated) frame.dataset.frame = frames[current];
+      const photo = photos[current];
+      image.src = `/resources/portraits/${photo.file}`;
+      image.alt = photo.alt || (current === 0 ? 'Torque Dandachi' : `Photo of Torque Dandachi: ${photo.file}`);
+      caption.textContent = '';
+      const parts = Array.isArray(photo.caption) ? photo.caption : [photo.caption];
+      parts.forEach(part => {
+        if (typeof part === 'string') {
+          caption.append(part);
+          return;
+        }
+        const link = document.createElement('a');
+        link.href = part.href;
+        link.textContent = part.text;
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('class', 'link-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        const iconUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        iconUse.setAttribute('href', '#arrow-up-right');
+        icon.append(iconUse);
+        link.append(' ', icon);
+        caption.append(link);
+      });
+    }
+    portrait.querySelector('.portrait-photo').addEventListener('click', () => showPhoto(1));
+    portrait.querySelector('.portrait-next').addEventListener('click', () => showPhoto(1));
+    portrait.querySelector('.portrait-previous').addEventListener('click', () => showPhoto(-1));
+  })();
+</script>

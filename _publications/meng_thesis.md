@@ -4,7 +4,7 @@ layout: publication
 title: "Efficient Simulation of Large-Scale Superconducting Nanowire Circuits"
 date: "2023-02-16"
 
-authors: ["Tareq El Dandachi"]
+authors: ["Torque Dandachi"]
 
 type: "thesis"
 

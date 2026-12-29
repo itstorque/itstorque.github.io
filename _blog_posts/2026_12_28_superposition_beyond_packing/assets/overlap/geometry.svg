@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 435" width="800" height="435" role="img"><title>Conditional Gaussian contours at zero and opposite overlaps</title>
+<rect width="800" height="435" rx="16" fill="#fafaf7"/>
+<g font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="#192f46">
+<circle cx="202" cy="31" r="9" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="220" y="38" text-anchor="start" font-weight="700" fill="#007665" font-size="20">Features 1 + 2</text>
+<path d="M443 20l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="461" y="38" text-anchor="start" font-weight="700" fill="#be4c25" font-size="20">Features 3 + 4</text>
+<path d="M400 70L400 413" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M51 221L353 221" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M202 75L202 367" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<ellipse cx="202" cy="221" rx="114.55" ry="114.55" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="202" cy="221" rx="84.85" ry="84.85" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="202" cy="221" rx="55.15" ry="55.15" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="202" cy="221" rx="25.46" ry="25.46" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="202" cy="221" rx="114.55" ry="114.55" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="202" cy="221" rx="84.85" ry="84.85" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="202" cy="221" rx="55.15" ry="55.15" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="202" cy="221" rx="25.46" ry="25.46" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<text x="202" y="398" text-anchor="middle" font-weight="700" fill="#192f46" font-size="21">Orthogonal pairs  ·  g = 0</text>
+<path d="M447 221L749 221" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M598 75L598 367" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<ellipse cx="598" cy="221" rx="135.54" ry="88.73" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="598" cy="221" rx="100.4" ry="65.73" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="598" cy="221" rx="65.26" ry="42.72" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="598" cy="221" rx="30.12" ry="19.72" fill="#007665" fill-opacity=".06" stroke="#007665" stroke-width="2.6" stroke-dasharray="none"/>
+<ellipse cx="598" cy="221" rx="88.73" ry="135.54" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="598" cy="221" rx="65.73" ry="100.4" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="598" cy="221" rx="42.72" ry="65.26" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<ellipse cx="598" cy="221" rx="19.72" ry="30.12" fill="#be4c25" fill-opacity=".06" stroke="#be4c25" stroke-width="2.6" stroke-dasharray="8 6"/>
+<text x="598" y="398" text-anchor="middle" font-weight="700" fill="#192f46" font-size="21">Overlapping pairs  ·  g = 0.8</text>
+</g></svg>

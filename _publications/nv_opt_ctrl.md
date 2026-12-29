@@ -4,7 +4,7 @@ layout: publication
 title: "Multiplexed control of spin quantum memories in a photonic circuit"
 date: "2022/9/23"
 
-authors: "D Andrew Golter, Genevieve Clark, Tareq El Dandachi, Stefan Krastanov, Andrew J Leenheer, Noel H Wan, Hamza Raniwala, Matthew Zimmermann, Mark Dong, Kevin C Chen, Linsen Li, Matt Eichenfield, Gerald Gilbert, Dirk Englund"
+authors: "D Andrew Golter, Genevieve Clark, Torque Dandachi, Stefan Krastanov, Andrew J Leenheer, Noel H Wan, Hamza Raniwala, Matthew Zimmermann, Mark Dong, Kevin C Chen, Linsen Li, Matt Eichenfield, Gerald Gilbert, Dirk Englund"
 
 type: "paper"
 

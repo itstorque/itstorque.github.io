@@ -1,0 +1,32 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+RSS 2.0 feed of published blog posts (same rule as blog.md: `if post.post_published`).
+{%- endcomment -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Torque Dandachi — Blog</title>
+    <link>{{ site.url }}/blog</link>
+    <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>{{ site.description | strip_html | strip_newlines | strip | xml_escape }}</description>
+    <language>en</language>
+    <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
+    {%- for post in site.blog_posts reversed -%}
+    {%- if post.post_published -%}
+    {%- assign feed_title = post.share_title | default: post.title | strip_html | strip_newlines | strip -%}
+    {%- assign feed_description = post.share_description | default: post.summary | default: site.description | strip_html | strip_newlines | strip -%}
+    {%- assign feed_url = post.url | replace: "/index", "/" | prepend: site.url %}
+    <item>
+      <title>{{ feed_title | xml_escape }}</title>
+      <link>{{ feed_url | xml_escape }}</link>
+      <guid isPermaLink="true">{{ feed_url | xml_escape }}</guid>
+      <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+      <description>{{ feed_description | xml_escape }}</description>
+    </item>
+    {%- endif -%}
+    {%- endfor %}
+  </channel>
+</rss>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 357" width="800" height="357" role="img"><title>Fitted four-level scalar codes at two cue erasure rates</title>
+<rect width="800" height="357" rx="16" fill="#fafaf7"/>
+<g font-family="Helvetica Neue,Helvetica,Arial,sans-serif" fill="#192f46">
+<circle cx="202" cy="31" r="9" fill="#007665" stroke="white" stroke-width="1.8"/>
+<text x="220" y="38" text-anchor="start" font-weight="700" fill="#007665" font-size="20">Context +1</text>
+<path d="M443 20l11 11 -11 11 -11 -11Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="461" y="38" text-anchor="start" font-weight="700" fill="#be4c25" font-size="20">Context −1</text>
+<path d="M210 62L210 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="210" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">−1.5</text>
+<path d="M300 62L300 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="300" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">−1</text>
+<path d="M390 62L390 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="390" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">−0.5</text>
+<path d="M480 62L480 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="480" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">0</text>
+<path d="M570 62L570 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="570" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">0.5</text>
+<path d="M660 62L660 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="660" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">1</text>
+<path d="M750 62L750 300" stroke="#d1dce3" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="750" y="331" text-anchor="middle" font-weight="400" fill="#192f46" font-size="18">1.5</text>
+<text x="22" y="94" text-anchor="start" font-weight="700" fill="#192f46" font-size="22">p = 0.05</text>
+<text x="22" y="118" text-anchor="start" font-weight="400" fill="#536679" font-size="17">Seed 19001</text>
+<path d="M186 96L774 96" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="318.29" cy="96" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="672.97" cy="96" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M283.09 84l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M645.65 84l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="22" y="177" text-anchor="start" font-weight="700" fill="#192f46" font-size="22">p = 0.95</text>
+<text x="22" y="201" text-anchor="start" font-weight="400" fill="#536679" font-size="17">Seed 19001</text>
+<path d="M186 179L774 179" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="234.77" cy="179" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="551.54" cy="179" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M409.91 167l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M723.78 167l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<text x="22" y="260" text-anchor="start" font-weight="700" fill="#192f46" font-size="22">p = 0.95</text>
+<text x="22" y="284" text-anchor="start" font-weight="400" fill="#536679" font-size="17">Seed 19004</text>
+<path d="M186 262L774 262" stroke="#aebac2" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="243.91" cy="262" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<circle cx="715.92" cy="262" r="12" fill="#007665" stroke="white" stroke-width="1.8"/>
+<path d="M384.69 250l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+<path d="M575.48 250l12 12 -12 12 -12 -12Z" fill="#be4c25" stroke="white" stroke-width="1.8"/>
+</g></svg>
