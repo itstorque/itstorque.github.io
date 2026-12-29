@@ -35,7 +35,7 @@ function newsletterOptions(draftURL) {
       '1. Prepopulated draft: not created yet.',
     `2. [Open blank compose](${BUTTONDOWN_COMPOSE}) — write the newsletter yourself.`,
     '',
-    'Review math, images, and formatting before sending. Inline math is preserved as LaTeX notation.',
+    'Review equations, images, and formatting before sending.',
     '',
     `[Buttondown dashboard](${BUTTONDOWN_DASHBOARD})`,
     '<!-- newsletter-options:end -->',

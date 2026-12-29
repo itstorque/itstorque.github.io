@@ -276,9 +276,14 @@ The draft subject is the post title for a single post; multiple new posts are
 combined into one draft. Content is rendered from the current checkout using
 Jekyll, without front matter, site navigation, the duck bar, or the signup form.
 Image and link URLs are made absolute. Display equations use Buttondown's
-supported math blocks; inline equations remain readable LaTeX notation because
-Buttondown does not support inline LaTeX. Review math, SVG images, and formatting
-in Buttondown before sending.
+supported math blocks, unchanged. Inline equations use Unicode mathematical
+symbols and HTML subscripts/superscripts, without JavaScript or equation images.
+The lightweight inline converter supports Greek letters, standard operators,
+grouped scripts, common mathematical alphabets, fractions, and square roots.
+It is not a full TeX engine: unsupported commands fail explicitly rather than
+silently dropping notation. Code examples, escaped dollar signs, and display
+equations are left alone. Review math, SVG images, and formatting in Buttondown
+before sending.
 
 **It does not send emails to subscribers.** Test emails and final sends remain
 manual. Closing the issue records that the reminder was handled; rerunning the

@@ -4,25 +4,27 @@ require "json"
 require "uri"
 require "jekyll"
 require "nokogiri"
+require_relative "inline_equations"
 
 module NewsletterContent
   def self.email_html(content, url, prefix)
     fragment = Nokogiri::HTML.fragment(content)
     fragment.css("script").each do |script|
       if script["type"].to_s.start_with?("math/tex")
-        replacement = Nokogiri::XML::Node.new(script["type"].include?("mode=display") ? "div" : "code", fragment.document)
-        if replacement.name == "div"
+        if script["type"].include?("mode=display")
+          replacement = Nokogiri::XML::Node.new("div", fragment.document)
           replacement["class"] = "buttondown-block-math"
           replacement.content = script.content
+          script.replace(replacement)
         else
-          replacement.content = "$#{script.content}$"
+          script.replace(Nokogiri::HTML.fragment(InlineEquations.render(script.content)))
         end
-        script.replace(replacement)
       else
         script.remove
       end
     end
     fragment.css("style, link, iframe, object, embed, form").remove
+    InlineEquations.convert(fragment)
     fragment.css("*").each do |node|
       node.attribute_nodes.each do |attribute|
         node.remove_attribute(attribute.name) if attribute.name.downcase.start_with?("on")
