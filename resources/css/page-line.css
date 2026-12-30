@@ -1,5 +1,5 @@
 :root{--page-line-rest-height:8px;--duck-ink:#163f43;--duck-paper:#fff9de;--duck-parade-color:#146d73}
-body:has(> .page-line){padding-top:0;transition:background-color .2s,color .2s,padding-top .38s cubic-bezier(.22,1,.36,1)}
+body:has(> .page-line){position:relative;padding-top:0;transition:background-color .2s,color .2s,padding-top .38s cubic-bezier(.22,1,.36,1)}
 body:has(> .page-line[data-expanded="true"]){padding-top:calc(var(--page-line-rest-height)*5)}
 html:has(.page-line[data-expanded="true"]){scroll-padding-top:56px}
 .page-line{display:block;width:100%;height:var(--page-line-rest-height);color:var(--c-font);overflow:visible;transition:height .38s cubic-bezier(.22,1,.36,1)}
@@ -24,8 +24,8 @@ body:has(> .page-line[data-pixel-duck-ready="initializing"]),.page-line[data-pix
 .pixel-duck-stride-a{animation:pixel-duck-stride .6s steps(1,end) infinite}
 .pixel-duck-stride-b{animation:pixel-duck-stride .6s steps(1,end) infinite reverse}
 .pixel-duck-eye-sleep,.pixel-duck-face-horrified{display:none}
-.page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,.duck-drop,:where(.duck-snores span)){animation-play-state:paused}
-.page-line[data-expanded="true"]:not([data-paused]) :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,.duck-drop,:where(.duck-snores span)){animation-play-state:running}
+.page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,:where(.duck-snores span)){animation-play-state:paused}
+.page-line[data-expanded="true"]:not([data-paused]) :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-parade-duck,:where(.duck-snores span)){animation-play-state:running}
 .page-line[data-expanded="true"]:is([data-speaking],[data-sleeping],[data-horrified],[data-hovered]:not([data-ignore-hover])) .page-line-walker,
 .page-line[data-expanded="true"]:is([data-speaking],[data-sleeping],[data-horrified],[data-hovered]:not([data-ignore-hover])) .page-line-walker :is(.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b){animation-play-state:paused}
 .pixel-duck-head{transform-origin:14px 9px;transition:transform .12s}
@@ -48,13 +48,15 @@ body:has(> .page-line[data-pixel-duck-ready="initializing"]),.page-line[data-pix
 .duck-bubble{top:calc(100% + 8px);left:var(--duck-bubble-left,8px)}
 .duck-treasures{position:absolute;width:0;height:0;overflow:hidden}
 .duck-parade{position:absolute;inset:0;pointer-events:none}
-.duck-drops{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.duck-drop{position:absolute;top:calc(var(--page-line-rest-height)*6);display:grid;place-items:start center;width:44px;height:44px;margin:0;padding:0;border:0;background:none;pointer-events:none;animation:duck-drop-fall 6s cubic-bezier(.33,0,.67,.33) both}
+.duck-drops{position:absolute;inset:0;min-height:100dvh;container-type:size;z-index:3;overflow:clip;pointer-events:none}
+.site-footer a{position:relative;z-index:4}
+.duck-drop{position:absolute;bottom:var(--stack);display:grid;place-items:end center;width:44px;height:44px;margin:0;padding:0;border:0;background:none;pointer-events:none;animation:duck-drop-fall var(--fall-time) cubic-bezier(.33,0,.67,.33)}
+.duck-drop[data-landed]{animation:none}
 .duck-drop svg{display:block;width:22px;height:22px;image-rendering:pixelated}
 button.duck-drop{cursor:pointer;pointer-events:auto;touch-action:manipulation}
 button.duck-drop svg{filter:drop-shadow(0 0 2px var(--duck-paper))}
-.page-line[data-expanded="true"] button.duck-drop:focus{animation-play-state:paused}
-@media(hover:hover) and (pointer:fine){.page-line[data-expanded="true"] button.duck-drop:hover{animation-play-state:paused}}
+.page-line[data-paused]~.duck-drops .duck-drop,button.duck-drop:focus{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){button.duck-drop:hover{animation-play-state:paused}}
 .page-line[data-parade]{background:var(--duck-parade-color)}
 .duck-parade-duck{position:absolute;left:-44px;bottom:2px;transform:scale(var(--duck-parade-scale));transform-origin:bottom center;animation:duck-parade-cross var(--duck-parade-duration) linear var(--duck-parade-delay) 1 both}
 .duck-parade-duck[data-direction="left"]{animation-direction:reverse}
@@ -66,15 +68,15 @@ body:has(> .page-line[data-expanded="true"]) .article-toc{top:64px;max-height:ca
 @keyframes pixel-duck-bob{0%,50%{transform:translateY(0)}25%,75%{transform:translateY(-1px)}}
 @keyframes pixel-duck-stride{0%{opacity:1}50%{opacity:0}}
 @keyframes duck-snore{0%{transform:translate(0,10px);opacity:0}25%,75%{opacity:1}100%{transform:translate(8px,-16px);opacity:0}}
-@keyframes duck-drop-fall{from{transform:translateY(0)}to{transform:translateY(100dvh)}}
+/* The icon rests on the stack. Start it under the duck at the release scroll position. */
+@keyframes duck-drop-fall{from{transform:translateY(min(0px,calc(var(--release-bottom) + var(--stack) - 100cqh)))}to{transform:translateY(0)}}
 @keyframes duck-parade-cross{from{left:-44px}to{left:calc(100% + 44px)}}
 @media(prefers-reduced-motion:reduce){
   body:has(> .page-line),.page-line,.pixel-duck-head{transition:none}
-  .page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-snores span,.duck-drop,.duck-parade-duck){animation:none}
+  .page-line :is(.page-line-walker,.pixel-duck,.pixel-duck-body,.pixel-duck-stride-a,.pixel-duck-stride-b,.duck-snores span,.duck-parade-duck){animation:none}
   .page-line-walker{left:var(--page-line-spawn-position,0%)}
   .page-line-walker>.pixel-duck{transform:scaleX(var(--page-line-spawn-facing,1))}
-  .duck-drops{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 12px 84px}
-  .duck-drop{position:static;flex:0 0 44px;transform:none}
+  .duck-drop{animation-duration:0s}
   .pixel-duck-stride-b{opacity:0}
   .duck-snores span:nth-child(2){left:8px;top:-4px}
   .duck-snores span:nth-child(3){left:16px;top:-8px}

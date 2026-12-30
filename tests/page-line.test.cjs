@@ -76,6 +76,7 @@ function setup({
   const visits = [];
   window.location = { pathname: '/', assign: url => visits.push(url) };
   window.innerHeight = 800;
+  window.scrollY = 0;
   window.performance = { getEntriesByType: () => [{ type: navigationType }] };
   window.sessionStorage = {
     getItem(key) {
@@ -106,6 +107,7 @@ function setup({
   if (authorMode) line.dataset.authorMode = 'true';
   if (mood) line.dataset.duckMood = mood;
   line.clientWidth = width;
+  line.offsetHeight = 48;
   line.selectors = selectors;
   const layoutReads = [];
   line.getBoundingClientRect = () => {
@@ -124,15 +126,18 @@ function setup({
   duck.append(sprite);
   scene.append(duck, selectors['.duck-parade']);
   const drops = selectors['.duck-drops'];
+  drops.clientWidth = width;
+  drops.clientHeight = 3200;
   drops.hidden = true;
   drops.inert = true;
   const bubble = selectors['.duck-bubble'];
   bubble.hidden = true;
-  line.append(toggle, scene, drops, bubble);
+  line.append(toggle, scene, bubble);
+  document.append(line, drops);
   for (const element of [line, ...Object.values(selectors)]) element.ownerDocument = document;
   const end = article ? new Element() : null;
   if (end) end.rect = { top: 2000, bottom: 2040 };
-  document.querySelector = selector => ({ '.page-line': line, '.article-end': end })[selector] || null;
+  document.querySelector = selector => ({ '.page-line': line, '.article-end': end, '.duck-drops': drops })[selector] || null;
   document.createElement = tag => new Element(tag);
   document.createElementNS = (_, tag) => new Element(tag);
   const observers = [];
@@ -794,37 +799,80 @@ test('all four treasures appear in each shuffled bag; paused/static items stay b
   const brush = state.drops.children.find(child => child.dataset.item === 'paintbrush');
   assert.equal(brush.tagName, 'button');
   assert.equal(brush.getAttribute('aria-label'), 'Paint the site in Duck Mode');
-  const positions = state.drops.children.map(child => Number.parseFloat(child.style.left) * state.line.clientWidth / 100);
+  const positions = state.drops.children.map(child => Number.parseFloat(child.style.left));
   assert.ok(positions.every(position => Math.abs(position + 22 - 32) < .001), 'treasures fall from the duck');
   assert.ok(positions.every(position => position >= 0 && position + 44 <= state.line.clientWidth));
   state.document.activeElement = brush;
-  state.activeAdvance(88000);
-  assert.equal(state.drops.children.length, 4);
+  const oldest = state.drops.children.find(child => child !== brush);
+  state.activeAdvance(21 * 10750);
+  assert.equal(state.drops.children.length, 24);
+  assert.ok(!state.drops.children.includes(oldest));
   assert.ok(state.drops.children.includes(brush));
   state.open();
   assert.equal(state.drops.children.length, 0);
 });
 
-test('treasures fall through the viewport and are removed only when their own fall finishes', () => {
+test('treasures start at the release scroll position and settle at the document bottom even during a nap', () => {
   const state = setup();
   state.open();
+  state.window.scrollY = 730;
   state.advance(11000);
   const treasure = state.drops.children[0];
-  assert.ok(treasure);
+  assert.equal(treasure.properties.get('--release-bottom'), '800px');
+  assert.equal(treasure.properties.get('--fall-time'), `${6 * Math.sqrt(3)}s`);
+  state.window.scrollY = 1500;
+  state.window.fire('scroll');
+  assert.equal(treasure.properties.get('--release-bottom'), '800px');
   treasure.fire('animationend', { target: treasure.children[0], animationName: 'duck-drop-fall' });
-  assert.equal(state.drops.children.length, 1, 'a bubbled child animation cannot remove the treasure');
   treasure.fire('animationend', { animationName: 'unrelated' });
-  assert.equal(state.drops.children.length, 1);
+  assert.equal(treasure.dataset.landed, undefined);
+  const pendingDrop = [...state.timers.values()].find(timer => timer.callback.name === 'dropTreasure');
+  state.advance(30000);
+  assert.ok(state.line.hasAttribute('data-sleeping'));
+  const count = state.drops.children.length;
   treasure.fire('animationend', { animationName: 'duck-drop-fall' });
-  assert.equal(state.drops.children.length, 0);
-  assert.match(css, /\.duck-drops\{position:fixed;inset:0;[^}]*overflow:hidden;pointer-events:none/);
-  assert.match(css, /animation:duck-drop-fall 6s cubic-bezier\(\.33,0,\.67,\.33\) both/);
-  assert.match(css, /@keyframes duck-drop-fall\{from\{transform:translateY\(0\)\}to\{transform:translateY\(100dvh\)\}\}/);
+  assert.ok(treasure.dataset.landed);
+  assert.equal(treasure.properties.get('--stack'), '0px');
+  pendingDrop.callback();
+  state.advance(60000);
+  assert.equal(state.drops.children.length, count);
+  state.movePointer();
+  state.advance(11000);
+  assert.equal(state.drops.children.length, count + 1);
+  assert.match(css, /\.duck-drops\{position:absolute;inset:0;[^}]*container-type:size;[^}]*overflow:clip;pointer-events:none/);
+  assert.match(css, /@keyframes duck-drop-fall\{from\{transform:translateY\(.+var\(--release-bottom\).+100cqh/);
+  assert.match(css, /\.page-line\[data-paused\]~\.duck-drops \.duck-drop,button\.duck-drop:focus\{animation-play-state:paused\}/);
+});
+
+test('only overlapping treasures stack, in landing order, and resize or collecting a brush repacks the pile', () => {
+  const state = setup();
+  state.open();
+  state.activeAdvance(44000);
+  const brush = state.drops.children.find(child => child.dataset.item === 'paintbrush');
+  const [first, last, paused] = state.drops.children.filter(child => child !== brush);
+  const land = treasure => treasure.fire('animationend', { animationName: 'duck-drop-fall' });
+  const height = treasure => treasure.properties.get('--stack');
+  land(first);
+  land(brush);
+  land(last);
+  assert.deepEqual([first, brush, last, paused].map(height), ['0px', '22px', '44px', '66px']);
+  state.duck.rect.left += 40;
+  state.activeAdvance(11000);
+  const neighbor = state.drops.children[4];
+  land(neighbor);
+  assert.equal(height(neighbor), '0px');
+  brush.fire('click');
+  assert.equal(height(last), '22px');
+  state.drops.clientWidth /= 2;
+  state.window.fire('resize');
+  assert.equal(height(neighbor), '44px');
+  land(paused);
+  assert.equal(height(paused), '66px');
 });
 
 test('falling paintbrushes pause for hover or focus without blocking clicks through other items', () => {
-  assert.match(css, /\.page-line\[data-expanded="true"\] button\.duck-drop:focus\{animation-play-state:paused\}/);
-  assert.match(css, /@media\(hover:hover\) and \(pointer:fine\)\{\.page-line\[data-expanded="true"\] button\.duck-drop:hover\{animation-play-state:paused\}\}/);
+  assert.match(css, /button\.duck-drop:focus\{animation-play-state:paused\}/);
+  assert.match(css, /@media\(hover:hover\) and \(pointer:fine\)\{button\.duck-drop:hover\{animation-play-state:paused\}\}/);
   assert.match(css, /\.duck-drop\{[^}]*pointer-events:none;animation:duck-drop-fall/);
   assert.match(css, /button\.duck-drop\{cursor:pointer;pointer-events:auto;touch-action:manipulation\}/);
 });
@@ -858,7 +906,7 @@ test('hover pauses the duck and moves its head and gaze unless that hover was ju
   assert.equal(state.line.hasAttribute('data-hovered'), false);
   assert.match(spriteSource, /class="pixel-duck-head"/);
   assert.match(css, /:is\(\[data-speaking\],\[data-sleeping\],\[data-horrified\],\[data-hovered\]:not\(\[data-ignore-hover\]\)\) \.page-line-walker,[\s\S]*animation-play-state:paused/);
-  assert.match(css, /\.duck-drop,:where\(\.duck-snores span\)\)\{animation-play-state:running\}/);
+  assert.match(css, /:where\(\.duck-snores span\)\)\{animation-play-state:running\}/);
 });
 
 test('cursor attention reaches exactly 160px from the duck in visitor and Author Mode', () => {
@@ -1085,8 +1133,7 @@ test('reduced motion keeps speech, treasures and a static 20-duck lineup without
   assert.match(reduced, /animation:none/);
   assert.match(reduced, /\.page-line-walker\{left:var\(--page-line-spawn-position,0%\)\}/);
   assert.match(reduced, /\.page-line-walker>\.pixel-duck\{transform:scaleX\(var\(--page-line-spawn-facing,1\)\)\}/);
-  assert.match(reduced, /\.duck-drops\{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 12px 84px\}/);
-  assert.match(reduced, /\.duck-drop\{position:static;flex:0 0 44px;transform:none\}/);
+  assert.match(reduced, /\.duck-drop\{animation-duration:0s\}/);
   assert.match(reduced, /\.pixel-duck-stride-b\{opacity:0\}/);
   assert.match(reduced, /\.duck-parade-duck\{position:static;width:5%;transform:none\}/);
   assert.match(css, /\.page-line\[data-sleeping\] \.duck-snores\{display:block\}/);

@@ -140,11 +140,11 @@ test('the damped modal solution reproduces both initial displacement and initial
 test('per-string settings preserve defaults and reject invalid or unknown parameters', () => {
   assert.deepEqual(resolveSettings(), settingsDefaults);
   assert.equal(Object.isFrozen(settingsDefaults), true);
-  const custom = resolveSettings({ frequency: 1, threshold: 20, maxVelocity: 80, maxModes: 8 });
+  const custom = resolveSettings({ frequency: 1, threshold: 16, maxVelocity: 80, maxModes: 8 });
   assert.equal(custom.damping, 1.8);
-  assert.equal(custom.threshold, 20);
+  assert.equal(custom.threshold, 16);
   assert.deepEqual(settingsDefaults, {
-    frequency: 4.2, damping: 1.8, lifetime: 4.4, threshold: 28,
+    frequency: 4.2, damping: 1.8, lifetime: 4.4, threshold: 20,
     maxVelocity: 300, sensitivity: 1000, maxModes: 64, model: 'pluck'
   });
   for (const settings of [
@@ -273,20 +273,20 @@ function setup({ search = '', reduced = false, fine = true, tag = 'SECTION', box
   return { target, other, overlays, frames, move, step, motion, hover, windowListeners, documentListeners, warnings, errors, events };
 }
 
-test('ordinary separators hold to 28px, cap the kick at 300px/s, and ring for exactly 4.4 seconds', () => {
+test('ordinary separators hold to 20px, cap the kick at 300px/s, and ring for exactly 4.4 seconds', () => {
   const state = setup();
   assert.deepEqual(state.target.dataset, {});
   state.move(210, 90, 'mouse', 0, 0);
-  state.move(210, 128.499, 'mouse', 0, 20);
+  state.move(210, 120.499, 'mouse', 0, 20);
   const svg = state.overlays[0];
   assert.equal(svg.dataset.strumPhase, 'held');
-  assert.equal(svg.dataset.strumAmplitude, '27.999');
+  assert.equal(svg.dataset.strumAmplitude, '19.999');
   assert.equal(state.frames.size, 0);
   state.move(210, 130, 'mouse', 0, 20.001);
   assert.equal(svg.dataset.strumPhase, 'ringing');
-  assert.equal(svg.dataset.strumAmplitude, '28.000');
+  assert.equal(svg.dataset.strumAmplitude, '20.000');
   assert.equal(svg.dataset.strumReleaseVelocity, '300.000');
-  assert.equal(state.events.at(-1).detail.displacement, 28);
+  assert.equal(state.events.at(-1).detail.displacement, 20);
   assert.equal(state.events.at(-1).detail.velocity, 300);
   state.step(4399);
   assert.equal(state.overlays.length, 1);
@@ -298,16 +298,16 @@ test('ordinary separators hold to 28px, cap the kick at 300px/s, and ring for ex
 
 test('element settings control release threshold, model, mode cutoff, kick, and lifetime without changing defaults', () => {
   const state = setup({ settings: {
-    threshold: 20, frequency: .5, damping: 8, maxVelocity: 80, sensitivity: 500,
+    threshold: 16, frequency: .5, damping: 8, maxVelocity: 80, sensitivity: 500,
     lifetime: 3, maxModes: 4, model: 'harmonic'
   } });
   state.move(210, 90);
-  state.move(210, 120.4);
+  state.move(210, 116.4);
   assert.equal(state.overlays[0].dataset.strumPhase, 'held');
-  state.move(210, 120.5);
+  state.move(210, 116.5);
   const svg = state.overlays[0];
-  assert.equal(svg.dataset.strumThreshold, '20');
-  assert.equal(svg.dataset.strumAmplitude, '20.000');
+  assert.equal(svg.dataset.strumThreshold, '16');
+  assert.equal(svg.dataset.strumAmplitude, '16.000');
   assert.equal(svg.dataset.strumModel, 'harmonic');
   assert.equal(svg.dataset.strumModes, '3');
   assert.ok(Number(svg.dataset.strumReleaseVelocity) <= 80);
@@ -322,8 +322,8 @@ test('element settings control release threshold, model, mode cutoff, kick, and 
   assert.equal(state.events.at(-1).detail.modeCount, 1);
   const normal = setup();
   normal.move(210, 90);
-  normal.move(210, 128.5);
-  assert.equal(normal.overlays[0].dataset.strumThreshold, '28');
+  normal.move(210, 120.5);
+  assert.equal(normal.overlays[0].dataset.strumThreshold, '20');
   assert.equal(normal.overlays[0].dataset.strumModel, 'pluck');
 });
 
@@ -362,7 +362,7 @@ test('changing one string does not change or cancel another ringing string on th
   assert.equal(state.overlays.length, 1);
   assert.equal(state.overlays[0], other);
   assert.equal(other.dataset.strumPhase, 'ringing');
-  assert.equal(other.dataset.strumThreshold, '28');
+  assert.equal(other.dataset.strumThreshold, '20');
   assert.equal(state.frames.size, 1);
   state.step(4500);
   assert.equal(state.overlays.length, 0);
@@ -405,22 +405,22 @@ test('a caught string follows the cursor exactly and never vibrates below the re
   state.move(210, 90);
   state.move(210, 106.5);
   const svg = state.overlays[0];
-  assert.equal(releaseThreshold, 28);
+  assert.equal(releaseThreshold, 20);
   assert.equal(svg.dataset.strumPhase, 'held');
-  assert.equal(svg.dataset.strumThreshold, '28');
+  assert.equal(svg.dataset.strumThreshold, '20');
   assert.equal(svg.dataset.strumAmplitude, '6.000');
   assert.equal(svg.children[0].attributes.d, 'M0,40 L200.000,46.000 L400,40');
   assert.equal(state.frames.size, 0);
   state.step(1000);
   assert.equal(svg.children[0].attributes.d, 'M0,40 L200.000,46.000 L400,40');
-  state.move(310, 128.499);
+  state.move(310, 120.499);
   assert.equal(svg.dataset.strumPhase, 'held');
   assert.equal(svg.dataset.strumPosition, '0.750000');
-  assert.equal(svg.children[0].attributes.d, 'M0,40 L300.000,67.999 L400,40');
+  assert.equal(svg.children[0].attributes.d, 'M0,40 L300.000,59.999 L400,40');
   assert.equal(state.frames.size, 0);
-  state.move(310, 128.5);
+  state.move(310, 120.5);
   assert.equal(svg.dataset.strumPhase, 'ringing');
-  assert.equal(svg.dataset.strumAmplitude, '28.000');
+  assert.equal(svg.dataset.strumAmplitude, '20.000');
   assert.equal(svg.dataset.strumPosition, '0.750000');
   assert.equal(state.frames.size, 1);
 });
@@ -433,9 +433,9 @@ test('a cursor starting on the separator can pull in either direction without a 
     state.move(210, 100.5 + direction * 6);
     assert.equal(state.overlays[0].dataset.strumAmplitude, `${direction * 6}.000`);
     assert.equal(state.frames.size, 0);
-    state.move(210, 100.5 + direction * 28);
+    state.move(210, 100.5 + direction * 20);
     assert.equal(state.overlays[0].dataset.strumPhase, 'ringing');
-    assert.equal(state.overlays[0].dataset.strumAmplitude, `${direction * 28}.000`);
+    assert.equal(state.overlays[0].dataset.strumAmplitude, `${direction * 20}.000`);
   }
 });
 
@@ -445,16 +445,16 @@ test('fast jumps release at the exact critical intersection rather than overshoo
   state.move(310, 130, 'mouse', 0, 40);
   const svg = state.overlays[0];
   assert.equal(svg.dataset.strumPhase, 'ringing');
-  assert.equal(svg.dataset.strumAmplitude, '28.000');
-  assert.equal(svg.dataset.strumPosition, '0.731250');
+  assert.equal(svg.dataset.strumAmplitude, '20.000');
+  assert.equal(svg.dataset.strumPosition, '0.631250');
   assert.equal(svg.dataset.strumSpeed, '1000.000');
   assert.equal(state.frames.size, 1);
   const exit = setup();
   exit.move(110, 90, 'mouse', 0, 0);
   exit.move(510, 170, 'mouse', 0, 40);
   assert.equal(exit.overlays[0].dataset.strumPhase, 'ringing');
-  assert.equal(exit.overlays[0].dataset.strumAmplitude, '28.000');
-  assert.equal(exit.overlays[0].dataset.strumPosition, '0.731250');
+  assert.equal(exit.overlays[0].dataset.strumAmplitude, '20.000');
+  assert.equal(exit.overlays[0].dataset.strumPosition, '0.631250');
 });
 
 test('slow and fast pulls release from the same threshold but have different post-release motion in both models', () => {
@@ -477,8 +477,8 @@ test('slow and fast pulls release from the same threshold but have different pos
     assert.equal(fast.dataset.strumSpeed, '2000.000');
     assert.equal(fast.dataset.strumModes, slow.dataset.strumModes);
     assert.equal(fast.dataset.strumPosition, slow.dataset.strumPosition);
-    assert.equal(fast.dataset.strumAmplitude, '28.000');
-    assert.equal(slow.dataset.strumAmplitude, '28.000');
+    assert.equal(fast.dataset.strumAmplitude, '20.000');
+    assert.equal(slow.dataset.strumAmplitude, '20.000');
     assert.ok(peak(fast) > slowPeak + 1);
     assert.ok(Number(fast.dataset.strumReleaseVelocity) > Number(slow.dataset.strumReleaseVelocity) * 5);
   }
@@ -504,7 +504,7 @@ test('unresolvable timestamps release with zero velocity rather than an artifici
   state.move(210, 90, 'mouse', 0, 20);
   state.move(210, 130, 'mouse', 0, 20);
   assert.equal(state.overlays[0].dataset.strumSpeed, '0.000');
-  assert.equal(state.overlays[0].dataset.strumAmplitude, '28.000');
+  assert.equal(state.overlays[0].dataset.strumAmplitude, '20.000');
   assert.equal(state.overlays[0].dataset.strumReleaseVelocity, '0.000');
 });
 
@@ -545,7 +545,7 @@ test('a released string can be caught and pulled again using the same overlay', 
   assert.equal(svg.dataset.strumPhase, 'held');
   state.move(210, 70);
   assert.equal(svg.dataset.strumPhase, 'ringing');
-  assert.equal(svg.dataset.strumAmplitude, '-28.000');
+  assert.equal(svg.dataset.strumAmplitude, '-20.000');
   assert.equal(state.frames.size, 1);
 });
 

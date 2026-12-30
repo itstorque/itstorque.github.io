@@ -43,7 +43,7 @@ test('Jekyll omits experiments, the old playground route and its assets from the
 const expected = {
   frequency: [4.2, .5, 8, .1, 'strumFrequency'],
   damping: [1.8, 0, 12, .1, 'strumDamping'],
-  threshold: [28, 4, 28, 1, 'strumThreshold'],
+  threshold: [20, 4, 28, 1, 'strumThreshold'],
   lifetime: [4.4, .2, 8, .1, 'strumLifetime'],
   maxVelocity: [300, 0, 400, 10, 'strumMaxVelocity'],
   sensitivity: [1000, 50, 3000, 50, 'strumSensitivity'],
@@ -365,8 +365,8 @@ test('motion/pointer notices track media changes without overriding preferences 
   }
   assert.equal(state.elements.get('string-lab-reduced-motion').hidden, true);
   assert.equal(state.elements.get('string-lab-pointer-notice').hidden, true);
-  state.input('threshold', 20);
-  assert.equal(state.element.dataset.strumThreshold, '20');
+  state.input('threshold', 16);
+  assert.equal(state.element.dataset.strumThreshold, '16');
   state.windowListeners.resize();
   assert.equal(state.elements.get('string-lab-visible-width').textContent, '480 px');
 });

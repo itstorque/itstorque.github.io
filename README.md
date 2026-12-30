@@ -73,13 +73,17 @@ toward the cursor, and pauses its ordinary walk. This larger awareness area work
 in both visitor and Author Mode without enlarging the duck's clickable button.
 After a click, leave the awareness area and return to rearm that pause.
 Touch does not trigger cursor attention.
-The duck also drops little treasures that fall down the page and offscreen,
-naps after 30 seconds of inactivity, and
-celebrates finishing a blog. Type `quack` or the Konami code outside form fields
+The duck drops little treasures that fall straight down, even offscreen, and
+stack where they land at the bottom of the page. The bar keeps up to 24
+treasures, retiring the oldest unfocused one first. Closing it clears the pile.
+After 30 seconds of inactivity the duck naps and stops dropping treasures
+until you wake it. Treasures already falling still land. With reduced motion,
+treasures appear directly in the pile.
+The duck also celebrates finishing a blog. Type `quack` or the Konami code outside form fields
 for a 20-duck parade. Typing the PIN the duck shares instead makes it gasp
 and opens *Analyzing Pin Code Breaches* after 2.5 seconds. Press Escape to cancel.
 A dropped paintbrush unlocks orange-and-yellow Duck Mode;
-hover or keyboard-focus the falling brush to pause it before clicking.
+hover or keyboard-focus the falling brush to pause it, or click it in the pile.
 Duck Mode never appears in the Themes dropdown, even after it has been unlocked.
 Its palette follows page navigation, but refreshing returns to the last committed
 normal theme (or dark pistachio if none was saved). The unlock remains available,
@@ -141,8 +145,8 @@ node --test tests/quirks.test.cjs
 Across the site, crossing a horizontal section separator with a mouse or hovering
 pen catches the string automatically, without clicking. It bends into a triangle
 with its peak at the cursor and its ends fixed. While the cursor holds it below
-**28 pixels** of displacement, it stays pulled without oscillating or requesting
-animation frames. At 28 pixels it slips free and vibrates, then settles back to
+**20 pixels** of displacement, it stays pulled without oscillating or requesting
+animation frames. At 20 pixels it slips free and vibrates, then settles back to
 the original border without changing layout or blocking clicks.
 
 Fast pointer jumps release at the interpolated threshold intersection, not at
@@ -167,7 +171,7 @@ line can be caught and pulled again rather than accumulating unbounded motion.
 
 The release kick uses the cursor velocity **perpendicular** to the separator,
 calculated from consecutive pointer samples and their timestamps, including
-coalesced samples. Both slow and fast pulls release at 28 pixels, but faster pulls
+coalesced samples. Both slow and fast pulls release at 20 pixels, but faster pulls
 give the vibration more initial velocity. For a small, bounded visual response,
 `|v_release| = 300 tanh(v_cursor/1000)` pixels/second, signed in the pull direction.
 Horizontal motion does not increase the kick, and speed does not change the

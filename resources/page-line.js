@@ -6,7 +6,7 @@
   const scene = line.querySelector('.page-line-scene');
   const duck = line.querySelector('.page-line-walker');
   const sprite = duck.querySelector('.pixel-duck');
-  const drops = line.querySelector('.duck-drops');
+  const drops = document.querySelector('.duck-drops');
   const parade = line.querySelector('.duck-parade');
   const bubble = line.querySelector('.duck-bubble');
   const articleEnd = document.querySelector('.article-end');
@@ -24,6 +24,8 @@
 
   const idleAfter = 30000;
   const attentionRadius = 160;
+  const maxTreasures = 24;
+  const treasureSize = 22;
   const openStateKey = 'duck-bar-open';
   const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
   let lastTake = -1;
@@ -31,6 +33,7 @@
   let lastKeyAt = 0;
   let keys = [];
   let dropBag = [];
+  let landingOrder = 0;
   let idleTimer;
   let dropTimer;
   let speechTimer;
@@ -246,6 +249,7 @@
     const distance = Math.max(0, line.clientWidth - 64);
     line.style.setProperty('--page-line-walk-duration', `${Math.max(4, distance * 2 / 55)}s`);
     if (!bubble.hidden) positionBubble();
+    positionTreasures();
   }
 
   function nextDrop() {
@@ -263,22 +267,47 @@
     return isActive() && line.dataset.authorMode !== 'true' && !line.hasAttribute('data-sleeping');
   }
 
+  function positionTreasures() {
+    if (!drops.children.length) return;
+    const width = drops.clientWidth;
+    const pile = [];
+    // A paused brush or a longer fall shouldn't hold up a treasure that lands first.
+    const treasures = Array.from(drops.children).sort((a, b) =>
+      (a.dataset.landed || Infinity) - (b.dataset.landed || Infinity));
+    for (const treasure of treasures) {
+      const left = Math.max(0, Math.min(width - 44, treasure.dataset.center * width - 22));
+      let bottom = 0;
+      for (const below of pile) {
+        if (Math.abs(left - below.left) < treasureSize) {
+          bottom = Math.max(bottom, below.bottom + treasureSize);
+        }
+      }
+      treasure.style.left = `${left}px`;
+      treasure.style.setProperty('--stack', `${bottom}px`);
+      if (treasure.dataset.landed) pile.push({ left, bottom });
+    }
+  }
+
   function dropTreasure() {
     if (!canDropTreasure()) return;
     const item = nextDrop();
     const treasure = document.createElement(item === 'paintbrush' ? 'button' : 'span');
     treasure.className = 'duck-drop';
     treasure.dataset.item = item;
-    if (drops.children.length >= 4) {
+    if (drops.children.length >= maxTreasures) {
       const oldest = Array.from(drops.children).find(child => child !== document.activeElement);
       if (oldest) oldest.remove();
     }
     const center = duck.getBoundingClientRect().left + 20;
-    const maxLeft = Math.max(0, line.clientWidth - 44);
-    const left = Math.max(0, Math.min(maxLeft, center - 22));
-    treasure.style.left = `${left / Math.max(1, line.clientWidth) * 100}%`;
+    treasure.dataset.center = center / Math.max(1, line.clientWidth);
+    const releaseBottom = window.scrollY + line.offsetHeight + treasureSize;
+    const distance = Math.max(0, drops.clientHeight - releaseBottom);
+    treasure.style.setProperty('--release-bottom', `${releaseBottom}px`);
+    treasure.style.setProperty('--fall-time', `${6 * Math.sqrt(distance / window.innerHeight)}s`);
     treasure.addEventListener('animationend', event => {
-      if (event.target === treasure && event.animationName === 'duck-drop-fall') treasure.remove();
+      if (event.target !== treasure || event.animationName !== 'duck-drop-fall') return;
+      treasure.dataset.landed = ++landingOrder;
+      positionTreasures();
     });
     const image = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
@@ -298,6 +327,7 @@
           if (typeof window.activateDuckMode !== 'function') throw new Error('The Duck Mode theme controller is unavailable.');
           window.activateDuckMode();
           treasure.remove();
+          positionTreasures();
           duck.focus({ preventScroll: true });
           speak('DUCK MODE!');
         } catch (error) {
@@ -307,6 +337,7 @@
       });
     } else treasure.setAttribute('aria-hidden', 'true');
     drops.append(treasure);
+    positionTreasures();
     scheduleDrop();
   }
 
