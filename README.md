@@ -4,6 +4,25 @@ Personal site showcasing some of my work and interests hosted at hi.itstorque.co
 
 ## Photo-roll frames
 
+The carousel first shows a small preview, then replaces it with a decoded,
+sharper image of the same photo. All six previews are preloaded after the first
+photo and page are ready; only the current web image and its neighbours are
+loaded ahead.
+Neighbour downloads are skipped when the browser reports Save-Data. Switching
+photos updates the image, caption, and frame together only after an image is
+ready. Out-of-order loads cannot overwrite a newer selection, and a failed
+upgrade retains its matching preview. Failed selections leave the previous
+photo/caption/frame intact and show a retry message.
+
+Committed JPEG variants live in `resources/portraits/previews/` (at most 320px
+on the long edge and 12 KiB each) and `resources/portraits/web/` (at most 1400px
+on the long edge and 250 KiB each). They keep the original aspect ratios and
+use the same portrait crop. Originals are retained. Regenerate them on macOS,
+using its built-in `sips` tool, with `node scripts/prepare_portraits.mjs`; pass
+additional portrait filenames to generate variants for new photos. Generated
+images are converted to sRGB and stripped of metadata, and the website/build
+does not need any image-processing dependency.
+
 The homepage portrait starts without a frame. Clicking the photo or **Next photo**
 cycles through the roll. Frames activate for all photos after five net steps from
 the starting photo, in either direction. Going straight forward activates them at

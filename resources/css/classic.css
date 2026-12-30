@@ -15,6 +15,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--c-pop);outline-offs
 .intro{font-size:19px;line-height:1.6;margin:0 0 19px}
 .portrait{margin:0}.portrait-frame{position:relative}
 .portrait-photo{display:block;width:100%;padding:0;border:0;background:var(--c-elem-bg-dull);cursor:pointer}
+.portrait[aria-busy="true"] .portrait-photo{cursor:progress}
+.portrait-load-status{display:block;margin-top:8px;font-size:12px;color:var(--c-font-muted)}.portrait-load-status[hidden]{display:none}
 .portrait img{display:block;width:100%;aspect-ratio:4/4.5;object-fit:cover;object-position:center 40%}
 .portrait-frame[data-frame] .portrait-photo{background:var(--c-bg)}
 .portrait-frame[data-frame] img{clip-path:inset(6.1% 6.7%)}
